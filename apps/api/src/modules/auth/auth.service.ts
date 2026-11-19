@@ -72,11 +72,15 @@ export async function refresh(token: string, userAgent?: string) {
   if (!record) {
     const used = await RefreshToken.findOne({ tokenHash });
     if (!used || used.expiresAt <= now) throw AppError.unauthorized('Please sign in again');
-    // Grace applies only to a token replaced by rotation, and only while that sign-in is still
-    // live. A logout or password change revokes the live token too, so it is never undone here.
+    // Grace applies only to a token replaced by rotation a moment ago, and only while the sign-in
+    // has not been ended. A logout, a password change or a theft response revokes tokens WITHOUT
+    // setting rotatedAt, so any such token marks the sign-in as ended and the grace never applies.
+    // (Checking for a live token instead would fail in the instant between the first request
+    // claiming the old token and issuing its replacement.)
     const rotatedRecently = !!used.rotatedAt && now.getTime() - used.rotatedAt.getTime() < REUSE_GRACE_MS;
-    const familyLive = rotatedRecently && (await RefreshToken.exists({ family: used.family, revokedAt: null, expiresAt: { $gt: now } }));
-    if (!familyLive) {
+    const signInEnded =
+      rotatedRecently && (await RefreshToken.exists({ family: used.family, revokedAt: { $ne: null }, rotatedAt: null }));
+    if (!rotatedRecently || signInEnded) {
       // A genuinely reused token: assume it was stolen and end every session from that sign-in.
       await RefreshToken.updateMany({ family: used.family, revokedAt: null }, { revokedAt: now });
       throw AppError.unauthorized('Please sign in again');

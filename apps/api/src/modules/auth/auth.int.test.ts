@@ -56,6 +56,17 @@ describe('session refresh', () => {
     expect(next.status).toBe(200);
   });
 
+  it('survives a burst of simultaneous refreshes without signing anyone out', async () => {
+    // Several tabs waking up together: every request must succeed, whatever the interleaving.
+    for (let round = 0; round < 3; round++) {
+      const token = await signIn();
+      const results = await Promise.all(Array.from({ length: 5 }, () => refreshWith(token)));
+      expect(results.map((r) => r.status)).toEqual([200, 200, 200, 200, 200]);
+      const next = await refreshWith(cookieValue(results[0]!, 'rt_refresh'));
+      expect(next.status).toBe(200);
+    }
+  });
+
   it('treats an old token presented after the grace window as stolen and ends the sign-in', async () => {
     const token = await signIn();
     const rotated = await refreshWith(token);
