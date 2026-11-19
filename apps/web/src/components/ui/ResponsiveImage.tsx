@@ -20,6 +20,8 @@ interface Props {
   priority?: boolean;
   /** Fills a positioned parent (the parent needs a size and `relative`). */
   fill?: boolean;
+  /** Which part of the photo stays in view when it is cropped, e.g. "50% 20%". */
+  objectPosition?: string;
 }
 
 /**
@@ -27,7 +29,7 @@ interface Props {
  * each browser downloads the smallest file it supports at the size it needs.
  * A tiny blurred preview shows while the real image loads.
  */
-export function ResponsiveImage({ media, alt, sizes = '100vw', className, priority = false, fill = false }: Props) {
+export function ResponsiveImage({ media, alt, sizes = '100vw', className, priority = false, fill = false, objectPosition }: Props) {
   if (!media || (!media.url && media.variants.length === 0)) return null;
   const avif = srcSet(media.variants, 'avif');
   const webp = srcSet(media.variants, 'webp');
@@ -48,7 +50,10 @@ export function ResponsiveImage({ media, alt, sizes = '100vw', className, priori
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         fetchPriority={priority ? 'high' : 'auto'}
-        style={media.blurDataUrl ? { backgroundImage: `url(${media.blurDataUrl})`, backgroundSize: 'cover' } : undefined}
+        style={{
+          ...(media.blurDataUrl ? { backgroundImage: `url(${media.blurDataUrl})`, backgroundSize: 'cover' } : {}),
+          ...(objectPosition ? { objectPosition } : {}),
+        }}
         className={cn(fill && 'absolute inset-0 h-full w-full', className)}
       />
     </picture>

@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { Button, Field, Icon, Input, Textarea } from '@/components/admin';
+import { HERO_SUBTITLE_MAX, HERO_TITLE_MAX } from '@riad/shared';
 import { MediaField } from '@/components/admin/media/MediaField';
 import { MediaPicker } from '@/components/admin/media/MediaPicker';
 import { MediaThumb } from '@/components/admin/media/MediaThumb';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useGetMediaQuery } from '@/store/admin/mediaApi';
 import type { BlockData } from '@/types/api';
+import { HeroPhotoFocus } from './HeroPhotoFocus';
 import { AddItemButton, ItemFrame, moveItem } from './ListControls';
 import { defineBlock, type BlockEditorProps } from './types';
 
@@ -22,12 +24,13 @@ function HeroEditor({ value, onChange, errors }: BlockEditorProps<BlockData<'her
       {value.slides.length === 0 && <p className="text-sm text-ink-soft">No slides yet. Add at least one so the homepage has a hero.</p>}
       {value.slides.map((slide, i) => (
         <ItemFrame key={i} noun="slide" index={i} count={value.slides.length} onMove={(to) => onChange({ slides: moveItem(value.slides, i, to) })} onRemove={() => onChange({ slides: value.slides.filter((_, j) => j !== i) })}>
-          <MediaField mediaId={slide.mediaId} onChange={(mediaId) => setSlide(i, { mediaId })} noun="slide image" />
-          <Field label="Title" htmlFor={`slide-title-${i}`} error={errors[`slides.${i}.title`]}>
-            <Input id={`slide-title-${i}`} value={slide.title} maxLength={120} onChange={(e) => setSlide(i, { title: e.target.value })} invalid={!!errors[`slides.${i}.title`]} />
+          <MediaField mediaId={slide.mediaId} onChange={(mediaId) => setSlide(i, { mediaId, focusX: 50, focusY: 50 })} noun="slide image" />
+          <HeroPhotoFocus mediaId={slide.mediaId} focusX={slide.focusX} focusY={slide.focusY} onChange={(focus) => setSlide(i, focus)} />
+          <Field label="Title" htmlFor={`slide-title-${i}`} hint={`${slide.title.length} / ${HERO_TITLE_MAX} characters. Short headlines look best.`} error={errors[`slides.${i}.title`]}>
+            <Input id={`slide-title-${i}`} value={slide.title} maxLength={HERO_TITLE_MAX} onChange={(e) => setSlide(i, { title: e.target.value })} invalid={!!errors[`slides.${i}.title`]} />
           </Field>
-          <Field label="Subtitle" htmlFor={`slide-sub-${i}`}>
-            <Textarea id={`slide-sub-${i}`} value={slide.subtitle} maxLength={300} className="!min-h-[56px]" onChange={(e) => setSlide(i, { subtitle: e.target.value })} />
+          <Field label="Subtitle" htmlFor={`slide-sub-${i}`} hint={`${slide.subtitle.length} / ${HERO_SUBTITLE_MAX} characters`} error={errors[`slides.${i}.subtitle`]}>
+            <Textarea id={`slide-sub-${i}`} value={slide.subtitle} maxLength={HERO_SUBTITLE_MAX} className="!min-h-[56px]" onChange={(e) => setSlide(i, { subtitle: e.target.value })} />
           </Field>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <Field label="Button text" htmlFor={`slide-cta-text-${i}`}>
@@ -39,7 +42,7 @@ function HeroEditor({ value, onChange, errors }: BlockEditorProps<BlockData<'her
           </div>
         </ItemFrame>
       ))}
-      <AddItemButton noun="slide" disabled={value.slides.length >= 4} onClick={() => onChange({ slides: [...value.slides, { title: '', subtitle: '', mediaId: null }] })} />
+      <AddItemButton noun="slide" disabled={value.slides.length >= 4} onClick={() => onChange({ slides: [...value.slides, { title: '', subtitle: '', mediaId: null, focusX: 50, focusY: 50 }] })} />
       {value.slides.length >= 4 && <p className="text-xs text-ink-mute">The hero takes up to 4 slides.</p>}
     </div>
   );

@@ -48,6 +48,9 @@ const item = z.object({
   text: z.string().trim().max(500).default(''),
 });
 
+export const HERO_TITLE_MAX = 60;
+export const HERO_SUBTITLE_MAX = 140;
+
 /** Typed data for every editable homepage block. */
 export const blockData = {
   announcement: z.object({
@@ -59,9 +62,13 @@ export const blockData = {
     slides: z
       .array(
         z.object({
-          title: z.string().trim().max(120),
-          subtitle: z.string().trim().max(300).default(''),
+          /** Kept short: the headline is set in very large type and must fit in a few lines. */
+          title: z.string().trim().max(HERO_TITLE_MAX),
+          subtitle: z.string().trim().max(HERO_SUBTITLE_MAX).default(''),
           mediaId: objectId.nullable().default(null),
+          /** Which part of the photo stays in view when it is cropped to the arch, as a percentage. */
+          focusX: z.number().int().min(0).max(100).default(50),
+          focusY: z.number().int().min(0).max(100).default(50),
           cta: cta.optional(),
         }),
       )
