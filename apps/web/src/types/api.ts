@@ -286,3 +286,27 @@ export interface AdminUser {
   role: 'admin' | 'staff';
   lastLoginAt: string | null;
 }
+
+/* ---------------------------- product statistics ---------------------------- */
+
+export interface ProductStatsRow {
+  id: string;
+  name: string;
+  code: string;
+  slug: string;
+  cover: Media | null;
+  views: number;
+  /** Distinct visitors who viewed the product; only visitors who accepted tracking are counted. */
+  uniqueVisitors: number;
+  cardClicks: number;
+  listAdds: number;
+  whatsappClicks: number;
+  enquiries: number;
+  /** Enquiries divided by unique visitors; null while nobody viewed the product. */
+  conversion: number | null;
+}
+export interface ProductStats {
+  period: { from: string; to: string; days: number };
+  totals: Omit<ProductStatsRow, 'id' | 'name' | 'code' | 'slug' | 'cover' | 'conversion'>;
+  items: ProductStatsRow[];
+}

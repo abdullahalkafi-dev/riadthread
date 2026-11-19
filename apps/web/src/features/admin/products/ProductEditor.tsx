@@ -315,6 +315,7 @@ export function ProductEditor({ productId }: ProductEditorProps) {
           collectionName={collectionName}
           checks={checks}
           onGoto={goTo}
+          {...(productId ? { productId } : {})}
           {...(isNew
             ? {}
             : {

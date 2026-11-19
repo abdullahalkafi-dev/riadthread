@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Badge,
   ButtonLink,
@@ -27,6 +27,7 @@ import {
 import { MediaThumb } from '@/components/admin/media/MediaThumb';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { errorMessage } from '@/store/baseApi';
+import { useGetProductStatsQuery } from '@/store/admin/analyticsApi';
 import { useListProductsQuery, useSetProductStatusMutation } from '@/store/admin/productsApi';
 import { useListTaxonomyQuery } from '@/store/admin/taxonomyApi';
 import type { AdminProductRow } from '@/types/api';
@@ -34,6 +35,8 @@ import { timeAgo } from '../shared/format';
 import { useDebounced } from '../shared/useDebounced';
 
 const PAGE_SIZE = 20;
+/** Views and visitors in the list cover this many days. */
+const STATS_DAYS = 30;
 const STATUS_OPTIONS = [
   { value: '', label: 'All statuses' },
   { value: 'published', label: 'Published' },
@@ -69,7 +72,7 @@ function TableSkeleton() {
     <>
       {Array.from({ length: 6 }, (_, i) => (
         <Tr key={i}>
-          <Td colSpan={8}>
+          <Td colSpan={11}>
             <div className="flex items-center gap-3">
               <Skeleton className="h-14 w-11 rounded-t-full" />
               <div className="space-y-2">
@@ -106,6 +109,9 @@ export function ProductList() {
     ...(categoryId ? { categoryId } : {}),
     ...(collectionId ? { collectionId } : {}),
   });
+  // One request for the whole list: the figures are merged by product id, never fetched per row.
+  const stats = useGetProductStatsQuery({ days: STATS_DAYS, limit: 100 });
+  const statsById = useMemo(() => new Map(stats.data?.items.map((s) => [s.id, s])), [stats.data]);
   const [setProductStatus, { originalArgs, isLoading: changing }] = useSetProductStatusMutation();
 
   const reset = <T,>(set: (v: T) => void) => (v: T) => {
@@ -202,6 +208,8 @@ export function ProductList() {
                 <Th className="max-[900px]:hidden">MOQ · Pack</Th>
                 <Th>Status</Th>
                 <Th>Enquiries</Th>
+                <Th title={`Last ${STATS_DAYS} days`}>Views</Th>
+                <Th title={`Last ${STATS_DAYS} days, visitors who accepted tracking`}>Visitors</Th>
                 <Th className="max-[900px]:hidden">Updated</Th>
                 <Th>
                   <span className="sr-only">Actions</span>
@@ -243,6 +251,8 @@ export function ProductList() {
                     <Td>
                       <b>{p.enquiryCount}</b>
                     </Td>
+                    <Td className="tabular-nums">{stats.isLoading ? <Skeleton className="h-4 w-8" /> : (statsById.get(p.id)?.views ?? 0)}</Td>
+                    <Td className="tabular-nums">{stats.isLoading ? <Skeleton className="h-4 w-8" /> : (statsById.get(p.id)?.uniqueVisitors ?? 0)}</Td>
                     <Td className="text-[12.5px] text-ink-soft max-[900px]:hidden">{timeAgo(p.updatedAt)}</Td>
                     <Td className="text-right" onClick={(e) => e.stopPropagation()}>
                       {p.status !== 'archived' && (
@@ -289,6 +299,9 @@ export function ProductList() {
                         <span className="text-[13px]">
                           <b>{p.enquiryCount}</b> <span className="text-ink-soft">enq.</span>
                         </span>
+                      </div>
+                      <div className="mt-1 text-[12px] text-ink-soft" title={`Last ${STATS_DAYS} days`}>
+                        {stats.isLoading ? 'Loading views…' : `${statsById.get(p.id)?.views ?? 0} views · ${statsById.get(p.id)?.uniqueVisitors ?? 0} visitors`}
                       </div>
                     </div>
                   </Link>

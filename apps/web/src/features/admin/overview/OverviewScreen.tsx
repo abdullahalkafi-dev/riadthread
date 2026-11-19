@@ -4,6 +4,7 @@ import { ButtonLink, QueryError } from '@/components/admin';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useGetOverviewQuery } from '@/store/admin/overviewApi';
 import { useMeQuery } from '@/store/admin/authApi';
+import { MostViewedCard } from './MostViewedCard';
 import { ActivityChart, AttentionCard, LatestCard, PipelineCard, TopProductsCard } from './OverviewPanels';
 import { StatCards } from './StatCards';
 
@@ -70,6 +71,7 @@ export function OverviewScreen() {
         <ActivityChart series={data.series} />
         <TopProductsCard products={data.topProducts} />
       </div>
+      <MostViewedCard />
       <LatestCard items={data.latest} />
     </div>
   );

@@ -5,6 +5,7 @@ import { Badge, Button, Card, CardBody, CardHeader, Icon } from '@/components/ad
 import { MediaThumb } from '@/components/admin/media/MediaThumb';
 import { cn } from '@/lib/cn';
 import type { ProductDraft, ProductTab } from './formModel';
+import { PerformanceCard } from './PerformanceCard';
 
 interface CardPreviewProps {
   draft: ProductDraft;
@@ -73,6 +74,8 @@ interface EditorSidebarProps {
   collectionName: string;
   checks: PublishCheck[];
   onGoto: (tab: ProductTab) => void;
+  /** Present once the product is saved; it unlocks the performance figures. */
+  productId?: string;
   /** Present once the product exists; the extra actions need a saved product. */
   actions?: {
     status: 'draft' | 'published' | 'archived';
@@ -84,11 +87,12 @@ interface EditorSidebarProps {
   };
 }
 
-export function EditorSidebar({ draft, collectionName, checks, onGoto, actions }: EditorSidebarProps) {
+export function EditorSidebar({ draft, collectionName, checks, onGoto, productId, actions }: EditorSidebarProps) {
   return (
     <aside className="flex flex-col gap-4 lg:sticky lg:top-[84px]">
       <CardPreview draft={draft} collectionName={collectionName} />
       <Checklist checks={checks} onGoto={onGoto} />
+      {productId && <PerformanceCard productId={productId} />}
       {actions && (
         <Card>
           <CardHeader title="More actions" />
