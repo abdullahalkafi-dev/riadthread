@@ -12,6 +12,9 @@ export interface HeroSlideView {
   title: string;
   subtitle: string;
   image: Media | null;
+  /** Share of the photo (0-100) kept in view when it is cropped to the arch. */
+  focusX: number;
+  focusY: number;
   href: string;
   ctaText: string;
 }
@@ -20,24 +23,69 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 const SWIPE_PX = 50;
 const CLEANUP_MS = 1300;
 
+/**
+ * The headline is set in very large type, so longer titles step down a size.
+ * That keeps even a 60-character headline within about four lines at the
+ * width of the text column.
+ */
+const headlineSize = (length: number) =>
+  length <= 28
+    ? 'text-[3rem] sm:text-7xl xl:text-[5.6rem]'
+    : length <= 44
+      ? 'text-[2.6rem] sm:text-6xl xl:text-[4.6rem]'
+      : 'text-[2.2rem] sm:text-5xl xl:text-[4rem]';
+
+const focusOf = (slide: Pick<HeroSlideView, 'focusX' | 'focusY'>) => `${slide.focusX}% ${slide.focusY}%`;
+
 /** One animated word of the headline; the rise is staggered by its position. */
 const Words = ({ text, from }: { text: string; from: number }) => (
   <>
     {text.split(' ').map((w, i) => (
       <span key={`${w}-${i}`}>
         <span className="h-word">
-          <span style={{ '--d': from + i } as React.CSSProperties}>{w}</span>
+          {/* A word never breaks across lines, so "hand-finished" stays in one piece. */}
+          <span className="whitespace-nowrap" style={{ '--d': from + i } as React.CSSProperties}>
+            {w}
+          </span>
         </span>{' '}
       </span>
     ))}
   </>
 );
 
+/** The headline, subtitle and buttons of one slide. */
+function SlideCopy({ slide, heading: Heading }: { slide: HeroSlideView; heading: 'h1' | 'p' }) {
+  return (
+    <>
+      <Heading className={cn('mt-3 font-display leading-[.98] tracking-tight [text-wrap:balance]', headlineSize(slide.title.length))}>
+        <Words text={slide.title} from={1} />
+      </Heading>
+      {slide.subtitle && (
+        <p className="h-anim mt-6 max-w-md text-lg leading-relaxed text-ink-soft" style={{ '--d': 4 } as React.CSSProperties}>
+          {slide.subtitle}
+        </p>
+      )}
+      <div className="h-anim mt-8 flex flex-wrap gap-3" style={{ '--d': 6 } as React.CSSProperties}>
+        <Link href={slide.href} className="btn-terra inline-flex items-center gap-3 rounded-full px-7 py-4 text-[15px]">
+          {slide.ctaText} <span aria-hidden="true">→</span>
+        </Link>
+        <Link href="/collections" className="btn-line rounded-full px-6 py-4 text-[15px]">
+          Browse the collection
+        </Link>
+      </div>
+    </>
+  );
+}
+
 /**
  * The home page hero: an arch-shaped image stage beside the headline, with
  * auto-advance (paused on hover), thumbnails, swipe and keyboard-reachable
  * controls. The first slide is rendered on the server, so the headline and
  * main image are in the page HTML from the first byte.
+ *
+ * All slides' text sits in one grid cell and only the current one is visible,
+ * so the hero is always as tall as its tallest slide and nothing jumps or
+ * gets pushed out of view when a longer headline comes round.
  */
 export function HeroCarousel({ slides }: { slides: HeroSlideView[] }) {
   const total = slides.length;
@@ -90,9 +138,9 @@ export function HeroCarousel({ slides }: { slides: HeroSlideView[] }) {
   return (
     <div data-hero className="relative overflow-hidden" style={{ backgroundColor: HERO_TONES[index % HERO_TONES.length] }}>
       <div className="star-bg-ink pointer-events-none absolute inset-0 opacity-[.05]" />
-      <div className="relative mx-auto grid max-w-[1400px] gap-x-10 px-4 sm:px-6 lg:h-[calc(100svh-128px)] lg:max-h-[880px] lg:min-h-[660px] lg:grid-cols-12 lg:px-10">
+      <div className="relative mx-auto grid max-w-[1400px] gap-x-10 px-4 sm:px-6 lg:min-h-[clamp(660px,calc(100svh-128px),880px)] lg:grid-cols-12 lg:px-10">
         <div
-          className="relative h-[460px] touch-pan-y sm:h-[600px] lg:order-2 lg:col-span-7 lg:h-full"
+          className="relative h-[460px] touch-pan-y sm:h-[600px] lg:order-2 lg:col-span-7 lg:h-auto lg:min-h-[560px]"
           onPointerDown={(e) => {
             swipeStart.current = e.clientX;
             swiped.current = false;
@@ -129,6 +177,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlideView[] }) {
                     alt={i === index ? s.title : ''}
                     sizes="(min-width:1024px) 40vw, 90vw"
                     priority={i === 0}
+                    objectPosition={focusOf(s)}
                     className={cn('h-slide', state)}
                   />
                 ) : (
@@ -169,7 +218,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlideView[] }) {
                   >
                     <span className="tip absolute right-full mr-1 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs text-sand-50">{s.title}</span>
                     <span className="ring-el relative block h-[60px] w-[46px] overflow-hidden rounded-b-[4px] rounded-t-[999px] transition-shadow">
-                      {s.image && <ResponsiveImage media={s.image} alt="" sizes="46px" fill className="object-cover" />}
+                      {s.image && <ResponsiveImage media={s.image} alt="" sizes="46px" fill objectPosition={focusOf(s)} className="object-cover" />}
                     </span>
                   </button>
                 ))}
@@ -194,29 +243,17 @@ export function HeroCarousel({ slides }: { slides: HeroSlideView[] }) {
 
         <div className="flex flex-col justify-center pb-10 pt-6 lg:order-1 lg:col-span-5 lg:py-12">
           <p className="text-[11px] uppercase tracking-[.18em] text-terracotta-600">Heritage-inspired, modern-designed Moroccan wear</p>
-          <div key={index} className="mt-5 min-h-[330px] sm:min-h-[300px] lg:min-h-[530px]">
-            {index === 0 ? (
-              <h1 className="mt-3 font-display text-[3rem] leading-[.98] tracking-tight sm:text-7xl xl:text-[5.6rem]">
-                <Words text={slide.title} from={1} />
-              </h1>
-            ) : (
-              <p className="mt-3 font-display text-[3rem] leading-[.98] tracking-tight sm:text-7xl xl:text-[5.6rem]">
-                <Words text={slide.title} from={1} />
-              </p>
-            )}
-            {slide.subtitle && (
-              <p className="h-anim mt-6 max-w-md text-lg leading-relaxed text-ink-soft" style={{ '--d': 4 } as React.CSSProperties}>
-                {slide.subtitle}
-              </p>
-            )}
-            <div className="h-anim mt-8 flex flex-wrap gap-3" style={{ '--d': 6 } as React.CSSProperties}>
-              <Link href={slide.href} className="btn-terra inline-flex items-center gap-3 rounded-full px-7 py-4 text-[15px]">
-                {slide.ctaText} <span aria-hidden="true">→</span>
-              </Link>
-              <Link href="/collections" className="btn-line rounded-full px-6 py-4 text-[15px]">
-                Browse the collection
-              </Link>
-            </div>
+          {/* Every slide's text shares one cell: the tallest one sets the height, the others stay invisible. */}
+          <div className="mt-5 grid">
+            {slides.map((s, i) => {
+              const active = i === index;
+              return (
+                // A new key on the active slide restarts its entrance animation each time it comes round.
+                <div key={active ? `on-${i}` : `off-${i}`} className={cn('col-start-1 row-start-1', !active && 'invisible')} aria-hidden={!active} inert={!active}>
+                  <SlideCopy slide={s} heading={i === 0 ? 'h1' : 'p'} />
+                </div>
+              );
+            })}
           </div>
 
           {total > 1 && (

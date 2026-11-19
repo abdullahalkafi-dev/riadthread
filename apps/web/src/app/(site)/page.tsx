@@ -41,11 +41,13 @@ const DEFAULT_SLIDE = {
 
 function heroSlides(site: SitePayload): HeroSlideView[] {
   const slides = site.blocks.hero?.slides ?? [];
-  const source = slides.length > 0 ? slides : [{ ...DEFAULT_SLIDE, mediaId: null, cta: undefined }];
+  const source = slides.length > 0 ? slides : [{ ...DEFAULT_SLIDE, mediaId: null, focusX: 50, focusY: 50, cta: undefined }];
   return source.map((s) => ({
     title: s.title,
     subtitle: s.subtitle,
     image: s.mediaId ? (site.media[s.mediaId] ?? null) : null,
+    focusX: s.focusX ?? 50,
+    focusY: s.focusY ?? 50,
     href: s.cta?.href || '/collections',
     ctaText: s.cta?.text || 'Browse the collection',
   }));
