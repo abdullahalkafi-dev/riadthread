@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { useSiteDispatch } from '@/store/site/hooks';
 import { openQuickEnquiry } from '@/store/site/ui.slice';
@@ -38,8 +38,13 @@ export function ProductView({ product, whatsappHref }: Props) {
   const total = totalOf(quantities);
   const available = useMemo(() => product.sizes.filter((s) => s.available).map((s) => s.label), [product.sizes]);
 
+  // Refs survive Strict Mode's simulated remount, so each product is counted once per visit.
+  const viewed = useRef<string | null>(null);
   useEffect(() => {
-    trackEvent({ type: 'product_view', productId: product.id, label: product.name });
+    if (viewed.current !== product.id) {
+      viewed.current = product.id;
+      trackEvent({ type: 'product_view', productId: product.id, label: product.name });
+    }
     journey.relabel(`Product · ${product.name}`);
   }, [product.id, product.name]);
 

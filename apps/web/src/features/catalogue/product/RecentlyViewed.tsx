@@ -64,7 +64,7 @@ export function RecentlyViewed({ current }: { current: ProductDetail }) {
       <h2 id="recent-heading" className="font-display text-3xl sm:text-4xl">Recently viewed</h2>
       <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-7 lg:grid-cols-4">
         {others.map((p) => (
-          <ProductCardItem key={p.id} product={p} />
+          <ProductCardItem key={p.id} product={p} source="recent" />
         ))}
       </div>
     </section>

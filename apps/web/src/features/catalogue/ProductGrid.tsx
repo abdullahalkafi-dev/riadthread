@@ -23,7 +23,7 @@ export function ProductGrid({ items, busy = false, onClear }: { items: ProductCa
   return (
     <div className={cn(GRID, 'transition-opacity', busy && 'opacity-50')} aria-busy={busy}>
       {items.map((p, i) => (
-        <ProductCardItem key={p.id} product={p} priority={i < 4} />
+        <ProductCardItem key={p.id} product={p} priority={i < 4} source="catalogue" />
       ))}
     </div>
   );

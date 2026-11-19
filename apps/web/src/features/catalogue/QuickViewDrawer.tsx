@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Drawer } from '@/components/site/Drawer';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -50,7 +50,10 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
   const [photo, setPhoto] = useState<Media | null>(null);
   const [added, setAdded] = useState(false);
 
+  const viewed = useRef<string | null>(null);
   useEffect(() => {
+    if (viewed.current === product.id) return;
+    viewed.current = product.id;
     trackEvent({ type: 'product_view', productId: product.id, label: `${product.name} (quick view)` });
   }, [product.id, product.name]);
 

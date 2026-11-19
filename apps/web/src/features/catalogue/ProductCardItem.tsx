@@ -7,15 +7,26 @@ import { cn } from '@/lib/cn';
 import { useSiteDispatch } from '@/store/site/hooks';
 import { openQuickView } from '@/store/site/ui.slice';
 import type { ProductCard } from '@/types/api';
+import { trackEvent } from '../tracking/events';
 import { useAddToList } from './useAddToList';
 
 const SIZES = '(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw';
+
+/** Where a card was shown. It becomes the label of the card_click event, so the dashboard can tell sections apart. */
+export type CardSource = 'home-showcase' | 'catalogue' | 'related' | 'recent' | 'search';
+
+interface Props {
+  product: ProductCard;
+  priority?: boolean;
+  /** The part of the site this card appears in, recorded when the visitor uses it. */
+  source?: CardSource;
+}
 
 /**
  * A product in the catalogue grid: arched photo that swaps on hover, colour dots
  * that change the photo, quick view and a one-tap "add to enquiry".
  */
-export function ProductCardItem({ product, priority = false }: { product: ProductCard; priority?: boolean }) {
+export function ProductCardItem({ product, priority = false, source = 'catalogue' }: Props) {
   const dispatch = useSiteDispatch();
   const { addMinimum, busySlug } = useAddToList();
   const [colourId, setColourId] = useState<string | null>(product.colours[0]?.id ?? null);
@@ -27,7 +38,11 @@ export function ProductCardItem({ product, priority = false }: { product: Produc
   const hover = colourId === product.colours[0]?.id ? product.hover : null;
   const href = `/products/${product.slug}`;
 
+  /** One click event per use of the card; it is only queued for visitors who accepted tracking. */
+  const reportClick = () => trackEvent({ type: 'card_click', productId: product.id, label: source });
+
   async function add() {
+    reportClick();
     if (await addMinimum(product.slug, colour?.name)) {
       setJustAdded(true);
       window.setTimeout(() => setJustAdded(false), 1200);
@@ -37,7 +52,12 @@ export function ProductCardItem({ product, priority = false }: { product: Produc
   return (
     <article className="group/card">
       <div className="relative">
-        <Link href={href} className="relative block aspect-[3/4] overflow-hidden rounded-b-[16px] rounded-t-[999px] bg-sand-200" aria-label={product.name}>
+        <Link
+          href={href}
+          onClick={reportClick}
+          className="relative block aspect-[3/4] overflow-hidden rounded-b-[16px] rounded-t-[999px] bg-sand-200"
+          aria-label={product.name}
+        >
           <ResponsiveImage
             media={main}
             alt={main?.alt ?? product.name}
@@ -66,7 +86,10 @@ export function ProductCardItem({ product, priority = false }: { product: Produc
         )}
         <button
           type="button"
-          onClick={() => dispatch(openQuickView(product.slug))}
+          onClick={() => {
+            reportClick();
+            dispatch(openQuickView(product.slug));
+          }}
           className="absolute inset-x-3 bottom-3 rounded-full bg-sand-50/95 py-2.5 text-[13px] shadow backdrop-blur transition-[opacity,transform,background,color] duration-300 hover:bg-ink hover:text-sand-50 focus:translate-y-0 focus:opacity-100 sm:inset-x-5 sm:bottom-5 lg:translate-y-2.5 lg:opacity-0 lg:group-hover/card:translate-y-0 lg:group-hover/card:opacity-100"
         >
           Quick view
@@ -76,7 +99,7 @@ export function ProductCardItem({ product, priority = false }: { product: Produc
       <div className="mt-4 text-center">
         {product.category && <p className="text-[11px] uppercase tracking-[.2em] text-ink-mute">{product.category.name}</p>}
         <h3 className="mt-1 font-display text-xl leading-tight sm:text-2xl">
-          <Link href={href} className="transition-colors hover:text-terracotta-500">
+          <Link href={href} onClick={reportClick} className="transition-colors hover:text-terracotta-500">
             {product.name}
           </Link>
         </h3>

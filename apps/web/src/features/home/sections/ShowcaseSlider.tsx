@@ -116,7 +116,7 @@ export function ShowcaseSlider({ tabs, products, total }: { tabs: ShowcaseTab[];
             return (
               product && (
                 <div key={id} className="w-[72%] shrink-0 sm:w-[42%] lg:w-[23.5%]">
-                  <ProductCardItem product={product} />
+                  <ProductCardItem product={product} source="home-showcase" />
                 </div>
               )
             );

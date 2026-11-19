@@ -7,6 +7,7 @@ import { Drawer } from '@/components/site/Drawer';
 import { SearchIcon } from '@/components/site/icons';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { trackEvent } from '@/features/tracking/events';
 import { useSiteDispatch, useSiteSelector } from '@/store/site/hooks';
 import { useSearchSuggestionsQuery } from '@/store/site/searchApi';
 import { closeDrawer, openDrawer } from '@/store/site/ui.slice';
@@ -108,7 +109,10 @@ export function SearchPanel({ suggestions }: { suggestions: string[] }) {
             <Link
               key={p.id}
               href={`/products/${p.slug}`}
-              onClick={() => dispatch(closeDrawer())}
+              onClick={() => {
+                trackEvent({ type: 'card_click', productId: p.id, label: 'search' });
+                dispatch(closeDrawer());
+              }}
               className="group flex items-center gap-4 rounded-2xl p-2.5 transition hover:bg-sand-100"
             >
               <span className="relative h-20 w-16 shrink-0 overflow-hidden rounded-b-md rounded-t-full bg-sand-200">

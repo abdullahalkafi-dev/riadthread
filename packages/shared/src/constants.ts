@@ -93,6 +93,7 @@ export const EVENT_TYPES = [
   'page_view',
   'page_engaged',
   'product_view',
+  'card_click',
   'variant_select',
   'media_open',
   'video_progress',
