@@ -297,23 +297,31 @@ const DEMO_CATEGORIES = ['Accessories'];
 /** The WhatsApp number from the client's own chat. The flyer shows +44 7983 932335, which the client must confirm. */
 const WHATSAPP_NUMBER = '+44 7584 513521';
 
-const HERO_SLIDES: Array<{ title: string; subtitle: string; photo: Source; cta: { text: string; href: string } }> = [
+/** focusX / focusY: which part of the photo stays in view when it is cropped to the portrait hero arch. */
+const HERO_SLIDES: Array<{ title: string; subtitle: string; photo: Source; focusX: number; focusY: number; cta: { text: string; href: string } }> = [
   {
     title: 'Moroccan craft, ready for your shelves',
     subtitle: 'Djellabas, gandoras, jabadors and prayer mats, wholesale for UK retailers.',
     photo: `${D}/Type 3 (Kashmiri fabric)/Dark grey.jpg`,
+    focusX: 50,
+    focusY: 28,
     cta: { text: 'Start an enquiry', href: '/enquiry' },
   },
   {
     title: 'Gandoras with hand-finished sfifa',
     subtitle: 'Deep necklines in gold, silver and tonal thread, in a full colour range.',
-    photo: `${G}/Type 1/White with gold trim.png`,
+    // A sharp portrait overview of the full range; the square product shot has the client's web address printed on it.
+    photo: `${G}/Type 3/IMG-20251125-WA0003.jpg`,
+    focusX: 50,
+    focusY: 40,
     cta: { text: 'View gandoras', href: '/collections?category={Gandoras (Thobes)}' },
   },
   {
     title: 'Djellabas for every season',
     subtitle: 'Sheer, hooded and striped styles, with mixed sizes and colours per pack.',
     photo: `${D}/Type 1/Light blue.jpg`,
+    focusX: 50,
+    focusY: 40,
     cta: { text: 'View djellabas', href: '/collections?category={Djellabas}' },
   },
 ];
@@ -564,7 +572,7 @@ async function main() {
   for (const s of HERO_SLIDES) {
     // Links point at the real category slugs, which differ between a fresh and a renamed database.
     const href = s.cta.href.replace(/\{([^}]+)\}/, (_m, name: string) => categorySlug.get(name) ?? '');
-    slides.push({ title: s.title, subtitle: s.subtitle, mediaId: await mediaFor(s.photo), cta: { text: s.cta.text, href } });
+    slides.push({ title: s.title, subtitle: s.subtitle, mediaId: await mediaFor(s.photo), focusX: s.focusX, focusY: s.focusY, cta: { text: s.cta.text, href } });
   }
   await saveBlock('hero', { data: { slides } }, userId);
 
