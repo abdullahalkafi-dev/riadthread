@@ -44,6 +44,8 @@ export interface Media {
   variants: MediaVariant[];
   posterUrl: string | null;
   blurDataUrl: string | null;
+  /** True while a replacement file is being processed; the current image stays live until it is ready. */
+  replacing?: boolean;
   createdAt: string;
 }
 export type MediaWithAlt = Media & { alt: string };

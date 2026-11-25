@@ -11,28 +11,13 @@ function kindOf(file: File): MediaType | null {
   return null;
 }
 
-function readImageSize(file: File): Promise<{ width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve({ width: img.naturalWidth, height: img.naturalHeight });
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('unreadable'));
-    };
-    img.src = url;
-  });
-}
-
 /**
  * Checks a file before it is uploaded, so obvious problems are caught instantly.
  * The API repeats every check from the real file bytes; this only saves a round trip.
+ * Image dimensions are never checked: small photos are accepted and tagged afterwards.
  * Returns a readable message, or null when the file looks fine.
  */
-export async function validateUpload(file: File, allowed: readonly MediaType[] = ['image', 'video', 'model', 'document']): Promise<string | null> {
+export function validateUpload(file: File, allowed: readonly MediaType[] = ['image', 'video', 'model', 'document']): string | null {
   const kind = kindOf(file);
   if (!kind) return `${file.name}: that file type is not supported. Use JPG, PNG, WebP, AVIF, MP4, WebM, GLB or PDF`;
   if (!allowed.includes(kind)) {
@@ -41,17 +26,5 @@ export async function validateUpload(file: File, allowed: readonly MediaType[] =
   }
   const limit = UPLOAD_LIMITS[kind];
   if (file.size > limit.maxBytes) return `${file.name}: that file is too large. The limit is ${mb(limit.maxBytes)} MB`;
-
-  if (kind === 'image') {
-    try {
-      const { width, height } = await readImageSize(file);
-      const shortSide = Math.min(width, height);
-      if (shortSide < UPLOAD_LIMITS.image.minShortSide) {
-        return `${file.name}: the image is too small (${width}×${height}). The shortest side must be at least ${UPLOAD_LIMITS.image.minShortSide}px`;
-      }
-    } catch {
-      return `${file.name}: that image could not be read. It may be damaged`;
-    }
-  }
   return null;
 }

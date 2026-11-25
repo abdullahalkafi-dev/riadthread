@@ -3,7 +3,8 @@
 import { useId, useState } from 'react';
 import { UPLOAD_LIMITS, type MediaType } from '@riad/shared';
 import { cn } from '@/lib/cn';
-import { useMediaUploads } from '@/features/admin/media/useMediaUploads';
+import { LOW_RES_PX } from '@/features/admin/media/libraryTypes';
+import { useMediaUploads, type UploadItem } from '@/features/admin/media/useMediaUploads';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
 import type { Media } from '@/types/api';
@@ -15,11 +16,13 @@ const ACCEPT: Record<MediaType, string[]> = {
   document: [...UPLOAD_LIMITS.document.mimes],
 };
 
+const mb = (bytes: number) => bytes / 1024 / 1024;
+
 const RULES: Record<MediaType, string> = {
-  image: `Images: JPG, PNG, WebP or AVIF, at least ${UPLOAD_LIMITS.image.minShortSide}px on the short side, up to ${UPLOAD_LIMITS.image.maxBytes / 1024 / 1024} MB`,
-  video: `Video: MP4 or WebM, up to ${UPLOAD_LIMITS.video.maxBytes / 1024 / 1024} MB and ${UPLOAD_LIMITS.video.maxSeconds / 60} minutes`,
-  model: `3D: GLB, up to ${UPLOAD_LIMITS.model.maxBytes / 1024 / 1024} MB`,
-  document: `PDF, up to ${UPLOAD_LIMITS.document.maxBytes / 1024 / 1024} MB`,
+  image: `Photos: JPG, PNG, WebP or AVIF, up to ${mb(UPLOAD_LIMITS.image.maxBytes)} MB. Any size is accepted; photos under ${LOW_RES_PX} px get a Low resolution tag.`,
+  video: `Video: MP4 or WebM, up to ${mb(UPLOAD_LIMITS.video.maxBytes)} MB and ${UPLOAD_LIMITS.video.maxSeconds / 60} minutes`,
+  model: `3D: GLB, up to ${mb(UPLOAD_LIMITS.model.maxBytes)} MB`,
+  document: `PDF, up to ${mb(UPLOAD_LIMITS.document.maxBytes)} MB`,
 };
 
 interface UploadDropzoneProps {
@@ -30,15 +33,36 @@ interface UploadDropzoneProps {
   className?: string;
 }
 
+const PHASE_LABEL: Record<UploadItem['phase'], string> = {
+  queued: 'Waiting…',
+  uploading: '',
+  processing: 'Processing…',
+  ready: 'Ready',
+  failed: '',
+};
+
+/** Overall progress for a bulk drop: finished files count fully, files in flight count by their bytes sent. */
+function summarise(items: UploadItem[]) {
+  const total = items.length;
+  const done = items.filter((i) => i.phase === 'ready').length;
+  const failed = items.filter((i) => i.phase === 'failed').length;
+  const working = items.filter((i) => i.phase !== 'ready' && i.phase !== 'failed').length;
+  const fraction = total === 0 ? 0 : items.reduce((sum, i) => sum + (i.phase === 'ready' || i.phase === 'failed' || i.phase === 'processing' ? 1 : i.progress), 0) / total;
+  return { total, done, failed, working, fraction };
+}
+
 /** Drag-and-drop (or click) upload area with a live list of what is being uploaded and processed. */
 export function UploadDropzone({ allowed = ['image', 'video', 'model', 'document'], multiple = true, onReady, className }: UploadDropzoneProps) {
   const inputId = useId();
   const [over, setOver] = useState(false);
-  const { items, addFiles, dismiss, clearFinished } = useMediaUploads({ allowed, ...(onReady ? { onReady } : {}) });
+  const { items, addFiles, retry, dismiss, clearFinished } = useMediaUploads({ allowed, ...(onReady ? { onReady } : {}) });
+  const sum = summarise(items);
+  // Finished files are summarised in the bar; only files that need attention or are in flight get a row.
+  const rows = items.filter((i) => i.phase !== 'ready').slice(0, 8);
 
   const take = (list: FileList | null) => {
     if (!list || list.length === 0) return;
-    void addFiles(multiple ? Array.from(list) : [list[0]!]);
+    addFiles(multiple ? Array.from(list) : [list[0]!]);
   };
 
   return (
@@ -86,7 +110,26 @@ export function UploadDropzone({ allowed = ['image', 'video', 'model', 'document
 
       {items.length > 0 && (
         <div className="mt-3 space-y-2" aria-live="polite">
-          {items.map((item) => (
+          {sum.total > 1 && (
+            <div className="rounded-[10px] border border-admin-line bg-white px-3 py-2.5 text-[13px]">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-semibold">
+                  {sum.working > 0 ? `Uploading ${sum.total - sum.working - sum.failed} of ${sum.total}` : `${sum.done} of ${sum.total} uploaded`}
+                  {sum.failed > 0 && <span className="ml-2 font-normal text-admin-danger">{sum.failed} failed</span>}
+                </p>
+                {sum.working === 0 && (
+                  <Button size="sm" variant="ghost" onClick={clearFinished}>
+                    Clear finished
+                  </Button>
+                )}
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sand-200" role="progressbar" aria-label="Overall upload progress" aria-valuenow={Math.round(sum.fraction * 100)} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full rounded-full bg-terracotta-500 transition-all" style={{ width: `${Math.round(sum.fraction * 100)}%` }} />
+              </div>
+            </div>
+          )}
+
+          {rows.map((item) => (
             <div key={item.key} className="flex items-center gap-3 rounded-[10px] border border-admin-line bg-white px-3 py-2 text-[13px]">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{item.name}</p>
@@ -94,26 +137,27 @@ export function UploadDropzone({ allowed = ['image', 'video', 'model', 'document
                   <p className="text-admin-danger">{item.error}</p>
                 ) : (
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sand-200" role="progressbar" aria-valuenow={Math.round(item.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-                    <div
-                      className={cn('h-full rounded-full transition-all', item.phase === 'ready' ? 'bg-admin-ok' : 'bg-terracotta-500', item.phase === 'processing' && 'animate-pulse')}
-                      style={{ width: `${Math.round(item.progress * 100)}%` }}
-                    />
+                    <div className={cn('h-full rounded-full bg-terracotta-500 transition-all', item.phase === 'processing' && 'animate-pulse')} style={{ width: `${Math.round(item.progress * 100)}%` }} />
                   </div>
                 )}
               </div>
-              <span className="text-xs text-ink-soft">
-                {item.phase === 'uploading' && `${Math.round(item.progress * 100)}%`}
-                {item.phase === 'processing' && 'Processing…'}
-                {item.phase === 'ready' && 'Ready'}
-              </span>
-              {(item.phase === 'failed' || item.phase === 'ready') && (
+              <span className="text-xs text-ink-soft">{item.phase === 'uploading' ? `${Math.round(item.progress * 100)}%` : PHASE_LABEL[item.phase]}</span>
+              {item.phase === 'failed' && item.retryable && (
+                <Button size="sm" onClick={() => retry(item.key)}>
+                  Retry
+                </Button>
+              )}
+              {item.phase === 'failed' && (
                 <button type="button" onClick={() => dismiss(item.key)} className="text-ink-mute hover:text-ink" aria-label={`Dismiss ${item.name}`}>
                   <Icon name="x" className="h-4 w-4" />
                 </button>
               )}
             </div>
           ))}
-          {items.some((i) => i.phase === 'ready' || i.phase === 'failed') && (
+          {items.filter((i) => i.phase !== 'ready').length > rows.length && (
+            <p className="px-1 text-xs text-ink-mute">and {items.filter((i) => i.phase !== 'ready').length - rows.length} more…</p>
+          )}
+          {sum.total === 1 && sum.done === 1 && (
             <Button size="sm" variant="ghost" onClick={clearFinished}>
               Clear finished
             </Button>

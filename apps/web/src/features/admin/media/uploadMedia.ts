@@ -4,13 +4,13 @@ export class UploadError extends Error {}
 
 const ENDPOINT = '/api/v1/admin/media';
 
-function send(file: File, onProgress: (fraction: number) => void): Promise<{ status: number; body: unknown }> {
+function send(url: string, file: File, onProgress: (fraction: number) => void): Promise<{ status: number; body: unknown }> {
   return new Promise((resolve, reject) => {
     const form = new FormData();
     form.append('file', file);
 
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', ENDPOINT);
+    xhr.open('POST', url);
     // Same-site cookies carry the session; the API requires this header on every write.
     xhr.setRequestHeader('x-riad-csrf', '1');
     xhr.upload.onprogress = (e) => {
@@ -36,15 +36,23 @@ async function refreshSession(): Promise<boolean> {
   return res.ok;
 }
 
-/**
- * Uploads one file with byte-level progress (fetch cannot report upload progress).
- * Resolves with the new media record, which is still "processing" on the server.
- */
-export async function uploadMedia(file: File, onProgress: (fraction: number) => void): Promise<Media> {
-  let result = await send(file, onProgress);
-  if (result.status === 401 && (await refreshSession())) result = await send(file, onProgress);
+async function post(url: string, file: File, onProgress: (fraction: number) => void): Promise<Media> {
+  let result = await send(url, file, onProgress);
+  if (result.status === 401 && (await refreshSession())) result = await send(url, file, onProgress);
 
   const body = result.body as (ApiEnvelope<Media> & { message?: string }) | null;
   if (result.status >= 200 && result.status < 300 && body?.data) return body.data;
   throw new UploadError(body?.message ?? 'The upload failed. Please try again');
 }
+
+/**
+ * Uploads one file with byte-level progress (fetch cannot report upload progress).
+ * Resolves with the new media record, which is still "processing" on the server.
+ */
+export const uploadMedia = (file: File, onProgress: (fraction: number) => void) => post(ENDPOINT, file, onProgress);
+
+/**
+ * Swaps the file behind an existing library entry. Every product that uses the
+ * photo keeps it, and shows the new file once it has been processed.
+ */
+export const replaceMediaFile = (id: string, file: File, onProgress: (fraction: number) => void) => post(`${ENDPOINT}/${id}/replace`, file, onProgress);
