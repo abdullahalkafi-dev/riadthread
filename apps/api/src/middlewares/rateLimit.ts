@@ -61,5 +61,7 @@ export const limiters = {
       message: 'You have sent several enquiries recently. Please try again later',
     }),
   tracking: () => limiter('tracking', { windowMs: 60_000, limit: 120 }),
-  upload: () => limiter('upload', { windowMs: 60_000, limit: 60 }),
+  // Only signed-in admins can reach the upload routes, and a catalogue import sends
+  // hundreds of photos in a row, so this is generous.
+  upload: () => limiter('upload', { windowMs: 60_000, limit: 500 }),
 };
