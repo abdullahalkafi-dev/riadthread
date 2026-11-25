@@ -79,7 +79,7 @@ export function UploadDropzone({ allowed = ['image', 'video', 'model', 'document
           take(e.dataTransfer.files);
         }}
         className={cn(
-          'rounded-[14px] border-2 border-dashed bg-sand-50 p-5 text-center text-ink-soft transition',
+          'rounded-[14px] border-2 border-dashed bg-sand-50 px-5 py-4 text-center text-ink-soft transition',
           over ? 'border-terracotta-500 bg-[#f8e3d9]/40' : 'border-sand-400',
         )}
       >
@@ -90,7 +90,7 @@ export function UploadDropzone({ allowed = ['image', 'video', 'model', 'document
             browse
           </label>
         </p>
-        <ul className="mt-2 space-y-0.5 text-xs text-ink-mute">
+        <ul className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-0.5 text-xs text-ink-mute">
           {allowed.map((t) => (
             <li key={t}>{RULES[t]}</li>
           ))}

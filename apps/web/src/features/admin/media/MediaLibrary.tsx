@@ -117,17 +117,19 @@ export function MediaLibrary() {
   };
 
   function toggle(id: string, range: boolean) {
+    // Read the anchor now: the update below runs later, after it has moved on to this photo.
+    const anchor = lastTicked.current;
+    lastTicked.current = id;
     setSelected((current) => {
       const next = new Set(current);
       const ids = items.map((m) => m.id);
-      if (range && lastTicked.current && ids.includes(lastTicked.current)) {
-        const [from, to] = [ids.indexOf(lastTicked.current), ids.indexOf(id)].sort((a, b) => a - b);
+      if (range && anchor && ids.includes(anchor)) {
+        const [from, to] = [ids.indexOf(anchor), ids.indexOf(id)].sort((a, b) => a - b);
         ids.slice(from, to! + 1).forEach((x) => next.add(x));
       } else if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-    lastTicked.current = id;
   }
 
   async function addSelected() {
@@ -140,13 +142,11 @@ export function MediaLibrary() {
       const result = await assign({ mediaIds: chosen.map((m) => m.id), productId: bulk.productId, colourId: colourParam(bulk.colourId) }).unwrap();
       setSelected(new Set());
       notify(`Added ${chosen.length} ${chosen.length === 1 ? 'photo' : 'photos'} to ${result.product.name}${colourName ? ` · ${colourName}` : ''}`, async () => {
-        await Promise.all(
-          before.map((b) =>
-            b.link
-              ? patchUsage({ mediaId: b.id, productId: bulk.productId, body: { colourId: b.link.colourId } }).unwrap()
-              : unlink({ mediaId: b.id, productId: bulk.productId }).unwrap(),
-          ),
-        );
+        // One after another: they all edit the same product, and parallel edits would overwrite each other.
+        for (const b of before) {
+          if (b.link) await patchUsage({ mediaId: b.id, productId: bulk.productId, body: { colourId: b.link.colourId } }).unwrap();
+          else await unlink({ mediaId: b.id, productId: bulk.productId }).unwrap();
+        }
       });
     } catch (err) {
       toast(errorMessage(err), 'error');
@@ -201,7 +201,7 @@ export function MediaLibrary() {
       </Card>
 
       <Card className="mb-4">
-        <div className="flex flex-wrap items-center gap-2.5 p-3">
+        <div className="space-y-2.5 p-3">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Show">
             {tabs.map((t) => (
               <Chip key={t.value} active={view === t.value} count={t.count} onClick={() => reset(setView)(t.value)}>
@@ -209,7 +209,7 @@ export function MediaLibrary() {
               </Chip>
             ))}
           </div>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Select
               value={categoryId}
               onChange={(e) => {
@@ -248,7 +248,7 @@ export function MediaLibrary() {
               <option value="processing">Processing</option>
               <option value="failed">Failed</option>
             </Select>
-            <div className="relative w-full min-w-[190px] max-w-[240px]">
+            <div className="relative min-w-[190px] flex-1">
               <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-mute" />
               <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search file name…" aria-label="Search files" className="pl-10" />
             </div>
