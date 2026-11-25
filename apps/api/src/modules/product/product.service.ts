@@ -240,6 +240,39 @@ export async function updateMediaOrder(id: string, media: NonNullable<Input['med
   return adminGet(id);
 }
 
+/** One photo or video on a product: which file, which colour it shows (if any), and its alt text. */
+export interface MediaEntry {
+  mediaId: string;
+  colourId: string | null;
+  alt: string;
+}
+
+/**
+ * Rewrites a product's photo list in one save. The media library uses this to place,
+ * recolour and remove photos. Colours and files are validated like any other edit,
+ * a published product must still pass its publish checks (otherwise nothing is
+ * saved), and the caches are refreshed.
+ */
+export async function rewriteMedia(
+  id: string,
+  rewrite: (current: MediaEntry[], product: ProductDoc) => MediaEntry[],
+): Promise<ProductDoc> {
+  const product = await Product.findById(id);
+  if (!product) throw AppError.notFound('Product not found');
+  const plain = product.toObject() as unknown as ProductDoc;
+  const current = plain.media.map((m) => ({
+    mediaId: String(m.mediaId),
+    colourId: m.colourId ? String(m.colourId) : null,
+    alt: m.alt ?? '',
+  }));
+  const data = await normalise({ media: rewrite(current, plain) }, plain);
+  product.set({ media: data.media });
+  if (product.status === 'published') await assertPublishable(product.toObject() as unknown as ProductDoc);
+  await product.save();
+  await afterChange(product);
+  return product.toObject() as unknown as ProductDoc;
+}
+
 export async function duplicate(id: string, userId: string) {
   const source = await Product.findById(id).lean();
   if (!source) throw AppError.notFound('Product not found');

@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { MEDIA_STATUSES, MEDIA_TYPES, UPLOAD_LIMITS, objectId, paginationQuery } from '@riad/shared';
+import { UPLOAD_LIMITS, assignMediaInput, mediaListQuery, mediaProductParams, moveMediaInput, objectId, updateProductLinkInput } from '@riad/shared';
 import { requireAuth } from '../../middlewares/auth';
 import { csrfGuard } from '../../middlewares/csrf';
 import { limiters } from '../../middlewares/rateLimit';
@@ -22,17 +22,19 @@ const upload = multer({
 });
 
 const idParams = z.object({ id: objectId });
-const listQuery = paginationQuery.extend({
-  type: z.enum(MEDIA_TYPES).optional(),
-  status: z.enum(MEDIA_STATUSES).optional(),
-  q: z.string().trim().max(80).optional(),
-});
 
 export const mediaRouter = Router();
 mediaRouter.use(requireAuth);
 
-mediaRouter.get('/', validateRequest({ query: listQuery }), controller.list);
+mediaRouter.get('/', validateRequest({ query: mediaListQuery }), controller.list);
+// Fixed paths come before the /:id routes.
+mediaRouter.post('/assign', csrfGuard, validateRequest({ body: assignMediaInput }), controller.assign);
 mediaRouter.get('/:id', validateRequest({ params: idParams }), controller.get);
+mediaRouter.get('/:id/usage', validateRequest({ params: idParams }), controller.usage);
 mediaRouter.post('/', csrfGuard, limiters.upload(), upload.single('file'), controller.upload);
+mediaRouter.post('/:id/replace', csrfGuard, limiters.upload(), validateRequest({ params: idParams }), upload.single('file'), controller.replace);
+mediaRouter.post('/:id/move', csrfGuard, validateRequest({ params: idParams, body: moveMediaInput }), controller.move);
+mediaRouter.patch('/:id/products/:productId', csrfGuard, validateRequest({ params: mediaProductParams, body: updateProductLinkInput }), controller.updateLink);
+mediaRouter.delete('/:id/products/:productId', csrfGuard, validateRequest({ params: mediaProductParams }), controller.removeLink);
 mediaRouter.post('/:id/retry', csrfGuard, validateRequest({ params: idParams }), controller.retry);
 mediaRouter.delete('/:id', csrfGuard, validateRequest({ params: idParams }), controller.remove);
