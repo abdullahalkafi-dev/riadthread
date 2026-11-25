@@ -49,7 +49,7 @@ export async function teardown() {
   await disconnectDb();
 }
 
-/** A real, decodable JPEG large enough to pass the 1000px rule. */
+/** A real, decodable JPEG of a normal product-photo size. */
 export const sampleJpeg = (width = 1100, height = 1400, colour = '#b9603f') =>
   sharp({ create: { width, height, channels: 3, background: colour } }).jpeg().toBuffer();
 

@@ -65,15 +65,17 @@ afterAll(async () => {
 });
 
 describe('product workflow', () => {
-  it('rejects uploads that are not real images and images that are too small', async () => {
+  it('rejects files that are not real images but accepts small photos', async () => {
     const fake = await admin.post('/api/v1/admin/media').attach('file', Buffer.from('not an image'), 'evil.jpg');
     expect(fake.status).toBe(422);
 
     const sharp = (await import('sharp')).default;
     const tiny = await sharp({ create: { width: 400, height: 400, channels: 3, background: '#fff' } }).jpeg().toBuffer();
+    // Small photos are accepted; the dashboard only tags them as low resolution.
     const small = await admin.post('/api/v1/admin/media').attach('file', tiny, 'tiny.jpg');
-    expect(small.status).toBe(422);
-    expect(small.body.message).toMatch(/too small/i);
+    expect(small.status, JSON.stringify(small.body)).toBe(202);
+    fileIds.push(small.body.data.id);
+    expect((await waitForMedia(admin, small.body.data.id)).status).toBe('ready');
   });
 
   it('streams a large non-image file through to public storage unchanged', async () => {

@@ -144,7 +144,7 @@ async function main() {
     if (cached) return cached;
     const tmp = join(await mkdtemp(join(tmpdir(), 'riad-seed-')), basename(file));
     await copyFile(join(ASSETS, file), tmp);
-    const created = await createFromUpload({ path: tmp, originalname: basename(file), size: (await stat(join(ASSETS, file))).size }, userId, { allowSmallImages: true });
+    const created = await createFromUpload({ path: tmp, originalname: basename(file), size: (await stat(join(ASSETS, file))).size }, userId);
     for (let i = 0; i < 120; i++) {
       const m = await Media.findById(created.id).lean();
       if (m?.status === 'ready') break;

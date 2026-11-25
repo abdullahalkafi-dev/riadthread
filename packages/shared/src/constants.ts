@@ -78,13 +78,16 @@ export const MEDIA_STATUSES = ['processing', 'ready', 'failed'] as const;
 export const UPLOAD_LIMITS = {
   image: {
     mimes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
-    maxBytes: 8 * 1024 * 1024,
-    minShortSide: 1000,
+    // Photos from phones and cameras are often large; they are resized into the usual renditions.
+    maxBytes: 25 * 1024 * 1024,
   },
   video: { mimes: ['video/mp4', 'video/webm'], maxBytes: 150 * 1024 * 1024, maxSeconds: 180 },
   model: { mimes: ['model/gltf-binary'], maxBytes: 25 * 1024 * 1024 },
   document: { mimes: ['application/pdf'], maxBytes: 15 * 1024 * 1024 },
 } as const;
+
+/** Photos whose shorter side is below this are accepted but tagged "low resolution" in the dashboard. */
+export const LOW_RESOLUTION_SHORT_SIDE = 1000;
 
 /** Widths generated for every image. */
 export const IMAGE_WIDTHS = [320, 640, 960, 1200, 1600] as const;

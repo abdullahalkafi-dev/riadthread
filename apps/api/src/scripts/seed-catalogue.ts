@@ -453,7 +453,7 @@ async function main() {
       await copyFile(from, tmp);
     }
 
-    const created = await createFromUpload({ path: tmp, originalname: key, size: (await stat(tmp)).size }, userId, { allowSmallImages: true });
+    const created = await createFromUpload({ path: tmp, originalname: key, size: (await stat(tmp)).size }, userId);
     await waitUntilReady(created.id, src, opts.waitSeconds ?? 60);
     stats.uploaded++;
     console.log(`  uploaded ${src}`);
