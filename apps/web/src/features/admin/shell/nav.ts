@@ -8,6 +8,8 @@ export interface NavItem {
   exact?: boolean;
   /** Shows the number of new enquiries next to the label. */
   showNewCount?: boolean;
+  /** Shows how many photos are not attached to anything yet. */
+  showUnusedMediaCount?: boolean;
 }
 
 export interface NavGroup {
@@ -26,7 +28,7 @@ export const NAV: NavGroup[] = [
     heading: 'Catalogue',
     items: [
       { href: '/admin/products', label: 'Products', icon: 'shirt' },
-      { href: '/admin/media', label: 'Media library', icon: 'img' },
+      { href: '/admin/media', label: 'Media library', icon: 'img', showUnusedMediaCount: true },
       { href: '/admin/categories', label: 'Categories', icon: 'layers' },
       { href: '/admin/collections', label: 'Collections', icon: 'box' },
     ],

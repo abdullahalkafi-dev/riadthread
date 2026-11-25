@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { QueryError, ToastHost } from '@/components/admin';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useLogoutMutation, useMeQuery } from '@/store/admin/authApi';
+import { useListMediaQuery } from '@/store/admin/mediaApi';
 import { useGetOverviewQuery } from '@/store/admin/overviewApi';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
@@ -40,6 +41,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   // Polls gently so the "new" badge notices enquiries that arrive while the page is open.
   const overview = useGetOverviewQuery(undefined, { skip: !me.isSuccess, pollingInterval: 60_000 });
 
+  // One tiny request keeps the "not used yet" count on the Media library item fresh; it refreshes whenever media changes.
+  const media = useListMediaQuery({ page: 1, limit: 1 }, { skip: !me.isSuccess, pollingInterval: 60_000 });
+
   const unauthorised = (me.error as { status?: number } | undefined)?.status === 401;
   useEffect(() => {
     if (unauthorised) router.replace(`/admin/login?next=${encodeURIComponent(pathname)}`);
@@ -58,6 +62,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   const newCount = overview.data?.newCount ?? 0;
+  const unusedMediaCount = media.data?.meta.counts?.unused ?? 0;
 
   async function handleSignOut() {
     await signOut();
@@ -66,7 +71,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen min-[901px]:grid min-[901px]:grid-cols-[248px_1fr]">
-      <Sidebar user={me.data} newCount={newCount} open={menuOpen} onNavigate={() => setMenuOpen(false)} onSignOut={handleSignOut} />
+      <Sidebar user={me.data} newCount={newCount} unusedMediaCount={unusedMediaCount} open={menuOpen} onNavigate={() => setMenuOpen(false)} onSignOut={handleSignOut} />
       {menuOpen && <div className="fixed inset-0 z-[75] bg-night-900/45 min-[901px]:hidden" onClick={() => setMenuOpen(false)} aria-hidden />}
       <div className="min-w-0">
         <Topbar newCount={newCount} onMenu={() => setMenuOpen(true)} />

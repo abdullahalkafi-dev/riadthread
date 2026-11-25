@@ -11,6 +11,8 @@ import { isActive, NAV } from './nav';
 interface SidebarProps {
   user: AdminUser;
   newCount: number;
+  /** Photos in the media library that are not on any product yet. */
+  unusedMediaCount: number;
   open: boolean;
   onNavigate: () => void;
   onSignOut: () => void;
@@ -24,7 +26,7 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase() || 'AD';
 
-export function Sidebar({ user, newCount, open, onNavigate, onSignOut }: SidebarProps) {
+export function Sidebar({ user, newCount, unusedMediaCount, open, onNavigate, onSignOut }: SidebarProps) {
   const pathname = usePathname();
 
   return (
@@ -74,6 +76,16 @@ export function Sidebar({ user, newCount, open, onNavigate, onSignOut }: Sidebar
                       )}
                     >
                       {newCount}
+                    </span>
+                  )}
+                  {item.showUnusedMediaCount && unusedMediaCount > 0 && (
+                    <span
+                      className={cn(
+                        'ml-auto rounded-full px-2 py-px text-[11px] font-bold',
+                        active ? 'bg-white text-terracotta-600' : 'bg-brass-400 text-night-900',
+                      )}
+                    >
+                      {unusedMediaCount}
                     </span>
                   )}
                 </Link>
