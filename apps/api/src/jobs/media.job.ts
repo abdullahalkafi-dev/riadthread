@@ -2,8 +2,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { logger } from '../config/logger';
+import { CACHE_TAGS, invalidate } from '../lib/cache';
 import { processImage } from '../lib/images';
 import { registerHandler, QUEUES } from '../lib/queue';
+import { revalidateWeb } from '../lib/revalidate';
 import { storage } from '../lib/storage';
 import { extractPoster, ffmpegAvailable, probeDuration } from '../lib/video';
 import { UPLOAD_LIMITS } from '@riad/shared';
@@ -81,6 +83,60 @@ export async function processMedia(mediaId: string): Promise<void> {
   }
 }
 
+/**
+ * Processes the file waiting in media.replacement. The new renditions go under a
+ * fresh key folder (images/<id>/v<n>/...), because renditions are cached forever by
+ * URL. The document switches to them only when every file is stored; then the old
+ * files are removed. If anything fails the current image is left exactly as it was.
+ */
+export async function replaceMedia(mediaId: string): Promise<void> {
+  const media = await Media.findById(mediaId);
+  if (!media?.replacement) return;
+  const next = media.replacement;
+  const written: string[] = [];
+
+  try {
+    const result = await processImage(await storage.getPrivate(next.originalKey));
+    const variants = [];
+    for (const v of result.variants) {
+      const key = `images/${media._id}/v${next.version}/${v.width}.${v.format}`;
+      await storage.putPublic(key, v.buffer, v.mime);
+      written.push(key);
+      variants.push({ width: v.width, height: v.height, format: v.format, key, bytes: v.buffer.length });
+    }
+
+    const oldKeys = (media.variants ?? []).map((v) => v.key);
+    const oldOriginal = media.originalKey;
+    media.set({
+      width: result.width,
+      height: result.height,
+      variants,
+      blurDataUrl: result.blurDataUrl,
+      mime: next.mime,
+      bytes: next.bytes,
+      originalKey: next.originalKey,
+      version: next.version,
+      ...(next.originalName ? { originalName: next.originalName } : {}),
+    });
+    media.replacement = undefined as never;
+    media.error = undefined as never;
+    await media.save();
+
+    await Promise.allSettled([storage.remove('private', oldOriginal), ...oldKeys.map((k) => storage.remove('public', k))]);
+    await invalidate(CACHE_TAGS.catalog, CACHE_TAGS.site);
+    void revalidateWeb(['catalog', 'site']);
+    logger.info({ mediaId, version: next.version }, 'Media replaced');
+  } catch (err) {
+    await Promise.allSettled([...written.map((k) => storage.remove('public', k)), storage.remove('private', next.originalKey)]);
+    media.replacement = undefined as never;
+    // The image stays ready and live; the message tells the owner why the new file was not used.
+    media.error = err instanceof Error ? err.message.slice(0, 300) : 'The new file could not be processed';
+    await media.save();
+    logger.warn({ mediaId, err }, 'Media replacement failed');
+  }
+}
+
 registerHandler(QUEUES.media, async (job) => {
   if (job.name === 'process') await processMedia(String(job.data.mediaId));
+  if (job.name === 'replace') await replaceMedia(String(job.data.mediaId));
 });

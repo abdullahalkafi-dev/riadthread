@@ -25,6 +25,8 @@ export interface MediaDto {
   variants: MediaVariantDto[];
   posterUrl: string | null;
   blurDataUrl: string | null;
+  /** True while a replacement file is being processed. The current image stays live until it is ready. */
+  replacing: boolean;
   createdAt: Date;
 }
 
@@ -53,6 +55,7 @@ export function toMediaDto(m: MediaDoc): MediaDto {
     variants,
     posterUrl: m.posterKey ? storage.publicUrl(m.posterKey) : null,
     blurDataUrl: m.blurDataUrl ?? null,
+    replacing: !!m.replacement,
     createdAt: m.createdAt,
   };
 }

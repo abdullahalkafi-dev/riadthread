@@ -12,6 +12,20 @@ const variantSchema = new Schema(
   { _id: false },
 );
 
+/** A new file waiting to take the place of the current one. The live image stays untouched until it is processed. */
+const replacementSchema = new Schema(
+  {
+    version: { type: Number, required: true },
+    originalKey: { type: String, required: true },
+    originalName: { type: String, maxlength: 200 },
+    mime: { type: String, required: true },
+    bytes: { type: Number, required: true },
+    width: { type: Number },
+    height: { type: Number },
+  },
+  { _id: false },
+);
+
 const mediaSchema = new Schema(
   {
     type: { type: String, enum: MEDIA_TYPES, required: true, index: true },
@@ -36,6 +50,10 @@ const mediaSchema = new Schema(
     /** Poster frame for video or 3D. */
     posterKey: { type: String },
     blurDataUrl: { type: String },
+
+    /** Bumped every time the file is replaced. Version 0 keeps the original storage keys; later versions use a new key folder so cached copies are never served. */
+    version: { type: Number, default: 0 },
+    replacement: { type: replacementSchema, default: undefined },
 
     createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
   },
