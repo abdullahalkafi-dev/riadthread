@@ -36,8 +36,14 @@ export function Input({ className, invalid: isInvalid, ...props }: ComponentProp
   return <input className={cn(control, isInvalid && invalid, className)} {...props} />;
 }
 
-export function Select({ className, ...props }: ComponentProps<'select'>) {
-  return <select className={cn(control, className)} {...props} />;
+/** A dropdown with the chevron drawn by us (see `.admin-select` in admin.css), so it sits comfortably inside the field. */
+export function Select({ className, tone = 'light', ...props }: ComponentProps<'select'> & { tone?: 'light' | 'dark' }) {
+  return (
+    <select
+      className={cn(control, 'admin-select', tone === 'dark' && 'admin-select-dark !border-[#4a3b2d] !bg-[#2c2219] !text-white', className)}
+      {...props}
+    />
+  );
 }
 
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
