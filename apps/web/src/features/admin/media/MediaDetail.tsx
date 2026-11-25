@@ -5,10 +5,17 @@ import { Badge, Button, Callout, Drawer, DrawerBody, DrawerFooter, DrawerHeader,
 import { ConfirmDialog } from '@/components/admin/forms/ConfirmDialog';
 import { MediaThumb, mediaKindLabel } from '@/components/admin/media/MediaThumb';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
-import { useDeleteMediaMutation, useRetryMediaMutation } from '@/store/admin/mediaApi';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useAssignMediaMutation, useDeleteMediaMutation, useGetMediaUsageQuery, useRetryMediaMutation, useUnlinkMediaMutation } from '@/store/admin/mediaApi';
 import { errorMessage } from '@/store/baseApi';
 import type { Media } from '@/types/api';
 import { formatBytes, formatDateTime } from '../shared/format';
+import { AssignFields } from './AssignFields';
+import { colourParam, EMPTY_ASSIGN, isComplete, type AssignValue } from './assignHelpers';
+import { isLowRes, type MediaUsageDetail, type MediaWithUsage } from './libraryTypes';
+import type { Notify } from './notify';
+import { ReplaceFileButton } from './ReplaceFileButton';
+import { UsageRow } from './UsageRow';
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -37,18 +44,39 @@ function Preview({ media }: { media: Media }) {
   );
 }
 
-interface MediaDetailProps {
-  media: Media | null;
-  onClose: () => void;
+/** "Also used on": the places outside products that show this file. */
+function OtherUses({ usage }: { usage: MediaUsageDetail }) {
+  const places = [
+    ...usage.categories.map((c) => `Category ${c.name}`),
+    ...usage.collections.map((c) => `Collection ${c.name}`),
+    ...usage.blocks.map((b) => `Home page: ${b}`),
+    ...(usage.settings ? ['Settings (line sheet)'] : []),
+  ];
+  if (places.length === 0) return null;
+  return (
+    <p className="text-[13px] text-ink-soft">
+      <span className="font-semibold text-ink">Also used on:</span> {places.join(' · ')}
+    </p>
+  );
 }
 
-/** One file in detail: preview, facts, its public link, and retry or delete. */
-export function MediaDetail({ media, onClose }: MediaDetailProps) {
+interface MediaDetailProps {
+  media: MediaWithUsage | null;
+  onClose: () => void;
+  notify: Notify;
+}
+
+/** One file in detail: preview, where it is used (and editing that), replacing it, retry and delete. */
+export function MediaDetail({ media, onClose, notify }: MediaDetailProps) {
   const toast = useToast();
   const [retry, { isLoading: retrying }] = useRetryMediaMutation();
   const [remove, { isLoading: removing }] = useDeleteMediaMutation();
+  const [assign, { isLoading: assigning }] = useAssignMediaMutation();
+  const [unlink] = useUnlinkMediaMutation();
+  const usage = useGetMediaUsageQuery(media?.id ?? '', { skip: !media });
   const [confirming, setConfirming] = useState(false);
   const [blocked, setBlocked] = useState<string | null>(null);
+  const [target, setTarget] = useState<AssignValue>(EMPTY_ASSIGN);
 
   async function copyLink() {
     if (!media?.url) return;
@@ -70,6 +98,20 @@ export function MediaDetail({ media, onClose }: MediaDetailProps) {
     }
   }
 
+  async function addToProduct() {
+    if (!media || !isComplete(target)) return;
+    const productId = target.productId;
+    try {
+      const result = await assign({ mediaIds: [media.id], productId, colourId: colourParam(target.colourId) }).unwrap();
+      notify(`Added to ${result.product.name}`, async () => {
+        await unlink({ mediaId: media.id, productId }).unwrap();
+      });
+      setTarget(EMPTY_ASSIGN);
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  }
+
   async function confirmDelete() {
     if (!media) return;
     try {
@@ -84,6 +126,9 @@ export function MediaDetail({ media, onClose }: MediaDetailProps) {
     }
   }
 
+  const products = usage.data?.products ?? media?.usage.products ?? [];
+  const lowRes = media ? isLowRes(media) : false;
+
   return (
     <>
       <Drawer open={media !== null} onClose={onClose} label="File details">
@@ -92,22 +137,36 @@ export function MediaDetail({ media, onClose }: MediaDetailProps) {
             <DrawerHeader className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="truncate font-display text-xl">{media.originalName ?? 'Untitled file'}</h2>
-                <div className="mt-1.5 flex items-center gap-2 text-[13px] text-ink-soft">
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
                   {mediaKindLabel(media.type)}
                   <Badge tone={media.status}>{media.status[0]!.toUpperCase() + media.status.slice(1)}</Badge>
+                  {lowRes && (
+                    <span className="rounded-full bg-[#fbe3dc] px-2 py-0.5 text-[11px] font-semibold text-admin-danger">
+                      Low resolution · {media.width}×{media.height}
+                    </span>
+                  )}
                 </div>
               </div>
               <IconButton aria-label="Close" onClick={onClose}>
                 <Icon name="x" />
               </IconButton>
             </DrawerHeader>
-            <DrawerBody className="space-y-4">
+            <DrawerBody className="space-y-5">
               <Preview media={media} />
+              {media.type === 'image' && (
+                <div>
+                  <ReplaceFileButton media={media} />
+                </div>
+              )}
               {media.status === 'failed' && <Callout tone="error">{media.error ?? 'Processing failed.'} You can try again, or delete the file and upload a fresh copy.</Callout>}
               {blocked && <Callout tone="warn">{blocked}</Callout>}
               <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2 text-[13.5px]">
                 <Row label="File size">{formatBytes(media.bytes)}</Row>
-                {media.width && media.height && <Row label="Dimensions">{media.width} × {media.height} px</Row>}
+                {media.width && media.height && (
+                  <Row label="Dimensions">
+                    {media.width} × {media.height} px
+                  </Row>
+                )}
                 {media.durationSec !== null && <Row label="Length">{media.durationSec} s</Row>}
                 <Row label="Type">{media.mime}</Row>
                 <Row label="Uploaded">{formatDateTime(media.createdAt)}</Row>
@@ -120,6 +179,35 @@ export function MediaDetail({ media, onClose }: MediaDetailProps) {
                   </Row>
                 )}
               </dl>
+
+              <section aria-labelledby="used-in">
+                <h3 id="used-in" className="mb-2.5 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-soft">
+                  Used in
+                </h3>
+                {usage.isLoading ? (
+                  <Skeleton className="h-32 rounded-xl" />
+                ) : products.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-sand-400 bg-sand-50 px-3 py-4 text-[13.5px] text-ink-soft">Not on any product yet. Add it below.</p>
+                ) : (
+                  <ul className="space-y-2.5">
+                    {products.map((u) => (
+                      <UsageRow key={u.productId} mediaId={media.id} usage={u} takenProductIds={products.map((p) => p.productId)} notify={notify} />
+                    ))}
+                  </ul>
+                )}
+                {usage.data && <div className="mt-3"><OtherUses usage={usage.data} /></div>}
+              </section>
+
+              <section aria-labelledby="add-to">
+                <h3 id="add-to" className="mb-2.5 text-[12px] font-semibold uppercase tracking-[.14em] text-ink-soft">
+                  Add to another product
+                </h3>
+                <AssignFields value={target} onChange={setTarget} layout="stack" disabledProductIds={products.map((p) => p.productId)} />
+                <Button variant="primary" className="mt-3" disabled={!isComplete(target) || assigning} onClick={() => void addToProduct()}>
+                  <Icon name="plus" className="h-4 w-4" />
+                  Add
+                </Button>
+              </section>
             </DrawerBody>
             <DrawerFooter>
               {media.status === 'failed' && (
