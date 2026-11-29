@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 /**
@@ -7,7 +8,13 @@ import type { NextConfig } from 'next';
 const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
 const mediaUrl = process.env.MEDIA_ORIGIN ?? 'http://localhost:8333/riad-public';
 
+// The Docker image sets BUILD_STANDALONE=true. API_URL and MEDIA_ORIGIN are fixed there to the
+// container names (riad-api, riad-seaweed), which resolve inside each environment's own network,
+// so the same image runs staging and production.
+const standalone = process.env.BUILD_STANDALONE === 'true';
+
 const config: NextConfig = {
+  ...(standalone ? { output: 'standalone' as const, outputFileTracingRoot: path.join(process.cwd(), '../..') } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@riad/shared'],

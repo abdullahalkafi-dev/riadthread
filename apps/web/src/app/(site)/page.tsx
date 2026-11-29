@@ -18,8 +18,6 @@ import { serverEnv } from '@/lib/env';
 import { getCategories, getCollections, getProducts, getSite } from '@/lib/site-data';
 import type { Media, SitePayload } from '@/types/api';
 
-export const revalidate = 60;
-
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSite();
   const title = `${settings.business.name} | Moroccan wholesale for UK retailers`;

@@ -1,4 +1,5 @@
 import 'server-only';
+import { connection } from 'next/server';
 import type { ApiEnvelope } from '@/types/api';
 import { serverEnv } from './env';
 
@@ -23,6 +24,9 @@ interface Options {
  * by tag when the API tells us something was published.
  */
 export async function apiGet<T>(path: string, { tags = [], revalidate = 60 }: Options = {}) {
+  // Render when someone asks, never while the image is being built (the API is not running then).
+  // The fetch below is still cached and refreshed by tag as before.
+  await connection();
   const res = await fetch(`${serverEnv.apiUrl}/api/v1${path}`, {
     headers: serverEnv.internalKey ? { 'x-internal-key': serverEnv.internalKey } : {},
     next: { revalidate, tags },
