@@ -6,7 +6,9 @@
 #   deploy.sh tools <env> <command...>    run a one-off job in the tools container
 #   deploy.sh seed-admin <env>            create the dashboard administrator from the env file
 #   deploy.sh backup <env>                database dump into /srv/backups (keeps 14 days)
-#   deploy.sh reset-data <env> <env>      WIPE database and photos, then recreate the admin (type the env twice)
+#   deploy.sh backup-photos <env>         photo storage into /srv/backups (keeps 28 days)
+#   deploy.sh flush-cache <env>           empty the cache (do this after importing data)
+#   deploy.sh reset-data <env> <env>     WIPE database and photos, then recreate the admin (type the env twice)
 #   deploy.sh ps|logs|down <env> [...]    plain docker compose helpers
 #
 # <env> is "staging" or "production". Each is its own compose project with its own containers,
@@ -19,7 +21,7 @@ cmd="${1:-}"; envname="${2:-}"
 case "$envname" in
   staging) STACK=riad-staging ;;
   production) STACK=riad-prod ;;
-  *) echo "Usage: deploy.sh <init|up|tools|seed-admin|backup|reset-data|ps|logs|down> <staging|production> [...]"; exit 1 ;;
+  *) echo "Usage: deploy.sh <init|up|tools|seed-admin|backup|backup-photos|flush-cache|reset-data|ps|logs|down> <staging|production> [...]"; exit 1 ;;
 esac
 ENV_FILE="$ROOT/env/$envname.env"
 STATE_DIR="$ROOT/state/$envname"
@@ -80,6 +82,18 @@ case "$cmd" in
     find /srv/backups -name "$envname-*.archive.gz" -mtime +14 -delete
     echo "Backup written: $out ($(du -h "$out" | cut -f1))"
     ;;
+  backup-photos)
+    mkdir -p /srv/backups
+    out="$envname-photos-$(date -u +%Y%m%d).tar.gz"
+    docker run --rm -v "${STACK}_seaweed-data:/data:ro" -v /srv/backups:/out alpine tar czf "/out/$out" -C /data .
+    chmod 600 "/srv/backups/$out"
+    find /srv/backups -name "$envname-photos-*.tar.gz" -mtime +28 -delete
+    echo "Photo backup written: /srv/backups/$out ($(du -h "/srv/backups/$out" | cut -f1))"
+    ;;
+  flush-cache)
+    docker exec "$STACK-riad-redis-cache-1" redis-cli flushall
+    docker restart "$STACK-web" >/dev/null
+    ;;
   reset-data)
     [ "${3:-}" = "$envname" ] || { echo "This DELETES all products, photos and enquiries in $envname. Repeat the name to confirm: deploy.sh reset-data $envname $envname"; exit 1; }
     "$0" backup "$envname" || true
@@ -91,6 +105,7 @@ case "$cmd" in
     docker volume rm "${STACK}_seaweed-data"
     compose up -d
     sleep 15
+    "$0" flush-cache "$envname"
     "$0" seed-admin "$envname"
     echo "Reset done for $envname: empty catalogue, admin recreated."
     ;;
