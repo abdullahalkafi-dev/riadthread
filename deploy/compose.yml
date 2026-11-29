@@ -1,0 +1,149 @@
+# Riad Threads on the VPS. One file, two environments (staging and production).
+#
+# Never run this by hand: use deploy/deploy.sh, which sets the project name, the env file and the
+# image tag. Each environment is its own compose project, so it gets its own containers, private
+# network and volumes (own MongoDB, own Redis, own SeaweedFS). Nothing publishes a port: the only
+# way in is the web container, which joins the shared "edge" network where Caddy reaches it.
+#
+# Values come from the environment's env file (deploy/env.*.example are the templates; the real
+# files live only on the server). Service names (riad-api, riad-mongo, ...) are the same in both
+# environments and resolve inside each environment's own network, which is why one image works for both.
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: '4000'
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  SITE_URL: ${SITE_URL:?}
+  CORS_ORIGINS: ${CORS_ORIGINS:-}
+  TRUST_PROXY: 'true'
+  TRUST_PROXY_HOPS: '2'
+  NOINDEX: ${NOINDEX:-true}
+  COOKIE_SECURE: 'true'
+  COOKIE_DOMAIN: ''
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?}
+  ADMIN_NAME: ${ADMIN_NAME:-Admin}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+  MONGODB_URI: mongodb://${MONGO_APP_USER:?}:${MONGO_APP_PASSWORD:?}@riad-mongo:27017/${MONGO_DB:?}?replicaSet=rs0&authSource=${MONGO_DB}
+  REDIS_CACHE_URL: redis://riad-redis-cache:6379
+  REDIS_QUEUE_URL: redis://riad-redis-queue:6379
+  S3_ENDPOINT: http://riad-seaweed:8333
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+  S3_BUCKET_PRIVATE: riad-private
+  S3_BUCKET_PUBLIC: riad-public
+  MEDIA_BASE_URL: /media
+  SMTP_URL: ${SMTP_URL:-}
+  MAIL_FROM: ${MAIL_FROM:-Riad Threads <no-reply@localhost>}
+  NOTIFY_EMAILS: ${NOTIFY_EMAILS:-}
+  TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+  WEB_REVALIDATE_URL: http://riad-web:3000/api/revalidate
+  REVALIDATE_SECRET: ${REVALIDATE_SECRET:?}
+  INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?}
+
+services:
+  riad-web:
+    build: { context: .., dockerfile: docker/Dockerfile.web }
+    image: riad-web:${TAG:-local}
+    container_name: ${STACK:?}-web # the name Caddy uses
+    restart: unless-stopped
+    environment:
+      SITE_URL: ${SITE_URL:?}
+      NOINDEX: ${NOINDEX:-true}
+      ADMIN_HOSTS: ${ADMIN_HOSTS:-}
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?}
+    networks: [default, edge]
+    depends_on:
+      riad-api: { condition: service_healthy }
+
+  riad-api:
+    build: { context: .., dockerfile: docker/Dockerfile.api }
+    image: riad-api:${TAG:-local}
+    restart: unless-stopped
+    environment: *api-env
+    depends_on:
+      riad-mongo: { condition: service_healthy }
+      riad-redis-cache: { condition: service_started }
+      riad-redis-queue: { condition: service_started }
+      riad-seaweed: { condition: service_started }
+
+  riad-worker:
+    image: riad-api:${TAG:-local}
+    command: ['node', 'dist/worker.js']
+    restart: unless-stopped
+    environment: *api-env
+    depends_on:
+      riad-api: { condition: service_healthy }
+
+  # One-off jobs (seed the admin, import data, reset). Run through deploy.sh, never started as a service.
+  riad-tools:
+    build: { context: .., dockerfile: docker/Dockerfile.api, target: tools }
+    image: riad-tools:${TAG:-local}
+    profiles: [tools]
+    environment: *api-env
+    volumes:
+      - ${STATE_DIR:?}/import:/import
+    depends_on:
+      riad-mongo: { condition: service_healthy }
+      riad-seaweed: { condition: service_started }
+
+  # MongoDB 8 as a one-node replica set (the enquiry code uses transactions, which need one).
+  # The health check also starts the replica set the first time.
+  riad-mongo:
+    image: mongo:8
+    command: ['--replSet', 'rs0', '--keyFile', '/etc/mongo-keyfile', '--bind_ip_all', '--wiredTigerCacheSizeGB', '1']
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+      APP_DB: ${MONGO_DB:?}
+      APP_USER: ${MONGO_APP_USER:?}
+      APP_PASSWORD: ${MONGO_APP_PASSWORD:?}
+    volumes:
+      - mongo-data:/data/db
+      - ${STATE_DIR:?}/mongo-keyfile:/etc/mongo-keyfile:ro
+      - ../docker/mongo/init-app-user.js:/docker-entrypoint-initdb.d/01-app-user.js:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u root -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin
+          --eval "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'riad-mongo:27017'}]}).ok }"
+          | grep -q 1
+      interval: 10s
+      timeout: 15s
+      retries: 12
+      start_period: 30s
+
+  # Rebuildable cache: allowed to evict.
+  riad-redis-cache:
+    image: redis:7-alpine
+    command: ['redis-server', '--maxmemory', '256mb', '--maxmemory-policy', 'allkeys-lru', '--save', '']
+    restart: unless-stopped
+
+  # Job queue and rate-limit counters: persistent, never evicts.
+  riad-redis-queue:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes: [redis-queue-data:/data]
+    restart: unless-stopped
+
+  # S3-compatible photo storage. Keys are written by deploy.sh into ${STATE_DIR}/s3.json.
+  riad-seaweed:
+    image: chrislusf/seaweedfs:4.50
+    command: [server, -dir=/data, -ip.bind=0.0.0.0, -volume.max=0, -s3, -s3.port=8333, -s3.config=/etc/seaweedfs/s3.json]
+    restart: unless-stopped
+    volumes:
+      - seaweed-data:/data
+      - ${STATE_DIR:?}/s3.json:/etc/seaweedfs/s3.json:ro
+
+volumes:
+  mongo-data:
+  redis-queue-data:
+  seaweed-data:
+
+networks:
+  edge:
+    external: true

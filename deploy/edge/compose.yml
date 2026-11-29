@@ -1,0 +1,28 @@
+# The shared front door for every project on this server. It is the only container that
+# publishes ports 80 and 443. It gets and renews HTTPS certificates by itself.
+# Projects join the external "edge" network and are listed in Caddyfile (or a file in sites/).
+name: edge
+
+services:
+  caddy:
+    image: caddy:2
+    container_name: edge-caddy
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+
+volumes:
+  caddy-data:
+  caddy-config:
+
+networks:
+  edge:
+    external: true

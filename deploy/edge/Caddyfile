@@ -1,0 +1,31 @@
+# Shared front door. Add a project = add a block (or a file in sites/*.caddy) that points a domain
+# at that project's web container name on the "edge" network. Nothing in the projects changes.
+
+(common) {
+	encode zstd gzip
+	header {
+		# Short on purpose while testing; raise to 31536000 at launch.
+		Strict-Transport-Security "max-age=86400"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# ---- Riad Threads: production (the client's testing site until launch)
+www.riadthreads.com {
+	redir https://riadthreads.com{uri} permanent
+}
+riadthreads.com, admin.riadthreads.com {
+	import common
+	reverse_proxy riad-prod-web:3000
+}
+
+# ---- Riad Threads: staging (developer only)
+staging.riadthreads.com, admin-staging.riadthreads.com {
+	import common
+	reverse_proxy riad-staging-web:3000
+}
+
+# ---- Future projects
+import /etc/caddy/sites/*.caddy
