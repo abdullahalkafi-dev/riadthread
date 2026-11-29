@@ -12,6 +12,8 @@ const schema = z.object({
   /** Extra browser origins allowed to call the API, comma separated. */
   CORS_ORIGINS: z.string().default(''),
   TRUST_PROXY: bool.default(false),
+  /** How many proxies sit in front of the API (Caddy + the web app = 2). Only used when TRUST_PROXY is true. */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(1).max(5).default(1),
   /** Staging addresses must stay out of search results. */
   NOINDEX: bool.default(false),
 
