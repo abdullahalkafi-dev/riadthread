@@ -86,6 +86,8 @@ case "$cmd" in
     mkdir -p /srv/backups
     out="$envname-photos-$(date -u +%Y%m%d).tar.gz"
     docker run --rm -v "${STACK}_seaweed-data:/data:ro" -v /srv/backups:/out alpine tar czf "/out/$out" -C /data .
+    # The container wrote it as root; hand it to the deploy user (this script is also run by cron as deploy).
+    sudo -n chown "$(id -u):$(id -g)" "/srv/backups/$out"
     chmod 600 "/srv/backups/$out"
     find /srv/backups -name "$envname-photos-*.tar.gz" -mtime +28 -delete
     echo "Photo backup written: /srv/backups/$out ($(du -h "/srv/backups/$out" | cut -f1))"
