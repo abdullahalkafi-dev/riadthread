@@ -63,16 +63,18 @@ export const ramadanBlock = defineBlock({
 
 /* ------------------- blocks that are a list of title + text ---------------- */
 
-type TitledItems = { items: Array<{ title: string; text: string }> };
+type TitledItems = { items: Array<{ title: string; text: string; mediaId?: string | null }> };
 
 interface TitledListProps<V extends TitledItems> extends BlockEditorProps<V> {
   noun: string;
   max: number;
+  /** Lets each item carry a photo (the card falls back to a plain backdrop without one). */
+  withImage?: boolean;
   /** Heading field, for blocks that have one. */
   heading?: { value: string; set: (heading: string) => void };
 }
 
-function TitledList<V extends TitledItems>({ value, onChange, errors, noun, max, heading }: TitledListProps<V>) {
+function TitledList<V extends TitledItems>({ value, onChange, errors, noun, max, heading, withImage }: TitledListProps<V>) {
   const setItem = (index: number, patch: Partial<V['items'][number]>) => onChange({ ...value, items: value.items.map((it, i) => (i === index ? { ...it, ...patch } : it)) });
   return (
     <div className="space-y-3">
@@ -85,9 +87,10 @@ function TitledList<V extends TitledItems>({ value, onChange, errors, noun, max,
         <ItemFrame key={i} noun={noun} index={i} count={value.items.length} onMove={(to) => onChange({ ...value, items: moveItem(value.items, i, to) })} onRemove={() => onChange({ ...value, items: value.items.filter((_, j) => j !== i) })}>
           <Input value={item.title} maxLength={120} aria-label={`Title of ${noun} ${i + 1}`} placeholder="Title" invalid={!!errors[`items.${i}.title`]} onChange={(e) => setItem(i, { title: e.target.value } as Partial<V['items'][number]>)} />
           <Textarea value={item.text} maxLength={500} aria-label={`Text of ${noun} ${i + 1}`} placeholder="Short text (optional)" className="!min-h-[56px]" onChange={(e) => setItem(i, { text: e.target.value } as Partial<V['items'][number]>)} />
+          {withImage && <MediaField mediaId={item.mediaId ?? null} onChange={(mediaId) => setItem(i, { mediaId } as Partial<V['items'][number]>)} noun="photo" />}
         </ItemFrame>
       ))}
-      <AddItemButton noun={noun} disabled={value.items.length >= max} onClick={() => onChange({ ...value, items: [...value.items, { title: '', text: '' }] })} />
+      <AddItemButton noun={noun} disabled={value.items.length >= max} onClick={() => onChange({ ...value, items: [...value.items, { title: '', text: '', ...(withImage ? { mediaId: null } : {}) }] })} />
     </div>
   );
 }
@@ -99,7 +102,7 @@ function StepsEditor(props: BlockEditorProps<BlockData<'steps'>>) {
   return <TitledList {...props} noun="step" max={6} heading={{ value: props.value.heading, set: (heading) => props.onChange({ ...props.value, heading }) }} />;
 }
 function SupplyEditor(props: BlockEditorProps<BlockData<'supply'>>) {
-  return <TitledList {...props} noun="retailer type" max={8} heading={{ value: props.value.heading, set: (heading) => props.onChange({ ...props.value, heading }) }} />;
+  return <TitledList {...props} noun="retailer type" max={8} withImage heading={{ value: props.value.heading, set: (heading) => props.onChange({ ...props.value, heading }) }} />;
 }
 function CraftEditor(props: BlockEditorProps<BlockData<'craft'>>) {
   return <TitledList {...props} noun="craft step" max={8} heading={{ value: props.value.heading, set: (heading) => props.onChange({ ...props.value, heading }) }} />;
@@ -126,6 +129,19 @@ function FaqEditor({ value, onChange, errors }: BlockEditorProps<BlockData<'faq'
     </div>
   );
 }
+
+/* --------------------------------- enquiry -------------------------------- */
+
+function EnquiryEditor({ value, onChange }: BlockEditorProps<BlockData<'enquiry'>>) {
+  return (
+    <div>
+      <span className="mb-[5px] block text-[12.5px] font-semibold text-ink-soft">Photo in the arch beside the enquiry form</span>
+      <MediaField mediaId={value.mediaId} onChange={(mediaId) => onChange({ ...value, mediaId })} noun="photo" />
+    </div>
+  );
+}
+
+export const enquiryBlock = defineBlock({ key: 'enquiry', title: 'Enquiry panel', description: 'The arched photo next to the trade enquiry form on the home page.', Editor: EnquiryEditor });
 
 export const faqBlock = defineBlock({ key: 'faq', title: 'FAQ', description: 'Questions retailers ask before they enquire.', Editor: FaqEditor });
 

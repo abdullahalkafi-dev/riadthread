@@ -99,10 +99,10 @@ export default async function HomePage() {
       <Lookbook data={blocks.lookbook} images={blocks.lookbook.mediaIds.map(mediaById).filter((m): m is Media => m !== null)} />
     ),
     steps: blocks.steps && <Steps data={blocks.steps} settings={settings} />,
-    supply: blocks.supply && <Supply data={blocks.supply} />,
+    supply: blocks.supply && <Supply data={blocks.supply} media={media} />,
     faq: blocks.faq && <Faq data={blocks.faq} settings={settings} />,
     lineSheet: <LineSheetBand />,
-    enquiry: <EnquirySection settings={settings} />,
+    enquiry: <EnquirySection settings={settings} image={mediaById(blocks.enquiry?.mediaId)} />,
   };
 
   // The Ramadan band sits under the trust bar, or under the hero when the trust bar is hidden.

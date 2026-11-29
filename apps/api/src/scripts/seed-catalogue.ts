@@ -328,6 +328,9 @@ const HERO_SLIDES: Array<{ title: string; subtitle: string; photo: Source; focus
 
 /** Placeholder photography from the design (see designs/assets/ph/CREDITS.txt) until the client supplies their own. */
 const HERITAGE_PHOTO: Source = 'design:riad-courtyard.jpg';
+/** One photo per "Who we supply" card (in order), and the arch beside the enquiry form. */
+const SUPPLY_PHOTOS: Source[] = ['design:ph/chaouen-door.jpg', 'design:navy-detail.png', 'design:ph/madrasa-doors.jpg', 'design:ph/lantern-stall.jpg'];
+const ENQUIRY_PHOTO: Source = 'design:ph/chaouen-door.jpg';
 const LOOKBOOK_PHOTOS: Source[] = [
   'design:ph/djellaba-daily.jpg', 'design:ph/djellaba-akhmas.jpg', 'design:ph/embroidery-fez.jpg',
   'design:ph/chaouen-doors.jpg', 'design:ph/madrasa-doors.jpg', 'design:ph/zellige.jpg',
@@ -580,6 +583,15 @@ async function main() {
   const lookbookIds: string[] = [];
   for (const src of LOOKBOOK_PHOTOS) lookbookIds.push(await mediaFor(src));
   await saveBlock('lookbook', { data: { ...current('lookbook'), mediaIds: lookbookIds } }, userId);
+
+  const supply = current('supply') as { items?: Array<Record<string, unknown>> };
+  const supplyItems: Array<Record<string, unknown>> = [];
+  for (const [i, it] of (supply.items ?? []).entries()) {
+    const photo = SUPPLY_PHOTOS[i];
+    supplyItems.push({ ...it, mediaId: photo ? await mediaFor(photo) : null });
+  }
+  await saveBlock('supply', { data: { ...supply, items: supplyItems } }, userId);
+  await saveBlock('enquiry', { data: { mediaId: await mediaFor(ENQUIRY_PHOTO) } }, userId);
 
   // The brand film is optional: a missing file or a slow upload must not stop the seed.
   try {

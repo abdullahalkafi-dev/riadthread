@@ -88,7 +88,13 @@ export const blockData = {
       .array(z.object({ q: z.string().trim().max(200), a: z.string().trim().max(2000) }))
       .max(20),
   }),
-  supply: z.object({ heading: z.string().trim().max(120).default(''), items: z.array(item).max(8) }),
+  supply: z.object({
+    heading: z.string().trim().max(120).default(''),
+    /** Each card can carry a photo; without one it shows the plain patterned backdrop. */
+    items: z.array(item.extend({ mediaId: objectId.nullable().default(null) })).max(8),
+  }),
+  /** The arched panel beside the enquiry form on the home page. */
+  enquiry: z.object({ mediaId: objectId.nullable().default(null) }),
   heritage: z.object({
     heading: z.string().trim().max(120),
     body: z.string().trim().max(2000),

@@ -1,11 +1,12 @@
+import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
-import type { BlockData } from '@/types/api';
+import type { BlockData, Media } from '@/types/api';
 import { SUPPLY_INTRO } from '../content';
 
 const BACKDROPS = ['bg-night-900', 'bg-majorelle-900', 'bg-night-800', 'bg-majorelle-800'];
 
 /** "Who we supply": one card per kind of stockist; the short description opens on hover or focus. */
-export function Supply({ data }: { data: BlockData<'supply'> }) {
+export function Supply({ data, media }: { data: BlockData<'supply'>; media: Record<string, Media> }) {
   if (data.items.length === 0) return null;
   return (
     <section aria-labelledby="supply-heading" className="mx-auto max-w-[1400px] px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
@@ -26,7 +27,11 @@ export function Supply({ data }: { data: BlockData<'supply'> }) {
             tabIndex={0}
             className={cn('scard reveal group relative h-[440px] overflow-hidden rounded-[20px] text-sand-50 outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500', BACKDROPS[i % BACKDROPS.length])}
           >
-            <div className="star-bg absolute inset-0 opacity-[.07] transition duration-[1200ms] group-hover:scale-110" />
+            {item.mediaId && media[item.mediaId] ? (
+              <ResponsiveImage media={media[item.mediaId]!} alt="" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" fill className="object-cover opacity-80 transition duration-[1200ms] group-hover:scale-[1.07]" />
+            ) : (
+              <div className="star-bg absolute inset-0 opacity-[.07] transition duration-[1200ms] group-hover:scale-110" />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-night-950/95 via-night-950/20 to-transparent" />
             <div className="absolute inset-x-6 bottom-6">
               <p className="text-[11px] uppercase tracking-[.22em] text-brass-300">{String(i + 1).padStart(2, '0')}</p>

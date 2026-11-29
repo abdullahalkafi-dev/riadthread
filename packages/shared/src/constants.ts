@@ -121,6 +121,7 @@ export const CONTENT_BLOCK_KEYS = [
   'craft',
   'lookbook',
   'brandFilm',
+  'enquiry',
 ] as const;
 export const PAGE_KEYS = ['about', 'contact', 'faq-page', 'privacy', 'cookies', 'terms'] as const;
 

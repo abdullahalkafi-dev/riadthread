@@ -64,6 +64,7 @@ export const BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   craft: { heading: 'The craft', items: [] },
   lookbook: { heading: 'Shop the look', mediaIds: [] },
   brandFilm: { heading: '', mediaId: null, posterMediaId: null },
+  enquiry: { mediaId: null },
 };
 
 export const PAGE_DEFAULTS: Record<string, { title: string; bodyHtml: string }> = {
