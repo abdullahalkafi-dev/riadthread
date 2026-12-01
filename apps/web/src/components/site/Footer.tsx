@@ -147,7 +147,7 @@ export function Footer({ settings, layout, categories, collections }: Props) {
         </p>
         <div className="mt-6 flex flex-col justify-between gap-2 text-xs text-sand-400 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {business.name} Ltd. Trade only.
+            © {new Date().getFullYear()} {business.name}, part of T Trades Group. Trade only.
           </p>
           <p className="flex gap-4">
             <Link href="/privacy" className="hover:text-sand-50">
