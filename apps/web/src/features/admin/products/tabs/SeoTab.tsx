@@ -12,7 +12,7 @@ interface SeoTabProps extends TabProps {
 }
 
 export function SeoTab({ draft, update, errors, productId }: SeoTabProps) {
-  const [host, setHost] = useState('riadthreads.co.uk');
+  const [host, setHost] = useState('riadthreads.com');
   useEffect(() => setHost(window.location.host), []);
   const { data } = useListProductsQuery({ page: 1, limit: 100 });
   const candidates = (data?.items ?? []).filter((p) => p.id !== productId);

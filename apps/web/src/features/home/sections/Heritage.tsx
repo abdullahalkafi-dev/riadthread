@@ -15,7 +15,7 @@ const frame = 'overflow-hidden rounded-b-[14px] rounded-t-[999px] ring-1 ring-br
 
 /** Dark "our heritage" section: story text, three framed images and a ribbon of the collection. */
 export function Heritage({ data, image, ribbon }: Props) {
-  const heading = data?.heading || 'Rooted in Fez, a city of craft.';
+  const heading = data?.heading || 'Inspired by the craft of Fez and Marrakech.';
   const body = data?.body || HERITAGE.body;
   const strip = ribbon.filter((p) => p.cover);
 

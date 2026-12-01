@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: '%s | Riad Threads',
   },
   description:
-    'Moroccan wholesale for UK retailers: djellabas, gandoras, jabadors and prayer essentials, hand-finished in Fez and stocked in the UK.',
+    'Moroccan wholesale for UK retailers: djellabas, gandoras, jabadors and prayer essentials, inspired by Moroccan craft and stocked in the UK.',
   icons: { icon: '/brand/favicon.png' },
   openGraph: { siteName: 'Riad Threads', locale: 'en_GB', type: 'website', images: ['/brand/og-image.jpg'] },
   // Staging addresses must never appear in search results.

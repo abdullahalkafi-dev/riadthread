@@ -30,7 +30,7 @@ export const STORY = {
   heading: 'Moroccan tradition, made for your rail.',
   body: "We don't just sell garments. Every order carries a piece of Morocco's heritage, made by skilled artisans using traditional techniques, with comfort and quality in every stitch.",
   stats: [
-    { value: 'Fez & Marrakech', label: 'Family workshops we work with' },
+    { value: 'Moroccan craft', label: 'Inspired by Fez and Marrakech' },
     { value: '12 units', label: 'Minimum order, sizes mixed' },
     { value: '48 hours', label: 'Dispatch from UK stock' },
     { value: '1 day', label: 'Typical reply with trade prices' },
@@ -39,10 +39,10 @@ export const STORY = {
 
 export const HERITAGE = {
   eyebrow: 'Our heritage',
-  body: 'For twelve centuries, Fez has been the heart of Moroccan learning and craft: carved cedar, zellige tilework and silk-cord embroidery. Our partner workshops carry that tradition into every piece we supply.',
+  body: 'For twelve centuries, cities like Fez and Marrakech have been the heart of Moroccan craft: carved cedar, zellige tilework and silk-cord embroidery. That tradition is the inspiration behind every piece we supply.',
   stats: [
-    { value: '789', label: 'Fez founded' },
-    { value: '1,200+', label: 'Years of craft' },
+    { value: '2 cities', label: 'Fez and Marrakech, our inspiration' },
+    { value: '1,200+', label: 'Years of craft tradition' },
     { value: '100%', label: 'Hand-finished trims' },
   ],
 } as const;
@@ -50,9 +50,9 @@ export const HERITAGE = {
 export const CRAFT_DEFAULTS = {
   heading: 'Every detail, finished by hand.',
   items: [
-    { title: 'Sfifa embroidery', text: 'Silk cord couched by hand along necklines and plackets, in patterns passed down through Fez families.' },
+    { title: 'Sfifa embroidery', text: 'Silk cord couched by hand along necklines and plackets, in patterns inspired by Fez and Marrakech tradition.' },
     { title: 'Aakad buttons', text: 'Knotted thread buttons, tied one by one. A single djellaba can carry more than forty.' },
-    { title: 'Workshops of the medina', text: 'Small family workshops cut, sew and finish each run, so we know who made every piece.' },
+    { title: 'Made with care', text: 'Small runs, finished with attention to detail, so every piece reaches your shelf ready to sell.' },
     { title: 'Colour from zellige', text: 'Seasonal palettes drawn from Moroccan tilework: emerald, majorelle, saffron and stone.' },
   ],
 } as const;

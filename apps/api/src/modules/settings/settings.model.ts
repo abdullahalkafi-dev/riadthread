@@ -23,7 +23,7 @@ export const Settings = model('Settings', settingsSchema);
 
 /** Starting values, taken from the approved design. The client confirms the claims before launch. */
 export const DEFAULT_SETTINGS: SettingsInput = {
-  business: { name: 'Riad Threads', email: 'hello@riadthreads.co.uk', phone: '', address: '' },
+  business: { name: 'Riad Threads', email: 'riadthreads@gmail.com', phone: '', address: '' },
   whatsapp: { number: '', template: "Hi Riad Threads, I'd like to ask about {product} ({code})" },
   social: { instagram: '', tiktok: '', facebook: '' },
   notifications: { emails: [], sendConfirmation: true },
