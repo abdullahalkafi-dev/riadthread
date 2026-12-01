@@ -19,6 +19,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@riad/shared'],
   images: { unoptimized: true },
+  // Uploads pass through the /api rewrite. Next cuts those bodies off at 10 MB unless told otherwise,
+  // and the largest allowed upload is a 150 MB video.
+  experimental: { proxyClientMaxBodySize: '200mb' },
   async rewrites() {
     return [
       { source: '/api/:path*', destination: `${apiUrl}/api/:path*` },
