@@ -294,7 +294,7 @@ const COLLECTIONS: TaxonomySpec[] = [
 const DEMO_CODES = ['RT-DJ-104', 'RT-DJ-088', 'RT-DJ-121', 'RT-GA-210', 'RT-GA-117', 'RT-GA-131', 'RT-JA-045', 'RT-PR-009', 'RT-AC-302'];
 const DEMO_CATEGORIES = ['Accessories'];
 
-/** The WhatsApp number from the client's own chat. The flyer shows +44 7983 932335, which the client must confirm. */
+/** The client's confirmed WhatsApp number. */
 const WHATSAPP_NUMBER = '+44 7584 513521';
 
 /** focusX / focusY: which part of the photo stays in view when it is cropped to the portrait hero arch. */
