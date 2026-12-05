@@ -104,7 +104,7 @@ export function ProductGallery({ items, index, onIndex, productId, productName, 
         </div>
       )}
 
-      <div className="relative order-1 flex-1 lg:order-2">
+      <div className="relative order-1 flex-1 lg:order-2 lg:self-start">
         <div
           className={cn(
             'relative aspect-[4/5] touch-pan-y overflow-hidden rounded-b-[24px] rounded-t-[48px] bg-sand-200',
