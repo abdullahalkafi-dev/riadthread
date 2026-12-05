@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { ImageOrigin } from '@/components/ui/ImageOrigin';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
 import { useSiteDispatch } from '@/store/site/hooks';
@@ -64,6 +65,7 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
             sizes={SIZES}
             fill
             priority={priority}
+            keepWhole
             className={cn(
               'object-cover transition-[opacity,transform] duration-[600ms] ease-out',
               hover ? 'group-hover/card:opacity-0' : 'group-hover/card:scale-[1.06] group-hover/card:duration-[1100ms]',
@@ -75,10 +77,14 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
               alt=""
               sizes={SIZES}
               fill
+              keepWhole
               className="scale-105 object-cover opacity-0 transition-[opacity,transform] duration-[600ms] ease-out group-hover/card:scale-100 group-hover/card:opacity-100"
             />
           )}
         </Link>
+        {main?.isEnhanced && (
+          <ImageOrigin isEnhanced short className={cn('absolute bottom-16 left-1/2 -translate-x-1/2 !px-2 !py-0.5 !text-[10px] sm:bottom-20', hover && !hover.isEnhanced && 'group-hover/card:opacity-0')} />
+        )}
         {product.badge && (
           <span className="pointer-events-none absolute left-1/2 top-[15%] -translate-x-1/2 whitespace-nowrap rounded-full bg-sand-50/95 px-2.5 py-1 text-[10px] uppercase tracking-[.16em] text-terracotta-600">
             {product.badge}

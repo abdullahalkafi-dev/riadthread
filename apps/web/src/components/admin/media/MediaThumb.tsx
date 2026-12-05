@@ -7,7 +7,7 @@ const KIND_ICON: Record<Media['type'], IconName> = { image: 'img', video: 'play'
 const KIND_LABEL: Record<Media['type'], string> = { image: 'Image', video: 'Video', model: '3D model', document: 'PDF' };
 
 interface MediaThumbProps {
-  media: Pick<Media, 'type' | 'status' | 'variants' | 'url' | 'width' | 'height' | 'blurDataUrl' | 'posterUrl'>;
+  media: Pick<Media, 'type' | 'status' | 'variants' | 'url' | 'width' | 'height' | 'blurDataUrl' | 'posterUrl' | 'isEnhanced'>;
   /** The container is relative and fills its parent; give the parent a size or aspect ratio. */
   className?: string;
   alt?: string;
@@ -20,7 +20,8 @@ export function MediaThumb({ media, className, alt = '', sizes = '200px' }: Medi
 
   return (
     <div className={cn('relative h-full w-full overflow-hidden bg-sand-200', className)}>
-      {showImage && <ResponsiveImage media={media} alt={alt} sizes={sizes} fill className="object-cover" />}
+      {showImage && <ResponsiveImage media={media} alt={alt} sizes={sizes} fill keepWhole className="object-cover" />}
+      {showImage && media.isEnhanced && <span className="absolute right-1.5 bottom-1.5 rounded-[6px] bg-majorelle-600 px-1.5 py-0.5 text-[10px] font-bold text-white">AI</span>}
       {media.type === 'video' && media.posterUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- poster frame made by the API
         <img src={media.posterUrl} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />

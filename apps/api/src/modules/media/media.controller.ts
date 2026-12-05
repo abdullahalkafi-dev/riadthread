@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import type { AssignMediaInput, MediaListQuery, MoveMediaInput, UpdateProductLinkInput } from '@riad/shared';
+import type { AssignMediaInput, MediaListQuery, MoveMediaInput, UpdateMediaInput, UpdateProductLinkInput } from '@riad/shared';
 import { AppError } from '../../utils/AppError';
 import { pageMeta, sendResponse } from '../../utils/sendResponse';
 import * as library from './media.library.service';
@@ -37,6 +37,11 @@ export async function replace(req: Request, res: Response) {
   if (!req.file) throw AppError.badRequest('Choose a file to upload');
   const media = await service.replaceFromUpload(idOf(req), req.file);
   sendResponse(res, media, { status: 202, message: 'New file received. The current photo stays live until it is ready' });
+}
+
+export async function update(req: Request, res: Response) {
+  const { isEnhanced } = req.validated.body as UpdateMediaInput;
+  sendResponse(res, await service.setImageOrigin(idOf(req), isEnhanced), { message: 'Saved' });
 }
 
 export async function remove(req: Request, res: Response) {

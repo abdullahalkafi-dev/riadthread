@@ -1,5 +1,6 @@
 'use client';
 
+import { placeNewMedia } from '@riad/shared';
 import { useState } from 'react';
 import { Button, Callout, Card, CardBody, Chip, EmptyState, Icon, Input, Select } from '@/components/admin';
 import { MediaPicker } from '@/components/admin/media/MediaPicker';
@@ -39,7 +40,7 @@ export function MediaTab({ draft, update, errors, colourFilter, onColourFilter }
         .filter((f) => !have.has(f.id))
         // A photo opened from one colour's list is tagged with that colour straight away.
         .map((f) => ({ mediaId: f.id, colourId: colourFilter === ALL_COLOURS ? null : colourFilter, alt: current.name, media: f }));
-      return { media: [...current.media, ...fresh] };
+      return { media: placeNewMedia(current.media, fresh, (m) => (m.media ? { type: m.media.type, isEnhanced: m.media.isEnhanced, name: m.media.originalName ?? '' } : null)) };
     });
 
   const change = (index: number, patch: Partial<MediaDraft>) => update({ media: draft.media.map((m, i) => (i === index ? { ...m, ...patch } : m)) });

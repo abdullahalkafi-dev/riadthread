@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Drawer } from '@/components/site/Drawer';
+import { ImageOrigin } from '@/components/ui/ImageOrigin';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cn } from '@/lib/cn';
@@ -72,7 +73,8 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
   return (
     <div className="grid md:grid-cols-2">
       <div className="relative aspect-[4/5] bg-sand-200 md:aspect-auto md:min-h-[100svh]">
-        <ResponsiveImage media={hero} alt={product.name} sizes="(min-width:768px) 430px, 100vw" fill className="object-cover" priority />
+        <ResponsiveImage media={hero} alt={product.name} sizes="(min-width:768px) 430px, 100vw" fill keepWhole className="object-cover" priority />
+        {hero && <ImageOrigin isEnhanced={hero.isEnhanced} className="absolute left-4 top-4" />}
         <div className="absolute bottom-4 left-4 flex gap-2">
           {thumbs.map((m) => (
             <button

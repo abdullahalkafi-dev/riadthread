@@ -83,6 +83,13 @@ export const mediaApi = baseApi.injectEndpoints({
       invalidatesTags: (_r, _e, { mediaId, productId }) => linkTags([mediaId], [productId]),
     }),
 
+    /** Marks a photo as enhanced or real; every product showing it changes with it. */
+    setImageOrigin: build.mutation<Media, { id: string; isEnhanced: boolean }>({
+      query: ({ id, isEnhanced }) => ({ url: `/admin/media/${id}`, method: 'PATCH', body: { isEnhanced } }),
+      transformResponse: unwrap<Media>,
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'Media', id }, { type: 'Media', id: 'LIST' }, { type: 'Product', id: 'LIST' }],
+    }),
+
     retryMedia: build.mutation<Media, string>({
       query: (id) => ({ url: `/admin/media/${id}/retry`, method: 'POST' }),
       transformResponse: unwrap<Media>,
@@ -107,6 +114,7 @@ export const {
   usePatchMediaUsageMutation,
   useMoveMediaMutation,
   useUnlinkMediaMutation,
+  useSetImageOriginMutation,
   useRetryMediaMutation,
   useDeleteMediaMutation,
 } = mediaApi;

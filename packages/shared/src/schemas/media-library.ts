@@ -102,3 +102,39 @@ export interface AssignMediaResult {
   updated: number;
   product: { id: string; name: string };
 }
+
+/* ------------------------------------------------------------------ */
+/* Real photos and enhanced images                                    */
+/* ------------------------------------------------------------------ */
+
+/** Files named like "name__ai-studio.png" are marked as enhanced when uploaded. */
+export const isEnhancedFileName = (name: string): boolean => name.toLowerCase().includes('__ai-');
+
+export const updateMediaInput = z.object({ isEnhanced: z.boolean() });
+export type UpdateMediaInput = z.infer<typeof updateMediaInput>;
+
+export interface PlacedFile {
+  type: string;
+  isEnhanced: boolean;
+  name: string;
+}
+
+const placeRank = (f: PlacedFile | null) => (!f?.isEnhanced ? 2 : f.name.toLowerCase().includes('__ai-studio') ? 0 : 1);
+
+/**
+ * Default order when photos are added to a product: enhanced images go before
+ * the real photos, studio first. Real photos stay at the end. Anything the owner
+ * has reordered by hand is not touched.
+ */
+export function placeNewMedia<T>(current: T[], added: T[], describe: (item: T) => PlacedFile | null): T[] {
+  const sorted = [...added].sort((a, b) => placeRank(describe(a)) - placeRank(describe(b)));
+  const enhanced = sorted.filter((item) => describe(item)?.isEnhanced);
+  const rest = sorted.filter((item) => !describe(item)?.isEnhanced);
+  let at = current.length;
+  while (at > 0) {
+    const file = describe(current[at - 1]!);
+    if (!file || file.isEnhanced || file.type !== 'image') break;
+    at--;
+  }
+  return [...current.slice(0, at), ...enhanced, ...current.slice(at), ...rest];
+}

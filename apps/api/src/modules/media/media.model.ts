@@ -33,6 +33,8 @@ const mediaSchema = new Schema(
     error: { type: String },
 
     originalName: { type: String, maxlength: 200 },
+    /** True for edited images; the website labels them. */
+    isEnhanced: { type: Boolean, default: false },
     /** Detected from the file bytes, never from the extension the client sent. */
     mime: { type: String, required: true },
     bytes: { type: Number, required: true },

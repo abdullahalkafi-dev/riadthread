@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEnquirySchema, productInput, productUpdate, publishChecks, taxonomyUpdate } from './index';
+import { createEnquirySchema, isEnhancedFileName, placeNewMedia, productInput, productUpdate, publishChecks, taxonomyUpdate } from './index';
 
 const id = 'a'.repeat(24);
 
@@ -74,5 +74,22 @@ describe('update schemas', () => {
   it('still validates the keys that are sent', () => {
     expect(productUpdate.safeParse({ code: 'x' }).success).toBe(false);
     expect(productUpdate.safeParse({ status: 'live' }).success).toBe(false);
+  });
+});
+
+describe('placeNewMedia', () => {
+  const file = (name: string) => ({ type: 'image', isEnhanced: isEnhancedFileName(name), name });
+  const place = (current: string[], added: string[]) => placeNewMedia(current, added, file);
+
+  it('puts enhanced images first, studio before courtyard, and the real photo last', () => {
+    expect(place([], ['a.jpg', 'a__ai-courtyard.png', 'a__ai-studio.png'])).toEqual(['a__ai-studio.png', 'a__ai-courtyard.png', 'a.jpg']);
+  });
+
+  it('keeps real photos at the end when more photos are added', () => {
+    expect(place(['a__ai-studio.png', 'a.jpg'], ['b.jpg', 'b__ai-studio.png'])).toEqual(['a__ai-studio.png', 'b__ai-studio.png', 'a.jpg', 'b.jpg']);
+  });
+
+  it('does not move anything the owner ordered by hand', () => {
+    expect(place(['a.jpg', 'a__ai-studio.png'], ['a__ai-courtyard.png'])).toEqual(['a.jpg', 'a__ai-studio.png', 'a__ai-courtyard.png']);
   });
 });

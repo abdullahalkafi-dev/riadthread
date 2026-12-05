@@ -36,6 +36,8 @@ export interface Media {
   mime: string;
   bytes: number;
   originalName: string | null;
+  /** True for enhanced images; real photos are false. */
+  isEnhanced: boolean;
   width: number | null;
   height: number | null;
   durationSec: number | null;

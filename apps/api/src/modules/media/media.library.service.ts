@@ -1,10 +1,10 @@
-import type { AssignMediaInput, AssignMediaResult, MediaUsageProduct, MoveMediaInput, UpdateProductLinkInput } from '@riad/shared';
+import { placeNewMedia, type AssignMediaInput, type AssignMediaResult, type MediaUsageProduct, type MoveMediaInput, type UpdateProductLinkInput } from '@riad/shared';
 import { AppError } from '../../utils/AppError';
 import { rewriteMedia, type MediaEntry } from '../product/product.service';
 import type { ProductDoc } from '../product/product.model';
 import { Category } from '../taxonomy/taxonomy.model';
 import { loadMedia } from './media.service';
-import { linkItem } from './media.usage';
+import { linkItem, placedMediaIds } from './media.usage';
 
 /**
  * Placing photos on products from the media library. Every change goes through the
@@ -59,23 +59,32 @@ export async function assignMedia(input: AssignMediaInput): Promise<AssignMediaR
     throw AppError.unprocessable('Only photos and videos can be placed on a product');
   }
 
+  // Needed to keep enhanced images ahead of the real photos already on the product.
+  const known = new Map([...found, ...(await loadMedia(await placedMediaIds({ productId: input.productId })))]);
+  const describe = (m: MediaEntry) => {
+    const file = known.get(m.mediaId);
+    return file ? { type: file.type, isEnhanced: file.isEnhanced, name: file.originalName ?? '' } : null;
+  };
+
   let assigned = 0;
   let updated = 0;
   const product = await rewriteMedia(input.productId, (current, p) => {
     if (input.colourId && !colourNameOf(p, input.colourId)) throw unknownColour();
     const alt = altFor(p.name, colourNameOf(p, input.colourId));
     let next = [...current];
+    const added: MediaEntry[] = [];
     for (const id of ids) {
       const at = next.findIndex((m) => m.mediaId === id);
       if (at < 0) {
-        next.push({ mediaId: id, colourId: input.colourId, alt });
+        added.push({ mediaId: id, colourId: input.colourId, alt });
         assigned++;
       } else if (next[at]!.colourId !== input.colourId) {
         next[at] = { ...next[at]!, colourId: input.colourId, alt: altAfterColourChange(p, next[at]!, input.colourId) };
         updated++;
       }
     }
-    if (input.cover) next = moveToFront(next, ids[0]!);
+    next = placeNewMedia(next, added, describe);
+    if (input.cover) next = moveToFront(next, added[0] ? placeNewMedia([], added, describe)[0]!.mediaId : ids[0]!);
     return next;
   });
   return { assigned, updated, product: { id: String(product._id), name: product.name } };

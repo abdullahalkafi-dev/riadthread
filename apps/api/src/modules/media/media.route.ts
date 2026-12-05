@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { UPLOAD_LIMITS, assignMediaInput, mediaListQuery, mediaProductParams, moveMediaInput, objectId, updateProductLinkInput } from '@riad/shared';
+import { UPLOAD_LIMITS, assignMediaInput, mediaListQuery, mediaProductParams, moveMediaInput, objectId, updateMediaInput, updateProductLinkInput } from '@riad/shared';
 import { requireAuth } from '../../middlewares/auth';
 import { csrfGuard } from '../../middlewares/csrf';
 import { limiters } from '../../middlewares/rateLimit';
@@ -37,4 +37,5 @@ mediaRouter.post('/:id/move', csrfGuard, validateRequest({ params: idParams, bod
 mediaRouter.patch('/:id/products/:productId', csrfGuard, validateRequest({ params: mediaProductParams, body: updateProductLinkInput }), controller.updateLink);
 mediaRouter.delete('/:id/products/:productId', csrfGuard, validateRequest({ params: mediaProductParams }), controller.removeLink);
 mediaRouter.post('/:id/retry', csrfGuard, validateRequest({ params: idParams }), controller.retry);
+mediaRouter.patch('/:id', csrfGuard, validateRequest({ params: idParams, body: updateMediaInput }), controller.update);
 mediaRouter.delete('/:id', csrfGuard, validateRequest({ params: idParams }), controller.remove);

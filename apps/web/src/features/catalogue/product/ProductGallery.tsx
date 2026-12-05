@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { ImageOrigin } from '@/components/ui/ImageOrigin';
 import { LoopingVideo } from '@/components/ui/LoopingVideo';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
@@ -95,6 +96,9 @@ export function ProductGallery({ items, index, onIndex, productId, productName, 
               ) : (
                 <ResponsiveImage media={item.media} alt="" sizes="88px" className="h-full w-full object-cover" />
               )}
+              {item.media.type === 'image' && item.media.isEnhanced && (
+                <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-night-900/70 px-1.5 text-[10px] text-sand-50">AI</span>
+              )}
             </button>
           ))}
         </div>
@@ -140,6 +144,7 @@ export function ProductGallery({ items, index, onIndex, productId, productName, 
                 sizes="(min-width:1024px) 58vw, 100vw"
                 fill
                 priority={index === 0}
+                keepWhole
                 className="object-cover"
               />
             </div>
@@ -173,9 +178,7 @@ export function ProductGallery({ items, index, onIndex, productId, productName, 
             <button type="button" onClick={() => step(1)} aria-label="Next photo" className="grid h-11 w-11 place-items-center rounded-full bg-sand-50/95 shadow hover:bg-sand-50">›</button>
           </div>
         )}
-        {current?.media.type === 'image' && (
-          <p className="absolute bottom-6 left-5 hidden rounded-full bg-sand-50/80 px-3 py-1.5 text-xs text-ink-soft/80 lg:block">Click photo to zoom</p>
-        )}
+        {current?.media.type === 'image' && <ImageOrigin isEnhanced={current.media.isEnhanced} className="absolute bottom-6 left-5" />}
       </div>
 
       {lightbox && current && (
@@ -216,7 +219,8 @@ function Lightbox({ item, name, onStep, onClose, many }: { item: GalleryItem; na
           <LoopingVideo key={item.media.id} src={item.media.url ?? undefined} poster={item.media.posterUrl ?? undefined} controls className="max-h-full max-w-full rounded-[12px]" />
         ) : (
           <div className="relative h-full w-full">
-            <ResponsiveImage media={item.media} alt={item.alt || name} sizes="100vw" fill className="rounded-[12px] object-contain" />
+            <ResponsiveImage media={item.media} alt={item.alt || name} sizes="100vw" fill className="rounded-[12px] !bg-none object-contain" />
+            <ImageOrigin isEnhanced={item.media.isEnhanced} className="absolute bottom-3 left-1/2 -translate-x-1/2" />
           </div>
         )}
         {many && (

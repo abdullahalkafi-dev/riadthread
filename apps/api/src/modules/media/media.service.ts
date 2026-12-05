@@ -1,10 +1,12 @@
 import { fileTypeFromFile } from 'file-type';
 import { closeSync, openSync, readSync } from 'node:fs';
 import { unlink } from 'node:fs/promises';
-import { LOW_RESOLUTION_SHORT_SIDE, UPLOAD_LIMITS, type MediaCounts, type MediaListQuery, type MediaType, type MediaUsageSummary } from '@riad/shared';
+import { LOW_RESOLUTION_SHORT_SIDE, UPLOAD_LIMITS, isEnhancedFileName, type MediaCounts, type MediaListQuery, type MediaType, type MediaUsageSummary } from '@riad/shared';
 import { logger } from '../../config/logger';
+import { CACHE_TAGS, invalidate } from '../../lib/cache';
 import { readImageInfo } from '../../lib/images';
 import { enqueue, QUEUES } from '../../lib/queue';
+import { revalidateWeb } from '../../lib/revalidate';
 import { storage } from '../../lib/storage';
 import { AppError } from '../../utils/AppError';
 import { escapeRegex } from '../../utils/text';
@@ -77,6 +79,7 @@ export async function createFromUpload(file: UploadedFile, userId: string): Prom
       type: kind,
       status: 'processing',
       originalName: file.originalname.slice(0, 200),
+      isEnhanced: kind === 'image' && isEnhancedFileName(file.originalname),
       mime: detected,
       bytes: file.size,
       originalKey: 'pending',
@@ -209,6 +212,18 @@ export async function loadMedia(ids: Array<string | null | undefined>): Promise<
   if (unique.length === 0) return new Map();
   const docs = await Media.find({ _id: { $in: unique } }).lean();
   return new Map(docs.map((d) => [String(d._id), toMediaDto(d as unknown as MediaDoc)]));
+}
+
+/** Marks an image as enhanced or as a real photo; every page showing it updates. */
+export async function setImageOrigin(id: string, isEnhanced: boolean) {
+  const media = await Media.findById(id);
+  if (!media) throw AppError.notFound('Media not found');
+  if (media.type !== 'image') throw AppError.unprocessable('Only photos can be marked as enhanced');
+  media.isEnhanced = isEnhanced;
+  await media.save();
+  await invalidate(CACHE_TAGS.catalog, CACHE_TAGS.site);
+  void revalidateWeb(['catalog', 'site']);
+  return toMediaDto(media.toObject() as unknown as MediaDoc);
 }
 
 export async function deleteMedia(id: string) {

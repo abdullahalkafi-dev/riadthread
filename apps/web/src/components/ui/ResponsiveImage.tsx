@@ -10,6 +10,9 @@ const srcSet = (variants: MediaVariant[], format: Format) =>
     .map((v) => `${v.url} ${v.width}w`)
     .join(', ');
 
+/** Width divided by height below which cropping would cut too much (9:16 phone photos are 0.56). */
+const TALLER_THAN = 0.66;
+
 interface Props {
   media: Pick<Media, 'variants' | 'url' | 'width' | 'height' | 'blurDataUrl'> | null | undefined;
   alt: string;
@@ -22,6 +25,8 @@ interface Props {
   fill?: boolean;
   /** Which part of the photo stays in view when it is cropped, e.g. "50% 20%". */
   objectPosition?: string;
+  /** Shows very tall phone photos whole, with their blurred preview at the sides, so heads and feet are never cut. */
+  keepWhole?: boolean;
 }
 
 /**
@@ -29,11 +34,12 @@ interface Props {
  * each browser downloads the smallest file it supports at the size it needs.
  * A tiny blurred preview shows while the real image loads.
  */
-export function ResponsiveImage({ media, alt, sizes = '100vw', className, priority = false, fill = false, objectPosition }: Props) {
+export function ResponsiveImage({ media, alt, sizes = '100vw', className, priority = false, fill = false, objectPosition, keepWhole = false }: Props) {
   if (!media || (!media.url && media.variants.length === 0)) return null;
   const avif = srcSet(media.variants, 'avif');
   const webp = srcSet(media.variants, 'webp');
   const jpg = srcSet(media.variants, 'jpg');
+  const whole = keepWhole && !!media.width && !!media.height && media.width / media.height < TALLER_THAN;
 
   return (
     <picture>
@@ -53,6 +59,7 @@ export function ResponsiveImage({ media, alt, sizes = '100vw', className, priori
         style={{
           ...(media.blurDataUrl ? { backgroundImage: `url(${media.blurDataUrl})`, backgroundSize: 'cover' } : {}),
           ...(objectPosition ? { objectPosition } : {}),
+          ...(whole ? { objectFit: 'contain' as const, backgroundPosition: 'center' } : {}),
         }}
         className={cn(fill && 'absolute inset-0 h-full w-full', className)}
       />

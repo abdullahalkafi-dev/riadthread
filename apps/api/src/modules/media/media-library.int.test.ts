@@ -342,3 +342,31 @@ describe('replacing a photo', () => {
     expect((await publicFile(before)).status).toBe(200);
   });
 });
+
+describe('enhanced images', () => {
+  const upload = async (name: string) => {
+    const res = await admin.post(api('')).attach('file', await sampleJpeg(900, 1600, '#456789'), name);
+    expect(res.status, JSON.stringify(res.body)).toBe(202);
+    mediaIds.push(res.body.data.id);
+    const done = await waitForMedia(admin, res.body.data.id);
+    return done as { id: string; isEnhanced: boolean };
+  };
+
+  it('marks files by name, orders the real photo last on a product and lets the owner change the mark', async () => {
+    const real = await upload(`${TAG}-x.jpg`);
+    const courtyard = await upload(`${TAG}-x__ai-courtyard.jpg`);
+    const studio = await upload(`${TAG}-x__ai-studio.jpg`);
+    expect([real.isEnhanced, courtyard.isEnhanced, studio.isEnhanced]).toEqual([false, true, true]);
+
+    const draft = await admin.post('/api/v1/admin/products').send({ name: `${TAG} Library C`, code: `${TAG}-LC`.toUpperCase(), categoryId, collectionId });
+    expect(draft.status, JSON.stringify(draft.body)).toBe(201);
+    productIds.push(draft.body.data.id);
+    const placed = await admin.post(api('/assign')).send({ mediaIds: [real.id, courtyard.id, studio.id], productId: draft.body.data.id, colourId: null });
+    expect(placed.status, JSON.stringify(placed.body)).toBe(200);
+    expect((await productMedia(draft.body.data.id)).map((m) => m.mediaId)).toEqual([studio.id, courtyard.id, real.id]);
+
+    const changed = await admin.patch(api(`/${real.id}`)).send({ isEnhanced: true });
+    expect(changed.status, JSON.stringify(changed.body)).toBe(200);
+    expect(changed.body.data.isEnhanced).toBe(true);
+  });
+});

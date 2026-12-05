@@ -16,6 +16,7 @@ export interface MediaDto {
   mime: string;
   bytes: number;
   originalName: string | null;
+  isEnhanced: boolean;
   width: number | null;
   height: number | null;
   durationSec: number | null;
@@ -48,6 +49,7 @@ export function toMediaDto(m: MediaDoc): MediaDto {
     mime: m.mime,
     bytes: m.bytes,
     originalName: m.originalName ?? null,
+    isEnhanced: !!m.isEnhanced,
     width: m.width ?? null,
     height: m.height ?? null,
     durationSec: m.durationSec ?? null,

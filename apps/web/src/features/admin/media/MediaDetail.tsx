@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/admin/forms/ConfirmDialog';
 import { MediaThumb, mediaKindLabel } from '@/components/admin/media/MediaThumb';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { useAssignMediaMutation, useDeleteMediaMutation, useGetMediaUsageQuery, useRetryMediaMutation, useUnlinkMediaMutation } from '@/store/admin/mediaApi';
+import { useAssignMediaMutation, useDeleteMediaMutation, useGetMediaUsageQuery, useRetryMediaMutation, useSetImageOriginMutation, useUnlinkMediaMutation } from '@/store/admin/mediaApi';
 import { errorMessage } from '@/store/baseApi';
 import type { Media } from '@/types/api';
 import { formatBytes, formatDateTime } from '../shared/format';
@@ -73,6 +73,7 @@ export function MediaDetail({ media, onClose, notify }: MediaDetailProps) {
   const [remove, { isLoading: removing }] = useDeleteMediaMutation();
   const [assign, { isLoading: assigning }] = useAssignMediaMutation();
   const [unlink] = useUnlinkMediaMutation();
+  const [setOrigin, { isLoading: marking }] = useSetImageOriginMutation();
   const usage = useGetMediaUsageQuery(media?.id ?? '', { skip: !media });
   const [confirming, setConfirming] = useState(false);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -107,6 +108,16 @@ export function MediaDetail({ media, onClose, notify }: MediaDetailProps) {
         await unlink({ mediaId: media.id, productId }).unwrap();
       });
       setTarget(EMPTY_ASSIGN);
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  }
+
+  async function markAi(isEnhanced: boolean) {
+    if (!media) return;
+    try {
+      await setOrigin({ id: media.id, isEnhanced }).unwrap();
+      toast(isEnhanced ? 'Marked as enhanced' : 'Marked as a real photo');
     } catch (err) {
       toast(errorMessage(err), 'error');
     }
@@ -157,6 +168,15 @@ export function MediaDetail({ media, onClose, notify }: MediaDetailProps) {
                 <div>
                   <ReplaceFileButton media={media} />
                 </div>
+              )}
+              {media.type === 'image' && (
+                <label className="flex items-start gap-2.5 rounded-xl border border-admin-line bg-white px-3 py-2.5 text-[13.5px]">
+                  <input type="checkbox" className="mt-1 h-4 w-4" checked={media.isEnhanced} disabled={marking} onChange={(e) => void markAi(e.target.checked)} />
+                  <span>
+                    <b>AI enhanced image</b>
+                    <span className="block text-ink-soft">The website shows “{media.isEnhanced ? 'AI enhanced image' : 'Real photo'}” on this picture.</span>
+                  </span>
+                </label>
               )}
               {media.status === 'failed' && <Callout tone="error">{media.error ?? 'Processing failed.'} You can try again, or delete the file and upload a fresh copy.</Callout>}
               {blocked && <Callout tone="warn">{blocked}</Callout>}
