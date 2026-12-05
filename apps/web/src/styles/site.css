@@ -299,35 +299,6 @@
     grid-template-rows: 1fr;
   }
 
-  /* ---------- film ---------- */
-  .film .play {
-    transition:
-      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-      background 0.3s,
-      color 0.3s;
-  }
-  .film:hover .play {
-    transform: scale(1.08);
-    background: #b9603f;
-    color: #fbf8f2;
-  }
-  .modal {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.4s;
-  }
-  .modal.is-open {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .modal .inner {
-    transform: scale(0.96);
-    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .modal.is-open .inner {
-    transform: none;
-  }
-
   /* ---------- showcase slider ---------- */
   .slider {
     scroll-snap-type: x mandatory;

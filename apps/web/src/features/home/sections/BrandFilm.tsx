@@ -1,6 +1,6 @@
+import { LoopingVideo } from '@/components/ui/LoopingVideo';
 import type { BlockData, Media } from '@/types/api';
 import { STORY } from '../content';
-import { FilmPlayer } from './FilmPlayer';
 
 interface Props {
   data: BlockData<'brandFilm'> | undefined;
@@ -30,7 +30,7 @@ export function BrandFilm({ data, video, poster }: Props) {
       {video?.url && (
         <div className="relative">
           <div className="zellige-strip brass" />
-          <FilmPlayer src={video.url} {...(posterUrl ? { poster: posterUrl } : {})} {...(video.durationSec ? { duration: `0:${String(video.durationSec).padStart(2, '0')}` } : {})} />
+          <LoopingVideo className="block aspect-video w-full bg-night-950 object-cover" src={video.url} poster={posterUrl} preload="metadata" disablePictureInPicture aria-label="Brand film" />
           <div className="zellige-strip brass" />
         </div>
       )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { LoopingVideo } from '@/components/ui/LoopingVideo';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
 import { trackEvent } from '../../tracking/events';
@@ -118,12 +119,11 @@ export function ProductGallery({ items, index, onIndex, productId, productName, 
           }}
         >
           {current?.media.type === 'video' ? (
-            <video
+            <LoopingVideo
               key={current.media.id}
               src={current.media.url ?? undefined}
               poster={current.media.posterUrl ?? undefined}
               controls
-              playsInline
               preload="metadata"
               onPlay={() => {
                 trackEvent({ type: 'video_progress', productId, label: `${productName} video`, value: 0 });
@@ -213,7 +213,7 @@ function Lightbox({ item, name, onStep, onClose, many }: { item: GalleryItem; na
     >
       <div className="relative grid h-full w-full max-w-5xl place-items-center">
         {item.media.type === 'video' ? (
-          <video src={item.media.url ?? undefined} poster={item.media.posterUrl ?? undefined} controls playsInline className="max-h-full max-w-full rounded-[12px]" />
+          <LoopingVideo key={item.media.id} src={item.media.url ?? undefined} poster={item.media.posterUrl ?? undefined} controls className="max-h-full max-w-full rounded-[12px]" />
         ) : (
           <div className="relative h-full w-full">
             <ResponsiveImage media={item.media} alt={item.alt || name} sizes="100vw" fill className="rounded-[12px] object-contain" />
