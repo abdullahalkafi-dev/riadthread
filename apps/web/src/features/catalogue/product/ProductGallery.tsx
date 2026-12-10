@@ -31,6 +31,7 @@ export function ProductGallery({ items, index, onIndex, productId, productName, 
 
   const count = items.length;
   const current = items[index];
+  const realIndex = items.findIndex((item) => item.media.type === 'image' && !item.media.isEnhanced);
   const step = useCallback((d: number) => count > 0 && onIndex((index + d + count) % count), [count, index, onIndex]);
 
   useEffect(() => setZoom(false), [index]);
@@ -96,89 +97,94 @@ export function ProductGallery({ items, index, onIndex, productId, productName, 
               ) : (
                 <ResponsiveImage media={item.media} alt="" sizes="88px" className="h-full w-full object-cover" />
               )}
-              {item.media.type === 'image' && item.media.isEnhanced && (
-                <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-night-900/70 px-1.5 text-[10px] text-sand-50">AI</span>
-              )}
             </button>
           ))}
         </div>
       )}
 
-      <div className="relative order-1 flex-1 lg:order-2 lg:self-start">
-        <div
-          className={cn(
-            'relative aspect-[4/5] touch-pan-y overflow-hidden rounded-b-[24px] rounded-t-[48px] bg-sand-200',
-            current?.media.type === 'image' && (zoom ? 'cursor-zoom-out' : 'cursor-zoom-in'),
-          )}
-          onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
-          onMouseMove={zoom ? onMove : undefined}
-          onMouseLeave={() => setZoom(false)}
-          onClick={() => {
-            if (swiped.current) {
-              swiped.current = false;
-              return;
-            }
-            if (current?.media.type === 'image') setZoom((z) => !z);
-          }}
-        >
-          {current?.media.type === 'video' ? (
-            <LoopingVideo
-              key={current.media.id}
-              src={current.media.url ?? undefined}
-              poster={current.media.posterUrl ?? undefined}
-              controls
-              preload="metadata"
-              onPlay={() => {
-                trackEvent({ type: 'video_progress', productId, label: `${productName} video`, value: 0 });
-                journey.note('watched video');
-              }}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          ) : current ? (
-            <div className={cn('absolute inset-0 transition-transform duration-[350ms]', zoom && 'scale-[1.9]')} style={{ transformOrigin: origin }}>
-              <ResponsiveImage
+      <div className="order-1 flex-1 lg:order-2 lg:self-start">
+        <div className="relative">
+          <div
+            className={cn(
+              'relative aspect-[4/5] touch-pan-y overflow-hidden rounded-b-[24px] rounded-t-[48px] bg-sand-200',
+              current?.media.type === 'image' && (zoom ? 'cursor-zoom-out' : 'cursor-zoom-in'),
+            )}
+            onPointerDown={onPointerDown}
+            onPointerUp={onPointerUp}
+            onMouseMove={zoom ? onMove : undefined}
+            onMouseLeave={() => setZoom(false)}
+            onClick={() => {
+              if (swiped.current) {
+                swiped.current = false;
+                return;
+              }
+              if (current?.media.type === 'image') setZoom((z) => !z);
+            }}
+          >
+            {current?.media.type === 'video' ? (
+              <LoopingVideo
                 key={current.media.id}
-                media={current.media}
-                alt={current.alt || productName}
-                sizes="(min-width:1024px) 58vw, 100vw"
-                fill
-                priority={index === 0}
-                keepWhole
-                className="object-cover"
+                src={current.media.url ?? undefined}
+                poster={current.media.posterUrl ?? undefined}
+                controls
+                preload="metadata"
+                onPlay={() => {
+                  trackEvent({ type: 'video_progress', productId, label: `${productName} video`, value: 0 });
+                  journey.note('watched video');
+                }}
+                className="absolute inset-0 h-full w-full object-cover"
               />
+            ) : current ? (
+              <div className={cn('absolute inset-0 transition-transform duration-[350ms]', zoom && 'scale-[1.9]')} style={{ transformOrigin: origin }}>
+                <ResponsiveImage
+                  key={current.media.id}
+                  media={current.media}
+                  alt={current.alt || productName}
+                  sizes="(min-width:1024px) 58vw, 100vw"
+                  fill
+                  priority={index === 0}
+                  keepWhole
+                  className="object-cover"
+                />
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- static brand mark
+              <img src="/brand/logo.png" alt="" className="absolute inset-0 m-auto h-40 w-40 opacity-60" />
+            )}
+          </div>
+
+          {badge && (
+            <span className="absolute left-5 top-5 rounded-full bg-sand-50/95 px-3 py-1.5 text-[11px] uppercase tracking-[.18em] text-terracotta-600">
+              {badge}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={openLightbox}
+            aria-label="View full screen"
+            className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-sand-50/95 shadow hover:bg-sand-50"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </svg>
+          </button>
+          {count > 1 && (
+            <div className="absolute bottom-5 right-5 flex items-center gap-2">
+              <span className="rounded-full bg-night-900/60 px-3 py-1.5 text-xs text-sand-50 backdrop-blur">
+                {index + 1} / {count}
+              </span>
+              <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="grid h-11 w-11 place-items-center rounded-full bg-sand-50/95 shadow hover:bg-sand-50">‹</button>
+              <button type="button" onClick={() => step(1)} aria-label="Next photo" className="grid h-11 w-11 place-items-center rounded-full bg-sand-50/95 shadow hover:bg-sand-50">›</button>
             </div>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- static brand mark
-            <img src="/brand/logo.png" alt="" className="absolute inset-0 m-auto h-40 w-40 opacity-60" />
           )}
         </div>
-
-        {badge && (
-          <span className="absolute left-5 top-5 rounded-full bg-sand-50/95 px-3 py-1.5 text-[11px] uppercase tracking-[.18em] text-terracotta-600">
-            {badge}
-          </span>
+        {current?.media.type === 'image' && (
+          <ImageOrigin
+            isEnhanced={current.media.isEnhanced}
+            onShowReal={realIndex >= 0 ? () => onIndex(realIndex) : undefined}
+            className="mt-2.5 px-2"
+          />
         )}
-        <button
-          type="button"
-          onClick={openLightbox}
-          aria-label="View full screen"
-          className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-sand-50/95 shadow hover:bg-sand-50"
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-          </svg>
-        </button>
-        {count > 1 && (
-          <div className="absolute bottom-5 right-5 flex items-center gap-2">
-            <span className="rounded-full bg-night-900/60 px-3 py-1.5 text-xs text-sand-50 backdrop-blur">
-              {index + 1} / {count}
-            </span>
-            <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="grid h-11 w-11 place-items-center rounded-full bg-sand-50/95 shadow hover:bg-sand-50">‹</button>
-            <button type="button" onClick={() => step(1)} aria-label="Next photo" className="grid h-11 w-11 place-items-center rounded-full bg-sand-50/95 shadow hover:bg-sand-50">›</button>
-          </div>
-        )}
-        {current?.media.type === 'image' && <ImageOrigin isEnhanced={current.media.isEnhanced} className="absolute bottom-6 left-5" />}
       </div>
 
       {lightbox && current && (
@@ -218,9 +224,11 @@ function Lightbox({ item, name, onStep, onClose, many }: { item: GalleryItem; na
         {item.media.type === 'video' ? (
           <LoopingVideo key={item.media.id} src={item.media.url ?? undefined} poster={item.media.posterUrl ?? undefined} controls className="max-h-full max-w-full rounded-[12px]" />
         ) : (
-          <div className="relative h-full w-full">
-            <ResponsiveImage media={item.media} alt={item.alt || name} sizes="100vw" fill className="rounded-[12px] !bg-none object-contain" />
-            <ImageOrigin isEnhanced={item.media.isEnhanced} className="absolute bottom-3 left-1/2 -translate-x-1/2" />
+          <div className="flex h-full w-full flex-col items-center gap-3 pt-8">
+            <div className="relative min-h-0 w-full flex-1">
+              <ResponsiveImage media={item.media} alt={item.alt || name} sizes="100vw" fill className="rounded-[12px] !bg-none object-contain" />
+            </div>
+            <ImageOrigin isEnhanced={item.media.isEnhanced} tone="dark" />
           </div>
         )}
         {many && (

@@ -87,9 +87,6 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
             />
           )}
         </Link>
-        {main?.isEnhanced && (
-          <ImageOrigin isEnhanced short className={cn('absolute bottom-16 left-1/2 -translate-x-1/2 !px-2 !py-0.5 !text-[10px] sm:bottom-20', hover && !hover.isEnhanced && 'group-hover/card:opacity-0')} />
-        )}
         {product.badge && (
           <span className="pointer-events-none absolute left-1/2 top-[15%] -translate-x-1/2 whitespace-nowrap rounded-full bg-sand-50/95 px-2.5 py-1 text-[10px] uppercase tracking-[.16em] text-terracotta-600">
             {product.badge}
@@ -134,6 +131,7 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
           ))}
           <span className="ml-1 text-xs text-ink-soft">{minimumLabel}</span>
         </div>
+        {main?.isEnhanced && <ImageOrigin isEnhanced className="mt-1.5 justify-center !text-[11px]" />}
         <button
           type="button"
           onClick={add}

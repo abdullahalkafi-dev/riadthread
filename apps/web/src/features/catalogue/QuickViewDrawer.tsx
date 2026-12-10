@@ -62,7 +62,9 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
 
   const colour = product.colours.find((c) => c.id === colourId) ?? null;
   const hero = photo ?? imageForColour(product, colourId);
-  const thumbs = galleryFor(product, colourId).filter((m) => m.media.type === 'image').slice(0, 4);
+  const images = galleryFor(product, colourId).filter((m) => m.media.type === 'image');
+  const thumbs = images.slice(0, 4);
+  const realPhoto = images.find((m) => !m.media.isEnhanced)?.media ?? null;
   const moq = product.wholesale.moq;
   const rules = useOrderRules();
   const byWeight = rules.kg > 0;
@@ -80,7 +82,6 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
     <div className="grid md:grid-cols-2">
       <div className="relative aspect-[4/5] bg-sand-200 md:aspect-auto md:min-h-[100svh]">
         <ResponsiveImage media={hero} alt={product.name} sizes="(min-width:768px) 430px, 100vw" fill keepWhole className="object-cover" priority />
-        {hero && <ImageOrigin isEnhanced={hero.isEnhanced} className="absolute left-4 top-4" />}
         <div className="absolute bottom-4 left-4 flex gap-2">
           {thumbs.map((m) => (
             <button
@@ -106,6 +107,7 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
           </p>
         )}
         <p className="mt-4 leading-relaxed text-ink-soft">{product.summary}</p>
+        {hero && <ImageOrigin isEnhanced={hero.isEnhanced} onShowReal={realPhoto ? () => setPhoto(realPhoto) : undefined} className="mt-3" />}
 
         {product.colours.length > 0 && (
           <>
