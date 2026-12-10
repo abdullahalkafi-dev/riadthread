@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEnquirySchema, isEnhancedFileName, placeNewMedia, productInput, productUpdate, publishChecks, taxonomyUpdate } from './index';
+import { createEnquirySchema, formatWeight, isEnhancedFileName, piecesFor, placeNewMedia, productInput, productUpdate, publishChecks, taxonomyUpdate } from './index';
 
 const id = 'a'.repeat(24);
 
@@ -91,5 +91,19 @@ describe('placeNewMedia', () => {
 
   it('does not move anything the owner ordered by hand', () => {
     expect(place(['a.jpg', 'a__ai-studio.png'], ['a__ai-courtyard.png'])).toEqual(['a.jpg', 'a__ai-studio.png', 'a__ai-courtyard.png']);
+  });
+});
+
+describe('weights', () => {
+  it('shows grams under a kilo and kilos above', () => {
+    expect(formatWeight(360)).toBe('360 g');
+    expect(formatWeight(14_240)).toBe('14.2 kg');
+    expect(formatWeight(20_000)).toBe('20 kg');
+  });
+
+  it('counts the pieces needed to reach a weight', () => {
+    expect(piecesFor(20_000, 822)).toBe(25);
+    expect(piecesFor(20_000, 0)).toBe(0);
+    expect(piecesFor(0, 822)).toBe(0);
   });
 });

@@ -351,7 +351,7 @@ export function publicList(q: PublicListQuery) {
 
     const [docs, total] = await Promise.all([
       Product.find(filter)
-        .select('name nameAr slug code badge summary wholesale.moq wholesale.packText newArrival featured colours media categoryId collectionId order createdAt')
+        .select('name nameAr slug code badge summary wholesale.moq wholesale.packText wholesale.weightGrams newArrival featured colours media categoryId collectionId order createdAt')
         .sort(q.sort === 'newest' ? { createdAt: -1 } : { order: 1, _id: 1 })
         .skip((q.page - 1) * q.limit)
         .limit(q.limit)
@@ -473,6 +473,7 @@ export const publicDetail = (slug: string) =>
         moq: p.wholesale.moq,
         packText: p.wholesale.packText,
         packSize: p.wholesale.packSize,
+        weightGrams: p.wholesale.weightGrams ?? 0,
         priceMode: p.wholesale.priceMode,
         belowMoq: p.wholesale.belowMoq,
         tiers: p.wholesale.tiers,

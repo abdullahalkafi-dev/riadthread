@@ -1,9 +1,11 @@
 'use client';
 
+import { formatWeight } from '@riad/shared';
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
-import { lineQty, removeLine, setSizeQty, type EnquiryLine } from '@/store/site/enquiry.slice';
+import { lineGrams, lineQty, removeLine, setSizeQty, type EnquiryLine } from '@/store/site/enquiry.slice';
 import { useSiteDispatch } from '@/store/site/hooks';
+import { useOrderRules } from '@/store/site/orderRules';
 import { trackEvent } from '../tracking/events';
 
 interface Props {
@@ -16,10 +18,12 @@ interface Props {
 /** The visitor's enquiry list. */
 export function EnquiryLines({ lines, mode = 'units', onNavigate }: Props) {
   const dispatch = useSiteDispatch();
+  const { kg } = useOrderRules();
   return (
     <ul className="divide-y divide-ink/10">
       {lines.map((line) => {
         const units = lineQty(line);
+        const grams = lineGrams(line);
         return (
           <li key={line.key} className="flex gap-4 py-5">
             <Link href={`/products/${line.slug}`} onClick={onNavigate} className="shrink-0" aria-label={line.name}>
@@ -39,7 +43,9 @@ export function EnquiryLines({ lines, mode = 'units', onNavigate }: Props) {
               </p>
               {mode === 'units' ? (
                 <>
-                  <p className="mt-2 inline-block rounded-full bg-sand-200 px-3 py-1 text-xs">~{units} units</p>
+                  <p className="mt-2 inline-block rounded-full bg-sand-200 px-3 py-1 text-xs">
+                    ~{units} units{grams > 0 ? ` · ${formatWeight(grams)}` : ''}
+                  </p>
                   {line.sizes.length > 0 && (
                     <p className="mt-1.5 text-xs text-ink-mute">{line.sizes.map((s) => `${s.label} ×${s.qty}`).join(' · ')}</p>
                   )}
@@ -58,11 +64,16 @@ export function EnquiryLines({ lines, mode = 'units', onNavigate }: Props) {
                   ))}
                 </div>
               )}
-              {mode === 'sizes' && (
-                <p className={cn('mt-2 text-xs', units >= line.moq ? 'text-zellige-500' : 'text-terracotta-600')}>
-                  {units} of {line.moq} minimum
-                </p>
-              )}
+              {mode === 'sizes' &&
+                (kg > 0 ? (
+                  <p className="mt-2 text-xs text-ink-soft">
+                    {units} units{grams > 0 ? ` · ${formatWeight(grams)}` : ''}
+                  </p>
+                ) : (
+                  <p className={cn('mt-2 text-xs', units >= line.moq ? 'text-zellige-500' : 'text-terracotta-600')}>
+                    {units} of {line.moq} minimum
+                  </p>
+                ))}
             </div>
             <button
               type="button"

@@ -39,6 +39,13 @@ export const settingsInput = z.object({
     enabled: z.boolean(),
     mediaId: objectId.nullable(),
   }),
+  /** Minimum for the whole enquiry, by weight; styles can be mixed. 0 kg turns it off. */
+  minimumOrder: z
+    .object({
+      kg: z.number().min(0).max(100000),
+      showPieceWeight: z.boolean(),
+    })
+    .default({ kg: 20, showPieceWeight: true }),
 });
 export type SettingsInput = z.infer<typeof settingsInput>;
 

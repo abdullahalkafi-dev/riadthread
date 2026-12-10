@@ -15,6 +15,7 @@ async function load(): Promise<Plain> {
     notifications: { ...DEFAULT_SETTINGS.notifications, ...doc.notifications },
     tracking: { ...DEFAULT_SETTINGS.tracking, ...doc.tracking },
     productDefaults: { ...DEFAULT_SETTINGS.productDefaults, ...doc.productDefaults },
+    minimumOrder: { ...DEFAULT_SETTINGS.minimumOrder, ...doc.minimumOrder },
     lineSheet: {
       enabled: doc.lineSheet?.enabled ?? false,
       mediaId: doc.lineSheet?.mediaId ? String(doc.lineSheet.mediaId) : null,
@@ -41,6 +42,7 @@ export function toPublicSettings(s: Plain) {
     social: s.social,
     tracking: s.tracking,
     productDefaults: s.productDefaults,
+    minimumOrder: s.minimumOrder,
     lineSheetEnabled: s.lineSheet.enabled && !!s.lineSheet.mediaId,
   };
 }

@@ -34,7 +34,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   ];
 
   return (
-    <SiteProviders>
+    <SiteProviders orderRules={settings.minimumOrder}>
       <noscript>
         <style>{'#intro{display:none}'}</style>
       </noscript>

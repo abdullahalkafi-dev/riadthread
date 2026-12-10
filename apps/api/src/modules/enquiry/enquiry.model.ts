@@ -11,6 +11,7 @@ const itemSchema = new Schema(
     colour: { type: String },
     sizes: { type: [{ _id: false, label: String, qty: Number }], default: [] },
     qty: { type: Number, required: true },
+    grams: { type: Number, default: 0 },
     thumb: { type: String },
   },
   { _id: false },
@@ -49,6 +50,7 @@ const enquirySchema = new Schema(
     /** Denormalised so the dashboard list never needs a lookup per row. */
     itemCount: { type: Number, default: 0 },
     qtyTotal: { type: Number, default: 0 },
+    weightGrams: { type: Number, default: 0 },
     thumbs: { type: [String], default: [] },
 
     entryPoint: { type: String, enum: ENTRY_POINTS },
@@ -121,10 +123,12 @@ export interface EnquiryDoc {
     colour?: string;
     sizes: Array<{ label?: string; qty?: number }>;
     qty: number;
+    grams?: number;
     thumb?: string;
   }>;
   itemCount: number;
   qtyTotal: number;
+  weightGrams?: number;
   thumbs: string[];
   entryPoint?: string;
   pageUrl?: string;

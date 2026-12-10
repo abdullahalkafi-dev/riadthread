@@ -11,6 +11,8 @@ export interface EnquiryLine {
   colour: string | null;
   thumb: string | null;
   moq: number;
+  /** Weight of one piece in grams. Missing on lists saved before weights existed. */
+  grams?: number;
   sizes: Array<{ label: string; qty: number }>;
 }
 
@@ -24,6 +26,7 @@ const initialState: EnquiryListState = { lines: [], hydrated: false };
 
 export const lineKey = (productId: string, colour: string | null) => `${productId}:${colour ?? ''}`;
 export const lineQty = (line: EnquiryLine) => line.sizes.reduce((n, s) => n + s.qty, 0);
+export const lineGrams = (line: EnquiryLine) => (line.grams ?? 0) * lineQty(line);
 
 const slice = createSlice({
   name: 'enquiryList',

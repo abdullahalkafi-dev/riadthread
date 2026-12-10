@@ -73,7 +73,7 @@ beforeAll(async () => {
     code: `${TAG}-ENQ`.toUpperCase(),
     categoryId: cat.id,
     collectionId: col.id,
-    wholesale: { moq: 12, packText: 'Pack of 6', packSize: 6 },
+    wholesale: { moq: 12, packText: 'Pack of 6', packSize: 6, weightGrams: 822 },
     colours: [{ _id: colourId, name: 'Emerald', hex: '#0f4a36', family: 'Green', swatchMediaId: img.id }],
     sizes: [{ label: 'M', available: true }, { label: 'L', available: true }, { label: 'XL', available: false }],
     media: [{ mediaId: img.id, colourId: null, alt: 'Front' }],
@@ -109,6 +109,7 @@ describe('submitting an enquiry', () => {
     const saved = await waitForEmails(ref);
     expect(saved?.items[0]?.name).toBe(product.name);
     expect(saved?.qtyTotal).toBe(24);
+    expect(saved?.weightGrams).toBe(24 * 822); // counts towards the minimum order weight
     expect(saved?.itemCount).toBe(1);
     expect(saved?.email?.confirmation).toBe('sent');
     expect(saved?.email?.notification).toBe('sent');

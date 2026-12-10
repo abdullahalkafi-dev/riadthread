@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { settingsInput } from '@riad/shared';
 import { Button, Callout, Card, CardBody, CardHeader, Field, Input, PageHeader, QueryError, Textarea, useToast } from '@/components/admin';
+import { NumberInput } from '@/components/admin/forms/NumberInput';
 import { ToggleRow } from '@/components/admin/forms/ToggleRow';
 import { MediaField } from '@/components/admin/media/MediaField';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -55,6 +56,7 @@ function SettingsForm({ initial }: FormProps) {
   const whatsapp = (patch: Partial<Draft['whatsapp']>) => change({ whatsapp: { ...draft.whatsapp, ...patch } });
   const social = (patch: Partial<Draft['social']>) => change({ social: { ...draft.social, ...patch } });
   const tracking = (patch: Partial<Draft['tracking']>) => change({ tracking: { ...draft.tracking, ...patch } });
+  const minimum = (patch: Partial<Draft['minimumOrder']>) => change({ minimumOrder: { ...draft.minimumOrder, ...patch } });
   const defaults = (patch: Partial<Draft['productDefaults']>) => change({ productDefaults: { ...draft.productDefaults, ...patch } });
 
   async function submit() {
@@ -183,6 +185,32 @@ function SettingsForm({ initial }: FormProps) {
         </div>
 
         <div className="space-y-4">
+          <Card>
+            <CardHeader
+              title={
+                <>
+                  Minimum order
+                  <span className="mt-0.5 block font-sans text-[13px] text-ink-soft">For the whole enquiry. Buyers can mix any styles, colours and sizes.</span>
+                </>
+              }
+            />
+            <CardBody className="space-y-3.5">
+              <Field
+                label="Minimum order weight (kg)"
+                htmlFor="m-kg"
+                hint="The enquiry list shows a bar towards this weight. Enquiries below it can still be sent. 0 turns it off and each product's own unit minimum is used instead."
+                error={errors['minimumOrder.kg']}
+              >
+                <NumberInput id="m-kg" min={0} max={100000} value={draft.minimumOrder.kg} onChange={(kg) => minimum({ kg })} />
+              </Field>
+              <ToggleRow
+                checked={draft.minimumOrder.showPieceWeight}
+                onChange={(showPieceWeight) => minimum({ showPieceWeight })}
+                label="Show the weight of one piece on product pages and cards"
+              />
+            </CardBody>
+          </Card>
+
           <Card>
             <CardHeader
               title={

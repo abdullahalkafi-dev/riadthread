@@ -1,5 +1,6 @@
 'use client';
 
+import { formatWeight } from '@riad/shared';
 import { useState } from 'react';
 import { Badge, Button, Callout, Card, Input, Textarea, ThumbImage, type BadgeTone } from '@/components/admin';
 import { followUpState, formatDate, formatDateTime, toDateInput } from '@/lib/admin-format';
@@ -22,7 +23,7 @@ const sizesText = (sizes: EnquiryDetail['items'][number]['sizes']) =>
     .map((s) => `${s.label}×${s.qty}`)
     .join(', ');
 
-export function RequestedItems({ items, qtyTotal }: { items: EnquiryDetail['items']; qtyTotal: number }) {
+export function RequestedItems({ items, qtyTotal, weightGrams }: { items: EnquiryDetail['items']; qtyTotal: number; weightGrams: number }) {
   if (items.length === 0) {
     return (
       <Section title="Requested products">
@@ -31,7 +32,7 @@ export function RequestedItems({ items, qtyTotal }: { items: EnquiryDetail['item
     );
   }
   return (
-    <Section title={`Requested products · ${items.length} · ${qtyTotal} units`}>
+    <Section title={`Requested products · ${items.length} · ${qtyTotal} units${weightGrams > 0 ? ` · about ${formatWeight(weightGrams)}` : ''}`}>
       {items.map((item, i) => (
         <div key={`${item.productId}-${item.colour}-${i}`} className="mb-2 flex gap-3 rounded-xl border border-admin-line bg-white p-2.5">
           <ThumbImage src={item.thumb} className="h-[58px] w-[46px] flex-none rounded-t-full rounded-b-md border-2 border-white shadow-[0_0_0_1px_#e6dccb]" />

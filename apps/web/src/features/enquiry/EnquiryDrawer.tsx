@@ -9,6 +9,7 @@ import { closeDrawer } from '@/store/site/ui.slice';
 import { trackEvent } from '../tracking/events';
 import { EmptyList, EnquiryLines } from './EnquiryLines';
 import { EnquiryForm } from './EnquiryForm';
+import { OrderProgress } from './OrderProgress';
 import { useEnquiryLines } from './useEnquiryLines';
 
 const STEPS = ['1 · Your list', '2 · Your details', '3 · We reply'] as const;
@@ -68,7 +69,10 @@ export function EnquiryDrawer() {
 
       <div className="flex-1 overflow-y-auto px-6">
         {lines.length > 0 ? (
-          <EnquiryLines lines={lines} onNavigate={close} />
+          <>
+            <OrderProgress lines={lines} className="mt-4" />
+            <EnquiryLines lines={lines} onNavigate={close} />
+          </>
         ) : step === 3 ? null : (
           <EmptyList onNavigate={close} />
         )}

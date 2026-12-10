@@ -99,6 +99,7 @@ export function toCardDto(
     summary: p.summary,
     moq: p.wholesale.moq,
     packText: p.wholesale.packText,
+    weightGrams: p.wholesale.weightGrams ?? 0,
     newArrival: p.newArrival,
     featured: p.featured,
     category: tax.category ?? null,

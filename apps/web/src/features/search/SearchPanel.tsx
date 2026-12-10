@@ -1,5 +1,6 @@
 'use client';
 
+import { formatWeight } from '@riad/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -9,6 +10,7 @@ import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { trackEvent } from '@/features/tracking/events';
 import { useSiteDispatch, useSiteSelector } from '@/store/site/hooks';
+import { useOrderRules } from '@/store/site/orderRules';
 import { useSearchSuggestionsQuery } from '@/store/site/searchApi';
 import { closeDrawer, openDrawer } from '@/store/site/ui.slice';
 
@@ -18,6 +20,7 @@ const DEBOUNCE_MS = 250;
 export function SearchPanel({ suggestions }: { suggestions: string[] }) {
   const router = useRouter();
   const dispatch = useSiteDispatch();
+  const rules = useOrderRules();
   const open = useSiteSelector((s) => s.ui.drawer === 'search');
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
@@ -124,7 +127,11 @@ export function SearchPanel({ suggestions }: { suggestions: string[] }) {
                 </span>
                 <span className="block font-display text-xl leading-tight group-hover:text-terracotta-600">{p.name}</span>
                 <span className="block text-xs text-ink-soft">
-                  MOQ {p.moq} · {p.packText}
+                  {rules.kg > 0
+                    ? rules.showPieceWeight && p.weightGrams > 0
+                      ? `About ${formatWeight(p.weightGrams)} each`
+                      : `Mix to ${rules.kg} kg`
+                    : `MOQ ${p.moq} · ${p.packText}`}
                 </span>
               </span>
             </Link>

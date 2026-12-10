@@ -24,7 +24,7 @@ export function WholesaleTab({ draft, update, errors }: TabProps) {
               <NumberInput id="w-size" min={1} max={10000} value={w.packSize} onChange={(packSize) => set({ packSize })} />
             </Field>
           </div>
-          <Field label="Weight of one piece (grams)" htmlFor="w-weight" hint="Not shown on the website yet. Leave 0 if unknown." error={errors['wholesale.weightGrams']}>
+          <Field label="Weight of one piece (grams)" htmlFor="w-weight" hint="Counts towards the minimum order weight in Settings. Leave 0 if unknown." error={errors['wholesale.weightGrams']}>
             <NumberInput id="w-weight" min={0} max={100000} value={w.weightGrams} onChange={(weightGrams) => set({ weightGrams })} />
           </Field>
           <div className="grid gap-3.5 md:grid-cols-2">

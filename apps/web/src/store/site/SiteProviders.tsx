@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Provider } from 'react-redux';
 import { hydrateConsent } from './consent.slice';
 import { hydrate as hydrateList, type EnquiryLine } from './enquiry.slice';
+import { OrderRulesProvider, type OrderRules } from './orderRules';
 import { makeSiteStore, type SiteStore } from './store';
 
 const LIST_KEY = 'rt:enquiry-list:v1';
@@ -31,7 +32,7 @@ const write = (key: string, value: unknown) => {
  * and consent choice after the first render (so server and browser HTML match),
  * and saves them again whenever they change.
  */
-export function SiteProviders({ children }: { children: React.ReactNode }) {
+export function SiteProviders({ children, orderRules }: { children: React.ReactNode; orderRules: OrderRules }) {
   const storeRef = useRef<SiteStore | null>(null);
   storeRef.current ??= makeSiteStore();
   const store = storeRef.current;
@@ -54,5 +55,9 @@ export function SiteProviders({ children }: { children: React.ReactNode }) {
     });
   }, [store]);
 
-  return <Provider store={store}>{children}</Provider>;
+  return (
+    <Provider store={store}>
+      <OrderRulesProvider value={orderRules}>{children}</OrderRulesProvider>
+    </Provider>
+  );
 }

@@ -2,15 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
+import { lineGrams } from '@/store/site/enquiry.slice';
 import { useSiteDispatch } from '@/store/site/hooks';
+import { useOrderRules } from '@/store/site/orderRules';
 import { openQuickEnquiry } from '@/store/site/ui.slice';
 import type { ProductDetail } from '@/types/api';
 import { spreadUnits } from '../../enquiry/items';
+import { useEnquiryLines } from '../../enquiry/useEnquiryLines';
 import { trackEvent } from '../../tracking/events';
 import { journey } from '../../tracking/journey';
 import { galleryFor } from '../gallery';
 import { useAddToList } from '../useAddToList';
-import { moqHint, ProductBuyBox, totalOf, type Quantities } from './ProductBuyBox';
+import { minimumState, ProductBuyBox, totalOf, type Quantities } from './ProductBuyBox';
 import { ProductGallery } from './ProductGallery';
 import { ProductTabs } from './ProductTabs';
 
@@ -27,6 +30,9 @@ interface Props {
 export function ProductView({ product, whatsappHref }: Props) {
   const dispatch = useSiteDispatch();
   const { addChosen } = useAddToList();
+  const rules = useOrderRules();
+  const { lines } = useEnquiryLines();
+  const listGrams = lines.reduce((n, l) => n + lineGrams(l), 0);
   const [colourId, setColourId] = useState<string | null>(product.colours[0]?.id ?? null);
   const [index, setIndex] = useState(0);
   const [quantities, setQuantities] = useState<Quantities>({});
@@ -58,25 +64,27 @@ export function ProductView({ product, whatsappHref }: Props) {
     [product.colours, product.id],
   );
 
+  const minimum = minimumState({ total, wholesale, rules, listGrams });
   const spread = useCallback(() => {
-    setQuantities(Object.fromEntries(spreadUnits(available, wholesale.moq).map((s) => [s.label, s.qty])));
-  }, [available, wholesale.moq]);
+    setQuantities(Object.fromEntries(spreadUnits(available, minimum.fillUnits).map((s) => [s.label, s.qty])));
+  }, [available, minimum.fillUnits]);
 
   const add = useCallback(() => {
     // Nothing chosen yet: add the minimum order spread across the sizes, as the shortcut would.
-    const chosen = total > 0 ? Object.entries(quantities).map(([label, qty]) => ({ label, qty })) : spreadUnits(available, wholesale.moq);
+    // With a weight minimum, nothing chosen means one piece of each size.
+    const chosen = total > 0 ? Object.entries(quantities).map(([label, qty]) => ({ label, qty })) : rules.kg > 0 ? available.map((label) => ({ label, qty: 1 })) : spreadUnits(available, wholesale.moq);
     addChosen(product, colour?.name ?? null, chosen);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
-  }, [addChosen, available, colour?.name, product, quantities, total, wholesale.moq]);
+  }, [addChosen, available, colour?.name, product, quantities, rules.kg, total, wholesale.moq]);
 
   const ask = useCallback(
     () => dispatch(openQuickEnquiry({ id: product.id, slug: product.slug, name: product.name, code: product.code, colour: colour?.name ?? null })),
     [colour?.name, dispatch, product.code, product.id, product.name, product.slug],
   );
 
-  const hint = moqHint(total, wholesale.moq, wholesale.belowMoq === 'block');
-  const blocked = wholesale.belowMoq === 'block' && total > 0 && total < wholesale.moq;
+  const hint = minimum;
+  const blocked = minimum.blocked;
 
   return (
     <>
@@ -85,6 +93,8 @@ export function ProductView({ product, whatsappHref }: Props) {
         <div className="min-w-0 lg:col-span-5">
           <ProductBuyBox
             product={product}
+            rules={rules}
+            minimum={minimum}
             colourId={colourId}
             onColour={selectColour}
             quantities={quantities}
@@ -106,7 +116,8 @@ export function ProductView({ product, whatsappHref }: Props) {
         <div className="text-sm leading-tight">
           <p className="text-xs text-ink-soft">Selected</p>
           <p>
-            <strong>{total}</strong> / {wholesale.moq} units
+            <strong>{minimum.have}</strong> / {minimum.target}
+            {rules.kg > 0 ? '' : ' units'}
           </p>
         </div>
         <button

@@ -63,6 +63,8 @@ interface ResolvedItem {
   colour?: string;
   sizes: Array<{ label: string; qty: number }>;
   qty: number;
+  /** Weight of the whole line; 0 when the product has no weight entered. */
+  grams: number;
   thumb?: string;
 }
 
@@ -103,7 +105,8 @@ async function resolveItems(items: CreateEnquiryInput['items']): Promise<Resolve
 
     const cover = p.media[0] ? media.get(String(p.media[0].mediaId)) : undefined;
     const thumb = cover?.variants.find((v) => v.format === 'webp' && v.width === 320)?.url ?? cover?.url ?? undefined;
-    return { productId: p._id, name: p.name, code: p.code, slug: p.slug, ...(colour ? { colour } : {}), sizes, qty, ...(thumb ? { thumb } : {}) };
+    const grams = qty * (p.wholesale.weightGrams ?? 0);
+    return { productId: p._id, name: p.name, code: p.code, slug: p.slug, ...(colour ? { colour } : {}), sizes, qty, grams, ...(thumb ? { thumb } : {}) };
   });
 }
 
@@ -164,6 +167,7 @@ export async function submitEnquiry(input: CreateEnquiryInput, ctx: { ip?: strin
 
   const items = await resolveItems(input.items);
   const qtyTotal = items.reduce((n, i) => n + i.qty, 0);
+  const weightGrams = items.reduce((n, i) => n + i.grams, 0);
 
   // Tracking is stored only when the visitor said yes.
   const tracked = input.tracking?.consent === true;
@@ -191,6 +195,7 @@ export async function submitEnquiry(input: CreateEnquiryInput, ctx: { ip?: strin
       items,
       itemCount: items.length,
       qtyTotal,
+      weightGrams,
       thumbs: items.map((i) => i.thumb).filter((t): t is string => !!t).slice(0, 3),
       entryPoint: input.entryPoint,
       pageUrl: cleanPath(input.pageUrl),

@@ -178,7 +178,7 @@ function PanelContent({ enquiry, onClose }: { enquiry: EnquiryDetail; onClose: (
       </DrawerHeader>
 
       <DrawerBody>
-        <RequestedItems items={enquiry.items} qtyTotal={enquiry.qtyTotal} />
+        <RequestedItems items={enquiry.items} qtyTotal={enquiry.qtyTotal} weightGrams={enquiry.weightGrams} />
         {enquiry.message && (
           <Section title="Message">
             <div className="whitespace-pre-wrap rounded-card border border-admin-line bg-white px-3.5 py-3 shadow-card">{enquiry.message}</div>

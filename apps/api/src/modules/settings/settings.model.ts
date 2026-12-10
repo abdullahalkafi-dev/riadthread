@@ -11,6 +11,7 @@ const settingsSchema = new Schema(
     notifications: { type: Schema.Types.Mixed, required: true },
     tracking: { type: Schema.Types.Mixed, required: true },
     productDefaults: { type: Schema.Types.Mixed, required: true },
+    minimumOrder: { type: Schema.Types.Mixed, default: () => ({ kg: 20, showPieceWeight: true }) },
     lineSheet: {
       enabled: { type: Boolean, default: false },
       mediaId: { type: Schema.Types.ObjectId, ref: 'Media', default: null },
@@ -37,4 +38,5 @@ export const DEFAULT_SETTINGS: SettingsInput = {
     tiersFootnote: 'Exact prices are confirmed in your quote and depend on the mix and delivery date.',
   },
   lineSheet: { enabled: false, mediaId: null },
+  minimumOrder: { kg: 20, showPieceWeight: true },
 };

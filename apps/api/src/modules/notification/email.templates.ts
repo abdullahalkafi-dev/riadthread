@@ -1,3 +1,4 @@
+import { formatWeight } from '@riad/shared';
 import { escapeHtml as h } from '../../utils/text';
 
 interface Item {
@@ -6,6 +7,7 @@ interface Item {
   colour?: string | null;
   sizes: Array<{ label: string; qty: number }>;
   qty: number;
+  grams?: number;
 }
 
 export interface EnquiryMail {
@@ -19,6 +21,8 @@ export interface EnquiryMail {
   message: string;
   items: Item[];
   qtyTotal: number;
+  /** Total weight; 0 when no product in the enquiry has a weight. */
+  weightGrams?: number;
   preferredContact?: string | null | undefined;
   deliveryBy?: string | null | undefined;
   source?: string | null | undefined;
@@ -41,7 +45,7 @@ const itemsTable = (items: Item[]) =>
           (i) =>
             `<tr style="border-bottom:1px solid #e6dccb"><td><strong>${h(i.name)}</strong><br><span style="color:#6b5d4f">${h(i.code)}${i.colour ? ` &middot; ${h(i.colour)}` : ''}${
               i.sizes.length ? ` &middot; ${i.sizes.map((s) => `${h(s.label)}&times;${s.qty}`).join(', ')}` : ''
-            }</span></td><td align="right" style="white-space:nowrap">${i.qty ? `${i.qty} units` : ''}</td></tr>`,
+            }</span></td><td align="right" style="white-space:nowrap">${i.qty ? `${i.qty} units` : ''}${i.grams ? `<br><span style="color:#6b5d4f">${formatWeight(i.grams)}</span>` : ''}</td></tr>`,
         )
         .join('')}</table>`
     : '';
@@ -72,7 +76,7 @@ export function notificationMail(e: EnquiryMail) {
     `New enquiry ${e.ref}`,
     `<table style="font-size:14px">${row('Business', e.business)}${row('Contact', e.name)}${row('Email', e.email)}${row('Phone', e.phone)}${row('City', e.city)}${row('Type', e.type)}${row('Prefers', e.preferredContact)}${row('Deliver by', e.deliveryBy)}${row('Source', e.source)}${row('Lead score', e.score)}</table>
      ${itemsTable(e.items)}
-     ${e.qtyTotal ? `<p style="margin:0 0 12px"><strong>${e.qtyTotal} units</strong> in total</p>` : ''}
+     ${e.qtyTotal ? `<p style="margin:0 0 12px"><strong>${e.qtyTotal} units</strong> in total${e.weightGrams ? `, about <strong>${formatWeight(e.weightGrams)}</strong>` : ''}</p>` : ''}
      ${e.message ? `<p style="line-height:1.6;background:#f5efe4;padding:12px;border-radius:8px">${h(e.message)}</p>` : ''}
      <p><a href="${h(e.dashboardUrl)}" style="display:inline-block;background:#b9603f;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">Open in the dashboard</a></p>`,
   );

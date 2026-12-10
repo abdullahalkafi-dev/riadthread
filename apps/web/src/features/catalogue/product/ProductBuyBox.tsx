@@ -1,24 +1,85 @@
 'use client';
 
+import { formatWeight, piecesFor } from '@riad/shared';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
+import type { OrderRules } from '@/store/site/orderRules';
 import type { ProductDetail } from '@/types/api';
 
 export type Quantities = Record<string, number>;
 
 export const totalOf = (q: Quantities) => Object.values(q).reduce((a, b) => a + b, 0);
 
-/** What the quantity bar and hint say about the minimum order. */
-export function moqHint(total: number, moq: number, block: boolean): { text: string; ok: boolean } {
-  if (total === 0) return { text: `Minimum order ${moq} units — mix sizes freely.`, ok: false };
-  if (total < moq) {
-    return { text: `${moq - total} more to reach the ${moq}-unit minimum.${block ? '' : ' You can still enquire for less.'}`, ok: false };
+/** What the quantity bar, hint and buttons say about the minimum order. */
+export interface MinimumState {
+  text: string;
+  ok: boolean;
+  /** 0 to 1, for the bar. */
+  progress: number;
+  /** Count next to the bar: "3.6 kg" of "20 kg", or "6" of "12". */
+  have: string;
+  target: string;
+  /** True when the product refuses enquiries below its own minimum. */
+  blocked: boolean;
+  /** Pieces the "fill" shortcut spreads over the sizes; 0 hides it. */
+  fillUnits: number;
+  fillLabel: string;
+}
+
+/**
+ * The minimum order is either a weight for the whole enquiry (set in Settings,
+ * styles can be mixed, and what is already in the list counts) or, when no
+ * weight minimum is set, a number of units for this product.
+ */
+export function minimumState(input: { total: number; wholesale: ProductDetail['wholesale']; rules: OrderRules; listGrams: number }): MinimumState {
+  const { total, wholesale, rules, listGrams } = input;
+  if (rules.kg > 0) {
+    const min = rules.kg * 1000;
+    const perPiece = wholesale.weightGrams;
+    const grams = listGrams + total * perPiece;
+    const left = Math.max(0, min - grams);
+    const already = listGrams > 0 ? ` Your list already has ${formatWeight(listGrams)}.` : '';
+    const text =
+      grams === 0
+        ? `Minimum order ${rules.kg} kg in total. Mix any styles, colours and sizes.`
+        : left > 0
+          ? `${formatWeight(left)} to go for the ${rules.kg} kg minimum${perPiece ? `, about ${piecesFor(left, perPiece)} more of this style` : ''}.${already} You can still enquire for less.`
+          : `${rules.kg} kg minimum reached — add to your enquiry list.`;
+    return {
+      text,
+      ok: grams > 0 && left === 0,
+      progress: Math.min(1, grams / min),
+      have: formatWeight(grams),
+      target: `${rules.kg} kg`,
+      blocked: false,
+      fillUnits: piecesFor(Math.max(0, min - listGrams), perPiece),
+      fillLabel: `Fill ${rules.kg} kg with this style`,
+    };
   }
-  return { text: 'Minimum reached — add to your enquiry list.', ok: true };
+  const { moq } = wholesale;
+  const block = wholesale.belowMoq === 'block';
+  const text =
+    total === 0
+      ? `Minimum order ${moq} units — mix sizes freely.`
+      : total < moq
+        ? `${moq - total} more to reach the ${moq}-unit minimum.${block ? '' : ' You can still enquire for less.'}`
+        : 'Minimum reached — add to your enquiry list.';
+  return {
+    text,
+    ok: total >= moq,
+    progress: Math.min(1, total / moq),
+    have: String(total),
+    target: String(moq),
+    blocked: block && total > 0 && total < moq,
+    fillUnits: moq,
+    fillLabel: 'Spread the minimum for me',
+  };
 }
 
 interface Props {
   product: ProductDetail;
+  rules: OrderRules;
+  minimum: MinimumState;
   colourId: string | null;
   onColour: (id: string) => void;
   quantities: Quantities;
@@ -32,13 +93,14 @@ interface Props {
 }
 
 /** The right-hand column of the product page: price note, colour, sizes, actions and key facts. */
-export function ProductBuyBox({ product, colourId, onColour, quantities, onQuantity, onSpread, onAdd, onAsk, onWhatsApp, whatsappHref, justAdded }: Props) {
+export function ProductBuyBox({ product, rules, minimum, colourId, onColour, quantities, onQuantity, onSpread, onAdd, onAsk, onWhatsApp, whatsappHref, justAdded }: Props) {
   const { wholesale } = product;
-  const total = totalOf(quantities);
-  const hint = moqHint(total, wholesale.moq, wholesale.belowMoq === 'block');
-  const blocked = wholesale.belowMoq === 'block' && total > 0 && total < wholesale.moq;
+  const hint = minimum;
+  const blocked = minimum.blocked;
+  const byWeight = rules.kg > 0;
   const colour = product.colours.find((c) => c.id === colourId);
-  const step = Math.max(1, wholesale.packSize);
+  // With a weight minimum buyers count single pieces; otherwise the +/− buttons move by a pack.
+  const step = byWeight ? 1 : Math.max(1, wholesale.packSize);
 
   return (
     <div className="lg:sticky lg:top-28">
@@ -58,8 +120,13 @@ export function ProductBuyBox({ product, colourId, onColour, quantities, onQuant
         <div className="text-sm">
           <p className="font-medium">{wholesale.priceLine || 'Trade price on request'}</p>
           <p className="text-ink-soft">
-            MOQ {wholesale.moq} units{wholesale.packText ? ` · ${wholesale.packText}` : ''}
+            {byWeight ? `Minimum order ${rules.kg} kg in total · mix and match any styles` : `MOQ ${wholesale.moq} units${wholesale.packText ? ` · ${wholesale.packText}` : ''}`}
           </p>
+          {byWeight && rules.showPieceWeight && wholesale.weightGrams > 0 && (
+            <p className="text-ink-soft">
+              About <strong className="font-medium text-ink">{formatWeight(wholesale.weightGrams)}</strong> per piece · {piecesFor(rules.kg * 1000, wholesale.weightGrams)} pieces make {rules.kg} kg
+            </p>
+          )}
         </div>
       </div>
 
@@ -102,9 +169,11 @@ export function ProductBuyBox({ product, colourId, onColour, quantities, onQuant
       <div className="mt-7">
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-[12px] uppercase tracking-[.2em] text-ink-soft">Quantity per size</p>
-          <button type="button" onClick={onSpread} className="text-[13px] text-terracotta-600 underline underline-offset-4 hover:text-terracotta-700">
-            Spread the minimum for me
-          </button>
+          {minimum.fillUnits > 0 && (
+            <button type="button" onClick={onSpread} className="text-[13px] text-terracotta-600 underline underline-offset-4 hover:text-terracotta-700">
+              {minimum.fillLabel}
+            </button>
+          )}
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
           {product.sizes.map((s) => {
@@ -146,11 +215,11 @@ export function ProductBuyBox({ product, colourId, onColour, quantities, onQuant
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sand-200">
             <div
               className={cn('h-full rounded-full transition-[width,background] duration-500', hint.ok ? 'bg-zellige-500' : 'bg-terracotta-500')}
-              style={{ width: `${Math.min(100, (total / wholesale.moq) * 100)}%` }}
+              style={{ width: `${minimum.progress * 100}%` }}
             />
           </div>
           <p className="whitespace-nowrap text-sm">
-            Total <strong>{total}</strong> / {wholesale.moq}
+            Total <strong>{minimum.have}</strong> / {minimum.target}
           </p>
         </div>
         <p aria-live="polite" className={cn('mt-2 text-[13px]', hint.ok ? 'text-zellige-500' : 'text-terracotta-600')}>

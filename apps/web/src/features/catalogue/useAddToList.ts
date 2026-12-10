@@ -9,6 +9,7 @@ import type { ProductDetail } from '@/types/api';
 import { spreadUnits } from '../enquiry/items';
 import { trackEvent } from '../tracking/events';
 import { journey } from '../tracking/journey';
+import { useOrderRules } from '@/store/site/orderRules';
 import { catalogueApi } from './catalogueApi';
 
 /** A small picture for the list: the colour's own photo when there is one, else the first image. */
@@ -32,6 +33,7 @@ export function buildLine(detail: ProductDetail, colourName: string | null, size
     colour: colour?.name ?? null,
     thumb: thumbFor(detail, colour?.id ?? null),
     moq: detail.wholesale.moq,
+    grams: detail.wholesale.weightGrams,
     sizes: sizes.filter((s) => s.qty > 0),
   };
 }
@@ -43,6 +45,7 @@ export function buildLine(detail: ProductDetail, colourName: string | null, size
  */
 export function useAddToList() {
   const dispatch = useSiteDispatch();
+  const rules = useOrderRules();
   const [busySlug, setBusySlug] = useState<string | null>(null);
 
   const addMinimum = useCallback(
@@ -51,7 +54,8 @@ export function useAddToList() {
       try {
         const detail = await dispatch(catalogueApi.endpoints.getProduct.initiate(slug)).unwrap();
         const available = detail.sizes.filter((s) => s.available).map((s) => s.label);
-        const sizes = spreadUnits(available, detail.wholesale.moq);
+        // With a weight minimum for the whole order, a quick add is one piece of each size.
+        const sizes = rules.kg > 0 ? available.map((label) => ({ label, qty: 1 })) : spreadUnits(available, detail.wholesale.moq);
         dispatch(addLine(buildLine(detail, colourName ?? detail.colours[0]?.name ?? null, sizes)));
         dispatch(showToast(`${detail.name} added to your enquiry list`));
         trackEvent({ type: 'list_add', productId: detail.id, label: detail.name });
@@ -64,7 +68,7 @@ export function useAddToList() {
         setBusySlug(null);
       }
     },
-    [dispatch],
+    [dispatch, rules.kg],
   );
 
   /** Adds exactly what the visitor chose on the product page. */

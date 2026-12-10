@@ -126,7 +126,7 @@ describe('product workflow', () => {
     expect(detail.status).toBe(200);
     const d = detail.body.data;
     expect(d.nameAr).toBe('جلابة السوسي');
-    expect(d.wholesale.weightGrams).toBeUndefined(); // kept off the public page for now
+    expect(d.wholesale.weightGrams).toBe(360);
     expect(d.media.map((m: { alt: string }) => m.alt)).toEqual(['Front view', 'Detail']);
     expect(d.info.dispatch).toBeTruthy(); // site default applied
     expect(d.specs.fabricType).toBe('Chiffon'); // derived for the Fabric filter

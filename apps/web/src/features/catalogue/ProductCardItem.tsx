@@ -1,11 +1,13 @@
 'use client';
 
+import { formatWeight } from '@riad/shared';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ImageOrigin } from '@/components/ui/ImageOrigin';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
 import { useSiteDispatch } from '@/store/site/hooks';
+import { useOrderRules } from '@/store/site/orderRules';
 import { openQuickView } from '@/store/site/ui.slice';
 import type { ProductCard } from '@/types/api';
 import { trackEvent } from '../tracking/events';
@@ -30,6 +32,9 @@ interface Props {
 export function ProductCardItem({ product, priority = false, source = 'catalogue' }: Props) {
   const dispatch = useSiteDispatch();
   const { addMinimum, busySlug } = useAddToList();
+  const rules = useOrderRules();
+  // With a weight minimum the card shows the weight of one piece (when the shop shows it); otherwise the unit minimum.
+  const minimumLabel = rules.kg > 0 ? (rules.showPieceWeight && product.weightGrams > 0 ? `${formatWeight(product.weightGrams)} each` : '') : `MOQ ${product.moq}`;
   const [colourId, setColourId] = useState<string | null>(product.colours[0]?.id ?? null);
   const [justAdded, setJustAdded] = useState(false);
 
@@ -127,7 +132,7 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
               className="h-3.5 w-3.5 rounded-full ring-1 ring-ink/15 transition aria-pressed:shadow-[0_0_0_2px_#fbf8f2,0_0_0_3.5px_#2b2119]"
             />
           ))}
-          <span className="ml-1 text-xs text-ink-soft">MOQ {product.moq}</span>
+          <span className="ml-1 text-xs text-ink-soft">{minimumLabel}</span>
         </div>
         <button
           type="button"

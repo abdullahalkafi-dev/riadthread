@@ -1,3 +1,4 @@
+import { formatWeight } from '@riad/shared';
 import { EmptyState, ScoreBadge, StatusPill, Table, TBody, Td, Th, THead, Thumbs, Tr } from '@/components/admin';
 import { cn } from '@/lib/cn';
 import { timeAgo } from '@/lib/admin-format';
@@ -47,6 +48,7 @@ export function EnquiryTable({ rows, onOpen }: EnquiryTableProps) {
             </Td>
             <Td className="max-[900px]:hidden">
               <b>{e.qtyTotal}</b> <span className="text-[12.5px] text-ink-mute">units</span>
+              {e.weightGrams > 0 && <span className="block text-[12.5px] text-ink-mute">{formatWeight(e.weightGrams)}</span>}
             </Td>
             <Td className="text-[12.5px] max-[900px]:hidden">{e.source ?? '—'}</Td>
             <Td>

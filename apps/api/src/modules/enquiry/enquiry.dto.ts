@@ -11,6 +11,7 @@ export function toListDto(e: EnquiryDoc) {
     score: { level: e.score?.level ?? 'cold', factors: e.score?.factors ?? [] },
     itemCount: e.itemCount ?? 0,
     qtyTotal: e.qtyTotal ?? 0,
+    weightGrams: e.weightGrams ?? 0,
     thumbs: e.thumbs ?? [],
     source: e.source?.channel ?? null,
     followUpAt: e.followUpAt ?? null,
@@ -38,6 +39,7 @@ export function toDetailDto(e: EnquiryDoc) {
       colour: i.colour ?? null,
       sizes: i.sizes ?? [],
       qty: i.qty,
+      grams: i.grams ?? 0,
       thumb: i.thumb ?? null,
     })),
     // null means the visitor did not accept tracking: the dashboard shows "journey unavailable".

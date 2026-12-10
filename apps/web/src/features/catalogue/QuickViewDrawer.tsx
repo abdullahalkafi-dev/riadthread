@@ -1,5 +1,6 @@
 'use client';
 
+import { formatWeight } from '@riad/shared';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Drawer } from '@/components/site/Drawer';
@@ -8,6 +9,7 @@ import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cn } from '@/lib/cn';
 import { useSiteDispatch, useSiteSelector } from '@/store/site/hooks';
+import { useOrderRules } from '@/store/site/orderRules';
 import { closeDrawer } from '@/store/site/ui.slice';
 import type { Media, ProductDetail } from '@/types/api';
 import { spreadUnits } from '../enquiry/items';
@@ -62,10 +64,14 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
   const hero = photo ?? imageForColour(product, colourId);
   const thumbs = galleryFor(product, colourId).filter((m) => m.media.type === 'image').slice(0, 4);
   const moq = product.wholesale.moq;
+  const rules = useOrderRules();
+  const byWeight = rules.kg > 0;
+  const perPiece = product.wholesale.weightGrams;
 
   function add() {
     const available = product.sizes.filter((s) => s.available).map((s) => s.label);
-    addChosen(product, colour?.name ?? null, spreadUnits(available, moq));
+    // With a weight minimum for the whole order, a quick add is one piece of each size.
+    addChosen(product, colour?.name ?? null, byWeight ? available.map((label) => ({ label, qty: 1 })) : spreadUnits(available, moq));
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1200);
   }
@@ -127,15 +133,19 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
         )}
 
         <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-sand-300 text-sm ring-1 ring-sand-300">
-          <Fact term="Minimum" value={`${moq} units`} />
-          <Fact term="Packing" value={product.wholesale.packText || '—'} />
+          <Fact term="Minimum" value={byWeight ? `${rules.kg} kg in total, mix styles` : `${moq} units`} />
+          {byWeight ? (
+            <Fact term="Weight" value={rules.showPieceWeight && perPiece ? `About ${formatWeight(perPiece)} per piece` : '—'} />
+          ) : (
+            <Fact term="Packing" value={product.wholesale.packText || '—'} />
+          )}
           <Fact term="Fabric" value={product.specs.fabric || '—'} />
           <Fact term="Sizes" value={product.sizes.map((s) => s.label).join(' · ') || '—'} />
         </dl>
 
         <div className="mt-auto grid gap-3 pt-8">
           <button type="button" onClick={add} className={cn('btn-terra rounded-full border border-transparent py-4 text-[15px]', added && '!border-zellige-500 !bg-zellige-500 !text-white')}>
-            {added ? 'Added' : `Add ${moq} units to enquiry`}
+            {added ? 'Added' : byWeight ? 'Add one of each size to enquiry' : `Add ${moq} units to enquiry`}
           </button>
           <Link href={`/products/${product.slug}`} onClick={() => dispatch(closeDrawer())} className="btn-line rounded-full py-4 text-center text-[15px]">
             Choose sizes on the full page →

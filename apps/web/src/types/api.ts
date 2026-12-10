@@ -91,6 +91,8 @@ export interface ProductCard {
   summary: string;
   moq: number;
   packText: string;
+  /** Weight of one piece in grams; 0 when not entered. */
+  weightGrams: number;
   newArrival: boolean;
   featured: boolean;
   category: TaxonomyRef | null;
@@ -116,6 +118,7 @@ export interface ProductDetail {
     moq: number;
     packText: string;
     packSize: number;
+    weightGrams: number;
     priceMode: 'hidden' | 'from' | 'tiers';
     belowMoq: 'allow' | 'block';
     tiers: Array<{ range: string; label: string }>;
@@ -174,7 +177,7 @@ export interface AdminProduct {
   summary: string;
   descriptionHtml: string;
   specs: { fabric: string; fabricType: string; origin: string; care: string; fit: string };
-  wholesale: ProductDetail['wholesale'] & { weightGrams: number };
+  wholesale: ProductDetail['wholesale'];
   colours: Array<{
     id: string;
     name: string;
@@ -208,6 +211,7 @@ export interface PublicSettings {
   social: SettingsInput['social'];
   tracking: SettingsInput['tracking'];
   productDefaults: SettingsInput['productDefaults'];
+  minimumOrder: SettingsInput['minimumOrder'];
   lineSheetEnabled: boolean;
   lineSheetUrl: string | null;
 }
@@ -240,6 +244,7 @@ export interface EnquiryRow {
   score: { level: 'hot' | 'warm' | 'cold'; factors: string[] };
   itemCount: number;
   qtyTotal: number;
+  weightGrams: number;
   thumbs: string[];
   source: string | null;
   followUpAt: string | null;
@@ -263,6 +268,7 @@ export interface EnquiryDetail extends EnquiryRow {
     colour: string | null;
     sizes: Array<{ label?: string; qty?: number }>;
     qty: number;
+    grams: number;
     thumb: string | null;
   }>;
   /** null when the visitor did not accept tracking. */

@@ -24,12 +24,12 @@ export const getOverview = () =>
       Enquiry.countDocuments({ 'score.level': 'hot', status: { $in: OPEN } } as Record<string, unknown>),
       // New enquiries first, then anything whose follow-up date has arrived.
       Enquiry.find({ $or: [{ status: 'new' }, { status: { $in: OPEN }, followUpAt: { $lte: endOfToday } }] } as Record<string, unknown>)
-        .select('ref contact status score followUpAt createdAt itemCount qtyTotal thumbs source unread kind email')
+        .select('ref contact status score followUpAt createdAt itemCount qtyTotal weightGrams thumbs source unread kind email')
         .sort({ createdAt: -1 })
         .limit(6)
         .lean(),
       Enquiry.find({ status: { $ne: 'spam' } })
-        .select('ref contact status score followUpAt createdAt itemCount qtyTotal thumbs source unread kind email')
+        .select('ref contact status score followUpAt createdAt itemCount qtyTotal weightGrams thumbs source unread kind email')
         .sort({ createdAt: -1 })
         .limit(5)
         .lean(),

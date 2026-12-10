@@ -8,3 +8,4 @@ export * from './schemas/tracking';
 export * from './schemas/settings';
 export * from './schemas/analytics';
 export * from './schemas/media-library';
+export * from './weight';

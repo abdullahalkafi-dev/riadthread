@@ -1,6 +1,7 @@
 'use client';
 
 import { lineQty } from '@/store/site/enquiry.slice';
+import { OrderProgress } from './OrderProgress';
 import { EmptyList, EnquiryLines } from './EnquiryLines';
 import { EnquiryForm } from './EnquiryForm';
 import { useEnquiryLines } from './useEnquiryLines';
@@ -17,6 +18,7 @@ export function EnquiryPageView() {
         <p className="mt-1 text-sm text-ink-soft">
           {lines.length ? `${lines.length} product${lines.length > 1 ? 's' : ''} · ~${units} units` : 'No products yet'}
         </p>
+        {ready && <OrderProgress lines={lines} className="mt-4" />}
         <div className="mt-4 rounded-[20px] bg-sand-100 px-5 ring-1 ring-sand-300">
           {!ready ? (
             <div className="h-40 animate-pulse" aria-busy />
