@@ -51,7 +51,7 @@ export function EnquiryLines({ lines, mode = 'units', onNavigate }: Props) {
                   )}
                 </>
               ) : (
-                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="mt-3 grid grid-cols-2 gap-2">
                   {line.sizes.map((s) => (
                     <div key={s.label} className="flex items-center justify-between rounded-xl border border-sand-300 px-1.5 py-1">
                       <span className="pl-1.5 text-xs font-medium">{s.label}</span>

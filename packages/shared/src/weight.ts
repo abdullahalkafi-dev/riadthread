@@ -8,3 +8,8 @@ export function formatWeight(grams: number): string {
 export function piecesFor(grams: number, perPiece: number): number {
   return perPiece > 0 && grams > 0 ? Math.ceil(grams / perPiece) : 0;
 }
+
+/** Weight of one piece, always in grams as the supplier lists it: "1,048 g". */
+export function formatPieceWeight(grams: number): string {
+  return `${Math.round(grams).toLocaleString('en-GB')} g`;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEnquirySchema, formatWeight, isEnhancedFileName, piecesFor, placeNewMedia, productInput, productUpdate, publishChecks, taxonomyUpdate } from './index';
+import { createEnquirySchema, formatPieceWeight, formatWeight, isEnhancedFileName, piecesFor, placeNewMedia, productInput, productUpdate, publishChecks, taxonomyUpdate } from './index';
 
 const id = 'a'.repeat(24);
 
@@ -99,6 +99,7 @@ describe('weights', () => {
     expect(formatWeight(360)).toBe('360 g');
     expect(formatWeight(14_240)).toBe('14.2 kg');
     expect(formatWeight(20_000)).toBe('20 kg');
+    expect(formatPieceWeight(1048)).toBe('1,048 g');
   });
 
   it('counts the pieces needed to reach a weight', () => {

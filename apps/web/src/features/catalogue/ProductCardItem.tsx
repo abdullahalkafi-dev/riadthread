@@ -1,6 +1,6 @@
 'use client';
 
-import { formatWeight } from '@riad/shared';
+import { formatPieceWeight } from '@riad/shared';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ImageOrigin } from '@/components/ui/ImageOrigin';
@@ -34,7 +34,7 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
   const { addMinimum, busySlug } = useAddToList();
   const rules = useOrderRules();
   // With a weight minimum the card shows the weight of one piece (when the shop shows it); otherwise the unit minimum.
-  const minimumLabel = rules.kg > 0 ? (rules.showPieceWeight && product.weightGrams > 0 ? `${formatWeight(product.weightGrams)} each` : '') : `MOQ ${product.moq}`;
+  const minimumLabel = rules.kg > 0 ? (rules.showPieceWeight && product.weightGrams > 0 ? `${formatPieceWeight(product.weightGrams)} each` : '') : `MOQ ${product.moq}`;
   const [colourId, setColourId] = useState<string | null>(product.colours[0]?.id ?? null);
   const [justAdded, setJustAdded] = useState(false);
 

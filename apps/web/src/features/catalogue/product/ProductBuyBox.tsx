@@ -1,6 +1,6 @@
 'use client';
 
-import { formatWeight, piecesFor } from '@riad/shared';
+import { formatPieceWeight, formatWeight, piecesFor } from '@riad/shared';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
 import type { OrderRules } from '@/store/site/orderRules';
@@ -124,7 +124,7 @@ export function ProductBuyBox({ product, rules, minimum, colourId, onColour, qua
           </p>
           {byWeight && rules.showPieceWeight && wholesale.weightGrams > 0 && (
             <p className="text-ink-soft">
-              About <strong className="font-medium text-ink">{formatWeight(wholesale.weightGrams)}</strong> per piece · {piecesFor(rules.kg * 1000, wholesale.weightGrams)} pieces make {rules.kg} kg
+              <strong className="font-medium text-ink">{formatPieceWeight(wholesale.weightGrams)}</strong> per piece · {piecesFor(rules.kg * 1000, wholesale.weightGrams)} pieces make {rules.kg} kg
             </p>
           )}
         </div>

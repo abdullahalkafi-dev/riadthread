@@ -1,6 +1,6 @@
 'use client';
 
-import { formatWeight } from '@riad/shared';
+import { formatPieceWeight } from '@riad/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -129,7 +129,7 @@ export function SearchPanel({ suggestions }: { suggestions: string[] }) {
                 <span className="block text-xs text-ink-soft">
                   {rules.kg > 0
                     ? rules.showPieceWeight && p.weightGrams > 0
-                      ? `About ${formatWeight(p.weightGrams)} each`
+                      ? `${formatPieceWeight(p.weightGrams)} each`
                       : `Mix to ${rules.kg} kg`
                     : `MOQ ${p.moq} · ${p.packText}`}
                 </span>
