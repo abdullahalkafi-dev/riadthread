@@ -119,7 +119,7 @@ export async function adminList(q: {
   if (q.collectionId) filter.collectionId = q.collectionId;
   if (q.q) {
     const re = new RegExp(escapeRegex(q.q), 'i');
-    filter.$or = [{ name: re }, { code: re }];
+    filter.$or = [{ name: re }, { nameAr: re }, { code: re }];
   }
 
   const [docs, total, categories, collections] = await Promise.all([
@@ -346,12 +346,12 @@ export function publicList(q: PublicListQuery) {
     if (fabrics.length) filter['specs.fabricType'] = { $in: fabrics };
     if (q.q) {
       const re = new RegExp(escapeRegex(q.q), 'i');
-      filter.$or = [{ name: re }, { code: re }];
+      filter.$or = [{ name: re }, { nameAr: re }, { code: re }];
     }
 
     const [docs, total] = await Promise.all([
       Product.find(filter)
-        .select('name slug code badge summary wholesale.moq wholesale.packText newArrival featured colours media categoryId collectionId order createdAt')
+        .select('name nameAr slug code badge summary wholesale.moq wholesale.packText newArrival featured colours media categoryId collectionId order createdAt')
         .sort(q.sort === 'newest' ? { createdAt: -1 } : { order: 1, _id: 1 })
         .skip((q.page - 1) * q.limit)
         .limit(q.limit)
@@ -462,6 +462,7 @@ export const publicDetail = (slug: string) =>
       slug: p.slug,
       code: p.code,
       name: p.name,
+      nameAr: p.nameAr ?? '',
       badge: p.badge,
       summary: p.summary,
       descriptionHtml: p.descriptionHtml,

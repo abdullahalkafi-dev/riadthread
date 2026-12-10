@@ -49,6 +49,8 @@ export const mediaRefSchema = z.object({
 
 export const productInput = z.object({
   name: z.string().trim().min(2).max(120),
+  /** Optional Arabic name, shown under the English one. */
+  nameAr: z.string().trim().max(120).default(''),
   slug: slugSchema.optional(),
   code: z.string().trim().min(2).max(40),
   categoryId: objectId,
@@ -75,6 +77,8 @@ export const productInput = z.object({
       moq: z.number().int().min(1).max(100000).default(12),
       packText: z.string().trim().max(120).default(''),
       packSize: z.number().int().min(1).max(10000).default(6),
+      /** Weight of one piece in grams; 0 means not entered yet. */
+      weightGrams: z.number().int().min(0).max(100000).default(0),
       priceMode: z.enum(PRICE_MODES).default('hidden'),
       belowMoq: z.enum(BELOW_MOQ).default('allow'),
       tiers: z.array(tierSchema).max(8).default([]),
@@ -83,6 +87,7 @@ export const productInput = z.object({
       moq: 12,
       packText: '',
       packSize: 6,
+      weightGrams: 0,
       priceMode: 'hidden',
       belowMoq: 'allow',
       tiers: [],

@@ -21,6 +21,7 @@ const colourSchema = new Schema({
 const productSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
+    nameAr: { type: String, default: '' },
     slug: { type: String, required: true, unique: true },
     code: { type: String, required: true, unique: true },
     categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
@@ -44,6 +45,7 @@ const productSchema = new Schema(
       moq: { type: Number, default: 12 },
       packText: { type: String, default: '' },
       packSize: { type: Number, default: 6 },
+      weightGrams: { type: Number, default: 0 },
       priceMode: { type: String, enum: PRICE_MODES, default: 'hidden' },
       belowMoq: { type: String, enum: BELOW_MOQ, default: 'allow' },
       tiers: { type: [{ _id: false, range: String, label: String }], default: [] },
@@ -92,6 +94,8 @@ productSchema.index({ 'colours.swatchMediaId': 1 });
 export interface ProductDoc {
   _id: Types.ObjectId;
   name: string;
+  /** Missing on products saved before the field existed. */
+  nameAr?: string;
   slug: string;
   code: string;
   categoryId: Types.ObjectId;
@@ -108,6 +112,7 @@ export interface ProductDoc {
     moq: number;
     packText: string;
     packSize: number;
+    weightGrams?: number;
     priceMode: 'hidden' | 'from' | 'tiers';
     belowMoq: 'allow' | 'block';
     tiers: { range: string; label: string }[];

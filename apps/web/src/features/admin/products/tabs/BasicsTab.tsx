@@ -40,6 +40,10 @@ export function BasicsTab({ draft, update, errors, saved }: BasicsTabProps) {
           </Field>
         </div>
 
+        <Field label="Arabic name" htmlFor="p-name-ar" hint="Optional. Shown under the product name." error={errors.nameAr}>
+          <Input id="p-name-ar" dir="rtl" lang="ar" value={draft.nameAr} onChange={(e) => update({ nameAr: e.target.value })} placeholder="جلابة السوسي" invalid={!!errors.nameAr} />
+        </Field>
+
         <div className="grid gap-3.5 md:grid-cols-3">
           <Field label="Code / SKU" htmlFor="p-code" error={errors.code}>
             <Input id="p-code" value={draft.code} onChange={(e) => update({ code: e.target.value })} placeholder="RT-DJ-104" invalid={!!errors.code} />

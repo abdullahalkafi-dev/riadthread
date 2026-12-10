@@ -46,6 +46,11 @@ export function ProductBuyBox({ product, colourId, onColour, quantities, onQuant
         {[product.collection?.name ?? product.category?.name, product.code].filter(Boolean).join(' · ')}
       </p>
       <h1 className="mt-2 font-display text-4xl leading-[1.02] sm:text-5xl">{product.name}</h1>
+      {product.nameAr && (
+        <p lang="ar" dir="rtl" className="mt-2 text-left font-ruqaa text-2xl text-terracotta-600">
+          {product.nameAr}
+        </p>
+      )}
       <p className="mt-4 leading-relaxed text-ink-soft">{product.summary}</p>
 
       <div className="mt-6 flex items-center gap-4 rounded-2xl bg-sand-100 p-4 ring-1 ring-sand-300">

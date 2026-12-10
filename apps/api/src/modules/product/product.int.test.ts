@@ -114,18 +114,27 @@ describe('product workflow', () => {
   });
 
   it('publishes a ready product and serves it with defaults, ordered media and related cards', async () => {
-    const product = await makeProduct(2);
+    const product = await makeProduct(2, {
+      nameAr: 'جلابة السوسي',
+      wholesale: { moq: 12, packText: 'Pack of 6', packSize: 6, weightGrams: 360 },
+    });
+    expect(product.wholesale.weightGrams).toBe(360);
     const published = await admin.post(`/api/v1/admin/products/${product.id}/publish`);
     expect(published.status, JSON.stringify(published.body)).toBe(200);
 
     const detail = await request(app).get(`/api/v1/products/${product.slug}`);
     expect(detail.status).toBe(200);
     const d = detail.body.data;
+    expect(d.nameAr).toBe('جلابة السوسي');
+    expect(d.wholesale.weightGrams).toBeUndefined(); // kept off the public page for now
     expect(d.media.map((m: { alt: string }) => m.alt)).toEqual(['Front view', 'Detail']);
     expect(d.info.dispatch).toBeTruthy(); // site default applied
     expect(d.specs.fabricType).toBe('Chiffon'); // derived for the Fabric filter
     expect(d.seo.image).toMatch(/^\/media\/images\//);
     expect(d.colours[0].swatch.url).toMatch(/^\/media\/images\//);
+
+    const found = await request(app).get('/api/v1/products').query({ q: 'السوسي' });
+    expect(found.body.data.map((p: { id: string }) => p.id)).toContain(product.id);
   });
 
   it('saves a new media order exactly as sent', async () => {

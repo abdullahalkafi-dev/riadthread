@@ -94,6 +94,11 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
           {[product.category?.name, product.code].filter(Boolean).join(' · ')}
         </p>
         <h2 className="mt-2 font-display text-4xl leading-[1.05]">{product.name}</h2>
+        {product.nameAr && (
+          <p lang="ar" dir="rtl" className="mt-2 text-left font-ruqaa text-2xl text-terracotta-600">
+            {product.nameAr}
+          </p>
+        )}
         <p className="mt-4 leading-relaxed text-ink-soft">{product.summary}</p>
 
         {product.colours.length > 0 && (

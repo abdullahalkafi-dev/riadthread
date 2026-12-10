@@ -109,6 +109,11 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
             {product.name}
           </Link>
         </h3>
+        {product.nameAr && (
+          <p lang="ar" dir="rtl" className="mt-1 text-center font-ruqaa text-lg text-terracotta-600">
+            {product.nameAr}
+          </p>
+        )}
         <div className="mt-2.5 flex items-center justify-center gap-2">
           {product.colours.map((c) => (
             <button

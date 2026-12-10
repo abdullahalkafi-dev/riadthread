@@ -33,6 +33,7 @@ export function toAdminProductDto(p: ProductDoc, media: Map<string, MediaDto>) {
   return {
     id: String(p._id),
     name: p.name,
+    nameAr: p.nameAr ?? '',
     slug: p.slug,
     code: p.code,
     categoryId: String(p.categoryId),
@@ -45,7 +46,7 @@ export function toAdminProductDto(p: ProductDoc, media: Map<string, MediaDto>) {
     summary: p.summary,
     descriptionHtml: p.descriptionHtml,
     specs: p.specs,
-    wholesale: p.wholesale,
+    wholesale: { ...p.wholesale, weightGrams: p.wholesale.weightGrams ?? 0 },
     colours: p.colours.map((c) => ({
       id: String(c._id),
       name: c.name,
@@ -93,6 +94,7 @@ export function toCardDto(
     slug: p.slug,
     code: p.code,
     name: p.name,
+    nameAr: p.nameAr ?? '',
     badge: p.badge,
     summary: p.summary,
     moq: p.wholesale.moq,

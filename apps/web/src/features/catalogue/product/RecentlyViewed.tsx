@@ -18,6 +18,7 @@ function toCard(p: ProductDetail): ProductCard {
     slug: p.slug,
     code: p.code,
     name: p.name,
+    nameAr: p.nameAr,
     badge: p.badge,
     summary: p.summary,
     moq: p.wholesale.moq,

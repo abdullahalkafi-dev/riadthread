@@ -30,6 +30,7 @@ export interface MediaDraft {
 
 export interface ProductDraft {
   name: string;
+  nameAr: string;
   slug: string;
   code: string;
   categoryId: string;
@@ -61,6 +62,7 @@ export function newObjectId(): string {
 export function blankDraft(defaults: { categoryId: string; collectionId: string; order: number }): ProductDraft {
   return {
     name: '',
+    nameAr: '',
     slug: '',
     code: '',
     categoryId: defaults.categoryId,
@@ -76,6 +78,7 @@ export function blankDraft(defaults: { categoryId: string; collectionId: string;
       moq: 12,
       packText: 'Pack of 6',
       packSize: 6,
+      weightGrams: 0,
       priceMode: 'hidden',
       belowMoq: 'allow',
       tiers: [{ range: '12 – 47 units', label: 'Trade price' }],
@@ -95,6 +98,7 @@ export function blankDraft(defaults: { categoryId: string; collectionId: string;
 export function toDraft(p: AdminProduct): ProductDraft {
   return {
     name: p.name,
+    nameAr: p.nameAr,
     slug: p.slug,
     code: p.code,
     categoryId: p.categoryId,
@@ -127,6 +131,7 @@ export function guideRows(draft: Pick<ProductDraft, 'sizes' | 'sizeGuide'>): Adm
 function fields(d: ProductDraft) {
   return {
     name: d.name.trim(),
+    nameAr: d.nameAr.trim(),
     code: d.code.trim(),
     categoryId: d.categoryId,
     collectionId: d.collectionId,
@@ -141,6 +146,7 @@ function fields(d: ProductDraft) {
       moq: d.wholesale.moq,
       packText: d.wholesale.packText,
       packSize: d.wholesale.packSize,
+      weightGrams: d.wholesale.weightGrams,
       priceMode: d.wholesale.priceMode,
       belowMoq: d.wholesale.belowMoq,
       tiers: d.wholesale.tiers.filter((t) => t.range.trim() || t.label.trim()),

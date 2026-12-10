@@ -193,6 +193,7 @@ async function main() {
     const created = await productService.create(
       {
         name: p.name,
+        nameAr: '',
         code: p.code,
         categoryId: catIds.get(p.cat)!,
         collectionId: colIds.get(p.col)!,
@@ -204,7 +205,7 @@ async function main() {
         summary: p.summary,
         descriptionHtml: `<p>${p.summary}</p><ul><li>Supplied folded in branded sleeves, ready for shelf or online listing photos.</li><li>Made in ${p.origin}.</li></ul><h4>Fabric &amp; care</h4><p>${p.fabric}. Gentle 30° wash or dry clean; cool iron on reverse.</p>`,
         specs: { fabric: p.fabric, fabricType: p.fabricType, origin: p.origin, care: 'Gentle 30° wash or dry clean; cool iron on reverse.', fit: '' },
-        wholesale: { moq: p.moq, packText: p.pack, packSize: p.packSize, priceMode: 'hidden', belowMoq: 'allow', tiers: p.tiers.map(([range, label]) => ({ range, label })) },
+        wholesale: { moq: p.moq, packText: p.pack, packSize: p.packSize, weightGrams: 0, priceMode: 'hidden', belowMoq: 'allow', tiers: p.tiers.map(([range, label]) => ({ range, label })) },
         colours,
         sizes: p.sizes.map((label) => ({ label, available: true })),
         sizeGuide: p.sizes.length === 1 ? [] : p.sizes.map((s) => ({ size: s, chest: '', length: '', uk: '' })),

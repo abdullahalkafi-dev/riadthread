@@ -86,6 +86,7 @@ export interface ProductCard {
   slug: string;
   code: string;
   name: string;
+  nameAr: string;
   badge: string;
   summary: string;
   moq: number;
@@ -104,6 +105,7 @@ export interface ProductDetail {
   slug: string;
   code: string;
   name: string;
+  nameAr: string;
   badge: string;
   summary: string;
   descriptionHtml: string;
@@ -159,6 +161,7 @@ export interface AdminProductRow {
 export interface AdminProduct {
   id: string;
   name: string;
+  nameAr: string;
   slug: string;
   code: string;
   categoryId: string;
@@ -171,7 +174,7 @@ export interface AdminProduct {
   summary: string;
   descriptionHtml: string;
   specs: { fabric: string; fabricType: string; origin: string; care: string; fit: string };
-  wholesale: ProductDetail['wholesale'];
+  wholesale: ProductDetail['wholesale'] & { weightGrams: number };
   colours: Array<{
     id: string;
     name: string;
