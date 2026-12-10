@@ -17,7 +17,7 @@ export function WholesaleTab({ draft, update, errors }: TabProps) {
             <Field label="MOQ (units)" htmlFor="w-moq" hint="The progress bar on the product page counts toward this." error={errors['wholesale.moq']}>
               <NumberInput id="w-moq" min={1} max={100000} value={w.moq} onChange={(moq) => set({ moq })} />
             </Field>
-            <Field label="Pack info" htmlFor="w-pack" hint="Shown as “MOQ 12 units · Pack of 6 · S–XXL”." error={errors['wholesale.packText']}>
+            <Field label="Pack info" htmlFor="w-pack" hint="Shown as “MOQ 12 units · Pack of 6”. Hidden while a minimum order weight is set in Settings." error={errors['wholesale.packText']}>
               <Input id="w-pack" value={w.packText} onChange={(e) => set({ packText: e.target.value })} placeholder="Pack of 6 · S–XXL" />
             </Field>
             <Field label="Pack size (units)" htmlFor="w-size" hint="Used by “Spread the minimum for me”." error={errors['wholesale.packSize']}>

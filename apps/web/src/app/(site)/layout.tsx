@@ -10,7 +10,7 @@ import { TopBar, type TickerMessage } from '@/components/site/TopBar';
 import { QuickViewDrawer } from '@/features/catalogue/QuickViewDrawer';
 import { EnquiryDrawer } from '@/features/enquiry/EnquiryDrawer';
 import { QuickEnquiryDrawer } from '@/features/enquiry/QuickEnquiryDrawer';
-import { TOP_BAR_MESSAGES } from '@/features/home/content';
+import { minimumMessage, TOP_BAR_MESSAGES } from '@/features/home/content';
 import { SearchPanel } from '@/features/search/SearchPanel';
 import { ConsentBanner } from '@/features/tracking/ConsentBanner';
 import { Tracker } from '@/features/tracking/Tracker';
@@ -22,6 +22,8 @@ import '@/styles/site.css';
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [site, categories, collections] = await Promise.all([getSite(), getCategories(), getCollections()]);
   const { settings, layout, blocks } = site;
+  // A cached settings payload from before the weight minimum existed has no minimumOrder.
+  const orderRules = settings.minimumOrder ?? { kg: 0, showPieceWeight: false };
 
   const navCategories = categories.filter((c) => c.isActive).map(toNavCategory);
   const navCollections = collections.filter((c) => c.isActive).map(({ slug, name }) => ({ slug, name }));
@@ -30,11 +32,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const announcement = blocks.announcement;
   const messages: TickerMessage[] = [
     ...(announcement?.enabled && announcement.message ? [{ text: announcement.message, ...(announcement.href ? { href: announcement.href } : {}) }] : []),
+    { text: minimumMessage(orderRules.kg) },
     ...TOP_BAR_MESSAGES.map((text) => ({ text })),
   ];
 
   return (
-    <SiteProviders orderRules={settings.minimumOrder}>
+    <SiteProviders orderRules={orderRules}>
       <noscript>
         <style>{'#intro{display:none}'}</style>
       </noscript>

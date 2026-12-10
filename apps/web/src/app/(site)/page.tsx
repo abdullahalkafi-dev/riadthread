@@ -91,7 +91,7 @@ export default async function HomePage() {
     hero: <HeroCarousel slides={heroSlides(site)} />,
     trust: blocks.trust && <TrustBar items={blocks.trust.items} />,
     shopByCategory: <ShopByCategory categories={homeCategories.length > 0 ? homeCategories : categories.filter((c) => c.isActive)} />,
-    brandFilm: <BrandFilm data={blocks.brandFilm} video={mediaById(blocks.brandFilm?.mediaId)} poster={mediaById(blocks.brandFilm?.posterMediaId)} />,
+    brandFilm: <BrandFilm data={blocks.brandFilm} video={mediaById(blocks.brandFilm?.mediaId)} poster={mediaById(blocks.brandFilm?.posterMediaId)} minimumKg={settings.minimumOrder?.kg ?? 0} />,
     showcase: <Showcase products={catalogue.items} total={catalogue.total} collections={collections} />,
     heritage: <Heritage data={blocks.heritage} image={mediaById(blocks.heritage?.mediaId)} ribbon={catalogue.items} />,
     craft: <Craft data={blocks.craft} products={catalogue.items} />,

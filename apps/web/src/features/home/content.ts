@@ -4,8 +4,10 @@
  * settings) always wins over what is written here.
  */
 
+/** The first notice-bar message, from the minimum order in Settings. */
+export const minimumMessage = (kg: number) => (kg > 0 ? `Minimum order ${kg} kg · mix and match any styles` : 'Minimum 12 units · mix sizes & colours');
+
 export const TOP_BAR_MESSAGES = [
-  'Minimum 12 units · mix sizes & colours',
   'Dispatched from UK stock within 48 hours',
   'Samples available for new stockists',
 ] as const;

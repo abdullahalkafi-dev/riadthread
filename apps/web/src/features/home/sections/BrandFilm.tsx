@@ -6,10 +6,12 @@ interface Props {
   data: BlockData<'brandFilm'> | undefined;
   video: Media | null;
   poster: Media | null;
+  /** Minimum order weight from Settings; 0 keeps the unit minimum wording. */
+  minimumKg: number;
 }
 
 /** "Our story" band: headline, the brand film when one is uploaded, and four proof points. */
-export function BrandFilm({ data, video, poster }: Props) {
+export function BrandFilm({ data, video, poster, minimumKg }: Props) {
   const heading = data?.heading || STORY.heading;
   const posterUrl = poster?.url ?? video?.posterUrl ?? undefined;
   return (
@@ -36,12 +38,15 @@ export function BrandFilm({ data, video, poster }: Props) {
       )}
 
       <dl className="relative mx-auto grid max-w-[1400px] grid-cols-2 gap-x-6 gap-y-8 px-4 py-14 sm:px-6 lg:grid-cols-4 lg:px-10">
-        {STORY.stats.map((s, i) => (
-          <div key={s.value} className="reveal" data-delay={String(i)}>
-            <dt className="font-display text-2xl text-brass-300 sm:text-4xl">{s.value}</dt>
-            <dd className="mt-1 text-sm text-sand-300">{s.label}</dd>
-          </div>
-        ))}
+        {STORY.stats.map((stat, i) => {
+          const s = stat.value === '12 units' && minimumKg > 0 ? { value: `${minimumKg} kg`, label: 'Minimum order, mix and match' } : stat;
+          return (
+            <div key={s.value} className="reveal" data-delay={String(i)}>
+              <dt className="font-display text-2xl text-brass-300 sm:text-4xl">{s.value}</dt>
+              <dd className="mt-1 text-sm text-sand-300">{s.label}</dd>
+            </div>
+          );
+        })}
       </dl>
     </section>
   );
