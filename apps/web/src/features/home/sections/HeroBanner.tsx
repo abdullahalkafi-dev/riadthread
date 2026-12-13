@@ -32,9 +32,9 @@ export function HeroBanner({ title, subtitle, image, focusX, focusY, href, ctaTe
       </div>
       <div aria-hidden="true" className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(251,248,242,.95)_0%,rgba(251,248,242,.86)_34%,rgba(251,248,242,0)_62%)] lg:block" />
       <div className="relative mx-auto flex max-w-[1400px] items-center px-4 py-8 sm:px-6 lg:h-full lg:px-10 lg:py-0">
-        <div className="lg:max-w-[min(620px,46vw)] lg:pb-14">
+        <div className="lg:max-w-[min(700px,48vw)] lg:pb-14">
           <p className="text-[12px] uppercase tracking-[.3em] text-terracotta-600">Wholesale · Trade only</p>
-          <h1 id="hero-heading" className="mt-3 font-display text-[2.2rem] leading-[1.04] [text-wrap:balance] sm:text-5xl lg:mt-4 lg:text-[clamp(36px,min(4.6vw,8.2vh),82px)]">
+          <h1 id="hero-heading" className="mt-3 font-display text-[2.2rem] leading-[1.04] [text-wrap:balance] sm:text-5xl lg:mt-4 lg:text-[clamp(36px,min(4.6vw,8.2vh),66px)]">
             {title}
           </h1>
           {subtitle && <p className="mt-4 max-w-[470px] text-[16px] leading-relaxed text-ink-soft lg:text-lg">{subtitle}</p>}
