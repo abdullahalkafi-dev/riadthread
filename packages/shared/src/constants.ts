@@ -26,6 +26,7 @@ export const ENTRY_POINTS = [
   'quick_enquiry',
   'enquiry_list',
   'enquiry_page',
+  'contact_page',
   'home',
   'line_sheet',
 ] as const;
@@ -121,6 +122,7 @@ export const CONTENT_BLOCK_KEYS = [
   'craft',
   'lookbook',
   'brandFilm',
+  'story',
   'enquiry',
 ] as const;
 export const PAGE_KEYS = ['about', 'contact', 'faq-page', 'privacy', 'cookies', 'terms'] as const;
@@ -128,18 +130,19 @@ export const PAGE_KEYS = ['about', 'contact', 'faq-page', 'privacy', 'cookies', 
 /** Homepage sections, in the order used by the design. */
 export const HOME_SECTIONS = [
   'hero',
-  'trust',
   'shopByCategory',
   'brandFilm',
+  'story',
+  'trust',
+  'steps',
+  'enquiry',
   'showcase',
   'heritage',
   'craft',
   'lookbook',
-  'steps',
   'supply',
   'faq',
   'lineSheet',
-  'enquiry',
 ] as const;
 
 export const LIMITS = {

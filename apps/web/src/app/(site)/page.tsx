@@ -5,13 +5,14 @@ import { Craft } from '@/features/home/sections/Craft';
 import { EnquirySection } from '@/features/home/sections/EnquirySection';
 import { Faq } from '@/features/home/sections/Faq';
 import { Heritage } from '@/features/home/sections/Heritage';
-import { HeroCarousel, type HeroSlideView } from '@/features/home/sections/HeroCarousel';
+import { HeroBanner, type HeroBannerView } from '@/features/home/sections/HeroBanner';
 import { LineSheetBand } from '@/features/home/sections/LineSheetBand';
 import { Lookbook } from '@/features/home/sections/Lookbook';
 import { RamadanBand } from '@/features/home/sections/RamadanBand';
 import { ShopByCategory } from '@/features/home/sections/ShopByCategory';
 import { Showcase } from '@/features/home/sections/Showcase';
 import { Steps } from '@/features/home/sections/Steps';
+import { Story } from '@/features/home/sections/Story';
 import { Supply } from '@/features/home/sections/Supply';
 import { TrustBar } from '@/features/home/sections/TrustBar';
 import { serverEnv } from '@/lib/env';
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSite();
   const title = `${settings.business.name} | Moroccan wholesale for UK retailers`;
   const description =
-    'Heritage-inspired, modern-designed Moroccan wear. Djellabas, gandoras, jabadors and prayer essentials for UK retailers: trade only, UK stock, 48h dispatch.';
+    'Traditional Moroccan menswear, wholesale. Djellabas, gandoras and jabadors made in Morocco for UK retailers: trade only, UK stock, 48h dispatch.';
   return {
     title: { absolute: title },
     description,
@@ -33,22 +34,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const DEFAULT_SLIDE = {
-  title: 'Moroccan craft, ready for your shelves',
-  subtitle: 'Premium djellabas, gandoras and prayer essentials, wholesale for UK retailers.',
+  title: 'Traditional Moroccan menswear, wholesale.',
+  subtitle: 'Djellabas, gandoras and jabadors made in Morocco, held in UK stock and dispatched within 48 hours.',
 };
 
-function heroSlides(site: SitePayload): HeroSlideView[] {
-  const slides = site.blocks.hero?.slides ?? [];
-  const source = slides.length > 0 ? slides : [{ ...DEFAULT_SLIDE, mediaId: null, focusX: 50, focusY: 50, cta: undefined }];
-  return source.map((s) => ({
-    title: s.title,
-    subtitle: s.subtitle,
-    image: s.mediaId ? (site.media[s.mediaId] ?? null) : null,
-    focusX: s.focusX ?? 50,
-    focusY: s.focusY ?? 50,
-    href: s.cta?.href || '/collections',
-    ctaText: s.cta?.text || 'Browse the collection',
-  }));
+/** The banner shows the first hero slide from the dashboard. */
+function heroBanner(site: SitePayload): HeroBannerView {
+  const slide = site.blocks.hero?.slides[0] ?? { ...DEFAULT_SLIDE, mediaId: null, focusX: 50, focusY: 50, cta: undefined };
+  return {
+    title: slide.title || DEFAULT_SLIDE.title,
+    subtitle: slide.subtitle,
+    image: slide.mediaId ? (site.media[slide.mediaId] ?? null) : null,
+    focusX: slide.focusX ?? 50,
+    focusY: slide.focusY ?? 50,
+    href: slide.cta?.href || '/collections',
+    ctaText: slide.cta?.text || 'Browse the collection',
+  };
 }
 
 /** Organization and WebSite structured data, so search engines can show the brand and a search box. */
@@ -88,10 +89,18 @@ export default async function HomePage() {
 
   const homeCategories = categories.filter((c) => c.isActive && c.showOnHome);
   const sections: Record<string, ReactNode> = {
-    hero: <HeroCarousel slides={heroSlides(site)} />,
+    hero: <HeroBanner {...heroBanner(site)} />,
     trust: blocks.trust && <TrustBar items={blocks.trust.items} />,
-    shopByCategory: <ShopByCategory categories={homeCategories.length > 0 ? homeCategories : categories.filter((c) => c.isActive)} />,
-    brandFilm: <BrandFilm data={blocks.brandFilm} video={mediaById(blocks.brandFilm?.mediaId)} poster={mediaById(blocks.brandFilm?.posterMediaId)} minimumKg={settings.minimumOrder?.kg ?? 0} />,
+    shopByCategory: (
+      <ShopByCategory
+        categories={homeCategories.length > 0 ? homeCategories : categories.filter((c) => c.isActive)}
+        total={catalogue.total}
+        minimumKg={settings.minimumOrder?.kg ?? 0}
+        overlap={layout[layout.indexOf('shopByCategory') - 1] === 'hero'}
+      />
+    ),
+    brandFilm: <BrandFilm data={blocks.brandFilm} video={mediaById(blocks.brandFilm?.mediaId)} poster={mediaById(blocks.brandFilm?.posterMediaId)} />,
+    story: blocks.story && <Story data={blocks.story} images={blocks.story.items.map((item) => mediaById(item.mediaId))} />,
     showcase: <Showcase products={catalogue.items} total={catalogue.total} collections={collections} />,
     heritage: <Heritage data={blocks.heritage} image={mediaById(blocks.heritage?.mediaId)} ribbon={catalogue.items} />,
     craft: <Craft data={blocks.craft} products={catalogue.items} />,
@@ -105,8 +114,8 @@ export default async function HomePage() {
     enquiry: <EnquirySection settings={settings} image={mediaById(blocks.enquiry?.mediaId)} />,
   };
 
-  // The Ramadan band sits under the trust bar, or under the hero when the trust bar is hidden.
-  const ramadanAfter = layout.includes('trust') ? 'trust' : 'hero';
+  // The Ramadan band sits under the category cards, or under the banner when those are hidden.
+  const ramadanAfter = layout.includes('shopByCategory') ? 'shopByCategory' : 'hero';
 
   return (
     <>

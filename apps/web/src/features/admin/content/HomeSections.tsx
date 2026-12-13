@@ -8,10 +8,11 @@ import { errorMessage } from '@/store/baseApi';
 import { moveItem } from './blocks/ListControls';
 
 const LABELS: Record<string, string> = {
-  hero: 'Hero slides',
+  hero: 'Top banner',
   trust: 'Trust bar',
   shopByCategory: 'Shop by category',
   brandFilm: 'Brand film',
+  story: 'Made in Morocco',
   showcase: 'Product showcase',
   heritage: 'Heritage story',
   craft: 'Craft',

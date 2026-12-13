@@ -48,7 +48,7 @@ function HeroEditor({ value, onChange, errors }: BlockEditorProps<BlockData<'her
   );
 }
 
-export const heroBlock = defineBlock({ key: 'hero', title: 'Hero slides', description: 'The rotating banner at the top of the homepage (up to 4 slides).', Editor: HeroEditor });
+export const heroBlock = defineBlock({ key: 'hero', title: 'Top banner', description: 'The large photo and headline at the top of the homepage. The first slide is the one shown.', Editor: HeroEditor });
 
 /* --------------------------------- lookbook -------------------------------- */
 

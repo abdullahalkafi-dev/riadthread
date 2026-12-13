@@ -113,6 +113,32 @@ export const stepsBlock = defineBlock({ key: 'steps', title: 'How it works', des
 export const supplyBlock = defineBlock({ key: 'supply', title: 'Who we supply', description: 'The kinds of retailer you work with.', Editor: SupplyEditor });
 export const craftBlock = defineBlock({ key: 'craft', title: 'Craft', description: 'The story of how the pieces are made, step by step.', Editor: CraftEditor });
 
+/* ---------------------------------- story --------------------------------- */
+
+function StoryEditor({ value, onChange, errors }: BlockEditorProps<BlockData<'story'>>) {
+  const setItem = (index: number, patch: Partial<BlockData<'story'>['items'][number]>) => onChange({ ...value, items: value.items.map((it, i) => (i === index ? { ...it, ...patch } : it)) });
+  return (
+    <div className="space-y-3">
+      <Field label="Heading" htmlFor="story-heading" error={errors.heading}>
+        <Input id="story-heading" value={value.heading} maxLength={120} onChange={(e) => onChange({ ...value, heading: e.target.value })} invalid={!!errors.heading} />
+      </Field>
+      <Field label="Text" htmlFor="story-body" error={errors.body}>
+        <Textarea id="story-body" value={value.body} maxLength={500} onChange={(e) => onChange({ ...value, body: e.target.value })} />
+      </Field>
+      <p className="text-xs text-ink-mute">Up to 3 photos, tall ones look best. A place left without a photo shows the one that came with the website.</p>
+      {value.items.map((item, i) => (
+        <ItemFrame key={i} noun="photo" index={i} count={value.items.length} onMove={(to) => onChange({ ...value, items: moveItem(value.items, i, to) })} onRemove={() => onChange({ ...value, items: value.items.filter((_, j) => j !== i) })}>
+          <Input value={item.title} maxLength={80} aria-label={`Caption of photo ${i + 1}`} placeholder="Caption" onChange={(e) => setItem(i, { title: e.target.value })} />
+          <MediaField mediaId={item.mediaId} onChange={(mediaId) => setItem(i, { mediaId })} noun="photo" />
+        </ItemFrame>
+      ))}
+      <AddItemButton noun="photo" disabled={value.items.length >= 3} onClick={() => onChange({ ...value, items: [...value.items, { title: '', mediaId: null }] })} />
+    </div>
+  );
+}
+
+export const storyBlock = defineBlock({ key: 'story', title: 'Made in Morocco', description: 'A short introduction with three photos.', Editor: StoryEditor });
+
 /* ----------------------------------- faq ---------------------------------- */
 
 function FaqEditor({ value, onChange, errors }: BlockEditorProps<BlockData<'faq'>>) {

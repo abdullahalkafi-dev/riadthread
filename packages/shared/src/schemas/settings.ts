@@ -112,6 +112,12 @@ export const blockData = {
     heading: z.string().trim().max(120),
     mediaIds: z.array(objectId).max(8).default([]),
   }),
+  /** The "Made in Morocco" band: a short introduction and up to three captioned photos. */
+  story: z.object({
+    heading: z.string().trim().max(120),
+    body: z.string().trim().max(500).default(''),
+    items: z.array(z.object({ title: z.string().trim().max(80), mediaId: objectId.nullable().default(null) })).max(3),
+  }),
   brandFilm: z.object({
     heading: z.string().trim().max(120),
     mediaId: objectId.nullable().default(null),

@@ -25,18 +25,10 @@ export const CATEGORY_ARABIC: Record<string, string> = {
   accessories: 'بلغة',
 };
 
-export const HERO_TONES = ['#e3ebe4', '#f2e3d6', '#e1e5f2', '#ebe4dc', '#efe7da', '#e6e9de', '#e7e2db'] as const;
-
 export const STORY = {
   eyebrow: 'Our story',
   heading: 'Moroccan tradition, made for your rail.',
   body: "We don't just sell garments. Every order carries a piece of Morocco's heritage, made by skilled artisans using traditional techniques, with comfort and quality in every stitch.",
-  stats: [
-    { value: 'Moroccan craft', label: 'Inspired by Fez and Marrakech' },
-    { value: '12 units', label: 'Minimum order, sizes mixed' },
-    { value: '48 hours', label: 'Dispatch from UK stock' },
-    { value: '1 day', label: 'Typical reply with trade prices' },
-  ],
 } as const;
 
 export const HERITAGE = {
@@ -79,3 +71,19 @@ export const ENQUIRY_INVITE = {
 
 export const FOOTER_TEXT = 'Trusted supplier of Moroccan craftsmanship for retailers and boutiques across the UK.';
 export const OPENING_HOURS = 'Mon–Fri, 9am–6pm UK time';
+
+export const ABOUT = {
+  heading: 'Moroccan menswear for UK shops.',
+  facts: [
+    { title: 'Made in Morocco', text: 'Traditional cuts and trims, in the styles your customers already know.' },
+    { title: 'Held in the UK', text: 'Orders are dispatched from UK stock within 48 hours.' },
+  ],
+  /** The third box; the minimum order from Settings goes in front of this text. */
+  trade: { title: 'Made for trade', text: 'Trade prices on request.' },
+  closing: { title: 'See what we stock', text: 'Add the styles you like to your enquiry list and we reply with trade prices within one working day.' },
+} as const;
+
+export const CONTACT = {
+  heading: 'How would you like to reach us?',
+  whatsappText: 'The quickest way to ask about stock.',
+} as const;

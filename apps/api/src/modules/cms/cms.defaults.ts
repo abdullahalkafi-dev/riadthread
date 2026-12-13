@@ -13,15 +13,15 @@ export const BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   hero: {
     slides: [
       {
-        title: 'Moroccan craft, ready for your shelves',
-        subtitle: 'Premium djellabas, gandoras and prayer essentials, wholesale for UK retailers.',
+        title: 'Traditional Moroccan menswear, wholesale.',
+        subtitle: 'Djellabas, gandoras and jabadors made in Morocco, held in UK stock and dispatched within 48 hours.',
         mediaId: null,
-        cta: { text: 'Start an enquiry', href: '/enquiry' },
+        cta: { text: 'Browse the collection', href: '/collections' },
       },
     ],
   },
   ramadan: {
-    enabled: true,
+    enabled: false,
     heading: 'Stock up for Ramadan',
     text: 'Retailers order weeks before the month begins. Send your enquiry early.',
     orderByDate: null,
@@ -29,10 +29,10 @@ export const BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   },
   trust: {
     items: [
-      { title: 'Made in Morocco', text: '' },
-      { title: 'Mixed-size packs', text: '' },
-      { title: 'Trade pricing on request', text: '' },
-      { title: 'Samples on request', text: '' },
+      { title: 'UK stock', text: 'Dispatched within 48 hours' },
+      { title: '20 kg minimum', text: 'Mix and match any styles' },
+      { title: 'Made in Morocco', text: 'Traditional cuts and trims' },
+      { title: 'Trade prices on request', text: 'Reply within one working day' },
     ],
   },
   steps: {
@@ -46,9 +46,10 @@ export const BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   },
   faq: {
     items: [
-      { q: 'What is the minimum order?', a: 'Each product shows its own minimum order quantity. You can mix sizes within a product.' },
-      { q: 'Do I pay online?', a: 'No. Send an enquiry and we will contact you to agree prices and delivery.' },
-      { q: 'Can I order samples?', a: 'Please ask in your enquiry and we will tell you what is available.' },
+      { q: 'What is the minimum order?', a: '20 kg. You can mix and match any styles.' },
+      { q: 'How fast do you send orders?', a: 'From UK stock within 48 hours.' },
+      { q: 'Where can I see prices?', a: 'Trade prices are sent on request, within one working day.' },
+      { q: 'Do you sell to the public?', a: 'No. We supply retailers and boutiques only.' },
     ],
   },
   supply: {
@@ -64,17 +65,33 @@ export const BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   craft: { heading: 'The craft', items: [] },
   lookbook: { heading: 'Shop the look', mediaIds: [] },
   brandFilm: { heading: '', mediaId: null, posterMediaId: null },
+  // A photo left empty shows the picture that ships with the website.
+  story: {
+    heading: 'Traditional cuts and trims, ready in the UK.',
+    body: 'Every piece is made in Morocco in the styles your customers know, then held in UK stock so your order leaves within 48 hours. Trade prices on request, with a reply within one working day.',
+    items: [
+      { title: 'The striped hooded djellaba', mediaId: null },
+      { title: 'A craftsman at work', mediaId: null },
+      { title: 'A white djellaba in the blue streets', mediaId: null },
+    ],
+  },
   enquiry: { mediaId: null },
 };
 
 export const PAGE_DEFAULTS: Record<string, { title: string; bodyHtml: string }> = {
-  about: { title: 'About us', bodyHtml: '<p>Tell your story here.</p>' },
-  contact: { title: 'Contact', bodyHtml: '<p>Add your contact details here.</p>' },
+  about: {
+    title: 'About Riad Threads',
+    bodyHtml:
+      '<p>We are a trade supplier of traditional Moroccan menswear for retailers and boutiques across the UK.</p>' +
+      '<p>Our djellabas, gandoras and jabadors are made in Morocco and held in UK stock, so you can restock without waiting weeks for a shipment.</p>',
+  },
+  contact: { title: 'Contact us', bodyHtml: '<p>We are open Monday to Friday, 9am to 6pm UK time.</p>' },
   'faq-page': { title: 'Frequently asked questions', bodyHtml: '' },
   privacy: { title: 'Privacy policy', bodyHtml: '<p>To be completed before launch.</p>' },
   cookies: { title: 'Cookie policy', bodyHtml: '<p>To be completed before launch.</p>' },
   terms: { title: 'Terms', bodyHtml: '<p>To be completed before launch.</p>' },
 };
 
-export const DEFAULT_LAYOUT = HOME_SECTIONS.map((key) => ({ key, visible: key !== 'lineSheet' }));
+const SHOWN_BY_DEFAULT: ReadonlySet<string> = new Set(['hero', 'shopByCategory', 'brandFilm', 'story', 'trust', 'steps', 'enquiry']);
+export const DEFAULT_LAYOUT = HOME_SECTIONS.map((key) => ({ key, visible: SHOWN_BY_DEFAULT.has(key) }));
 export const PAGE_KEY_LIST = PAGE_KEYS;
