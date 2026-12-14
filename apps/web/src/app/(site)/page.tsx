@@ -23,13 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSite();
   const title = `${settings.business.name} | Moroccan wholesale for UK retailers`;
   const description =
-    'Traditional Moroccan menswear, wholesale. Djellabas, gandoras and jabadors made in Morocco for UK retailers: trade only, UK stock, 48h dispatch.';
+    'Traditional Moroccan menswear, wholesale. Djellabas, gandoras and jabadors made in Morocco for shops and online sellers in the UK: bulk orders, UK stock, 48h dispatch.';
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: '/' },
-    openGraph: { title, description, url: '/', type: 'website' },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, url: '/', type: 'website', images: ['/brand/og-image.jpg'] },
+    twitter: { card: 'summary_large_image', title, description, images: ['/brand/og-image.jpg'] },
   };
 }
 

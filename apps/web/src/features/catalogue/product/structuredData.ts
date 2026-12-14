@@ -29,7 +29,7 @@ export function breadcrumbJsonLd(product: ProductDetail, siteUrl: string) {
   const trail = [
     { name: 'Home', url: siteUrl },
     { name: 'Collection', url: `${siteUrl}/collections` },
-    ...(product.category ? [{ name: product.category.name, url: `${siteUrl}/collections?category=${product.category.slug}` }] : []),
+    ...(product.category ? [{ name: product.category.name, url: `${siteUrl}/category/${product.category.slug}` }] : []),
     { name: product.name, url: `${siteUrl}${product.seo.canonicalPath}` },
   ];
   return {

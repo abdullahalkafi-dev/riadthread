@@ -18,7 +18,7 @@ export async function generateMetadata({ params, searchParams }: { params: Param
     title: collection.name,
     description,
     alternates: { canonical: `/collections/${slug}` },
-    openGraph: { title: collection.name, description, ...(collection.image?.url ? { images: [collection.image.url] } : {}) },
+    openGraph: { title: collection.name, description, images: [collection.image?.url ?? '/brand/og-image.jpg'] },
     ...(filtered ? { robots: { index: false, follow: true } } : {}),
   };
 }

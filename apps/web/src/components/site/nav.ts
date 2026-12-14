@@ -15,7 +15,7 @@ export interface NavCategory {
 
 export const toNavCategory = (c: Taxonomy): NavCategory => ({ slug: c.slug, name: c.name, image: c.image && withoutBlur(c.image) });
 
-export const categoryHref = (slug: string) => `/collections?category=${encodeURIComponent(slug)}`;
+export const categoryHref = (slug: string) => `/category/${encodeURIComponent(slug)}`;
 export const collectionHref = (slug: string) => `/collections/${encodeURIComponent(slug)}`;
 
 /**

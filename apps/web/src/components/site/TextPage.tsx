@@ -4,16 +4,25 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { getPage } from '@/lib/site-data';
 
+/** What search results show until a description is written in the dashboard. */
+const DEFAULT_DESCRIPTION: Record<string, string> = {
+  about: 'Riad Threads supplies traditional Moroccan menswear in bulk: djellabas, gandoras and jabadors made in Morocco and held in UK stock.',
+  contact: 'Contact Riad Threads on WhatsApp, phone or email, or leave a message. We reply within 24 hours.',
+  'faq-page': 'Answers about minimum orders, UK dispatch, prices and who can buy wholesale Moroccan menswear from Riad Threads.',
+};
+
 /** Metadata for a text page: dashboard SEO fields first, the page title otherwise. */
 export async function textPageMetadata(key: string, path: string): Promise<Metadata> {
   const page = await getPage(key);
   if (!page) return {};
   const title = page.seoTitle || page.title;
+  const description = page.seoDescription || DEFAULT_DESCRIPTION[key];
   return {
     title,
-    ...(page.seoDescription ? { description: page.seoDescription } : {}),
+    ...(description ? { description } : {}),
     alternates: { canonical: path },
-    openGraph: { title, ...(page.seoDescription ? { description: page.seoDescription } : {}), url: path },
+    openGraph: { title, ...(description ? { description } : {}), url: path, images: ['/brand/og-image.jpg'] },
+    twitter: { card: 'summary_large_image', title, ...(description ? { description } : {}), images: ['/brand/og-image.jpg'] },
   };
 }
 

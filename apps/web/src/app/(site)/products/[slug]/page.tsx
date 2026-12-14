@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         {product.category && (
           <>
             <span className="mx-2 text-brass-500">/</span>
-            <Link href={`/collections?category=${product.category.slug}`} className="text-terracotta-500">{product.category.name}</Link>
+            <Link href={`/category/${product.category.slug}`} className="text-terracotta-500">{product.category.name}</Link>
           </>
         )}
       </nav>

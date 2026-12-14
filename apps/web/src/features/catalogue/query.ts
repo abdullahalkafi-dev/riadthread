@@ -76,6 +76,8 @@ export function toPageHref(args: ProductListArgs): string {
   if (args.q) sp.set('q', args.q);
   if (args.sort !== 'order') sp.set('sort', args.sort);
   if (args.page > 1) sp.set('page', String(args.page));
+  // A category on its own has its own page, so it can be found in search.
+  if (!args.collection && args.category && sp.size === 1) return `/category/${encodeURIComponent(args.category)}`;
   const path = args.collection ? `/collections/${args.collection}` : '/collections';
   const qs = sp.toString();
   return qs ? `${path}?${qs}` : path;

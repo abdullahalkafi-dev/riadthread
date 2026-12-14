@@ -40,7 +40,12 @@ export function CatalogueView({ initial, filters, categories, collections, whats
   const search = useSearchParams();
 
   const pathCollection = pathname.startsWith('/collections/') ? decodeURIComponent(pathname.split('/')[2] ?? '') : undefined;
-  const args = useMemo(() => parseProductArgs(new URLSearchParams(search.toString()), pathCollection), [search, pathCollection]);
+  const pathCategory = pathname.startsWith('/category/') ? decodeURIComponent(pathname.split('/')[2] ?? '') : undefined;
+  const args = useMemo(() => {
+    const parsed = parseProductArgs(new URLSearchParams(search.toString()), pathCollection);
+    if (pathCategory && !parsed.category) parsed.category = pathCategory;
+    return parsed;
+  }, [search, pathCollection, pathCategory]);
 
   // Until the filters differ from what the server rendered, there is nothing to fetch.
   const unchanged = sameArgs(args, initial.args);
@@ -77,6 +82,8 @@ export function CatalogueView({ initial, filters, categories, collections, whats
   const category = categories.find((c) => c.slug === args.category);
   const title = collection?.name ?? category?.name ?? 'Collection';
   const heroImage = (collection ?? category)?.image ?? null;
+  // A short introduction under the heading: the dashboard text, or a plain sentence for a category.
+  const blurb = (collection ?? category)?.description || (category ? `Wholesale ${category.name.toLowerCase()}, made in Morocco and held in UK stock. Mix and match any styles.` : '');
 
   useEffect(() => {
     journey.relabel(collection ? `Collection · ${collection.name}` : category ? `Collection · ${category.name}` : 'Collection');
@@ -94,9 +101,10 @@ export function CatalogueView({ initial, filters, categories, collections, whats
         <div className="relative mx-auto grid max-w-[1400px] items-end gap-6 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-10 lg:py-20">
           <div>
             <p className="text-[12px] uppercase tracking-[.3em] text-sand-300">
-              <Link href="/" className="hover:text-brass-300">Home</Link> / Collection
+              <Link href="/" className="hover:text-brass-300">Home</Link> / <Link href="/collections" className="hover:text-brass-300">Collection</Link>
             </p>
             <h1 className="mt-4 font-display text-6xl leading-[.95] sm:text-8xl">{title}</h1>
+            {blurb && <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-sand-200">{blurb}</p>}
           </div>
           <p className="text-sand-200 lg:pb-3 lg:text-right">
             <span className="font-display text-4xl text-brass-300">{shown.meta.total}</span> {shown.meta.total === 1 ? 'style' : 'styles'} in UK stock.
