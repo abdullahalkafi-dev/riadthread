@@ -27,6 +27,13 @@ describe('createEnquirySchema', () => {
     expect(result.success).toBe(false);
   });
 
+  it('accepts a phone number copied from WhatsApp, with hidden direction marks or brackets', () => {
+    for (const phone of ['\u202a+44 7584 513521\u202c', '(07584) 513521', '07584 513521']) {
+      expect(createEnquirySchema.safeParse({ ...baseEnquiry, contact: { ...baseEnquiry.contact, phone } }).success).toBe(true);
+    }
+    expect(createEnquirySchema.safeParse({ ...baseEnquiry, contact: { ...baseEnquiry.contact, phone: 'call me' } }).success).toBe(false);
+  });
+
   it('rejects a filled honeypot field', () => {
     const result = createEnquirySchema.safeParse({ ...baseEnquiry, website_url: 'http://spam.test' });
     expect(result.success).toBe(false);

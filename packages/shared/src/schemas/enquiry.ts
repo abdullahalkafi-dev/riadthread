@@ -52,12 +52,18 @@ export const enquiryItemInput = z.object({
     .default([]),
 });
 
+/** Copied numbers often carry invisible direction marks (WhatsApp does this); drop them before checking. */
+const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g;
 const phone = z
   .string()
-  .trim()
-  .min(6, 'Please enter a phone number')
-  .max(30)
-  .regex(/^[+\d][\d\s()\-.]+$/, 'Please enter a valid phone number');
+  .transform((v) => v.replace(INVISIBLE, '').trim())
+  .pipe(
+    z
+      .string()
+      .min(6, 'Please enter a phone number')
+      .max(30)
+      .regex(/^[+(\d][\d\s()\-.]+$/, 'Please enter a valid phone number'),
+  );
 
 export const createEnquirySchema = z
   .object({

@@ -64,6 +64,13 @@ function friendly(path: string, code: string, message: string): string {
 const omitEmpty = <T extends Record<string, string>>(obj: T) =>
   Object.fromEntries(Object.entries(obj).filter(([, v]) => v.trim() !== '')) as Partial<T>;
 
+/** After a failed send, bring the first problem into view (on a phone the form is taller than the screen). */
+function showFirstProblem() {
+  requestAnimationFrame(() => {
+    document.querySelector('[aria-invalid="true"], form [role="alert"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+}
+
 /**
  * Sends an enquiry. It validates with the same schema the API uses, then submits
  * with one idempotency key per distinct request: a double click or a retry after
@@ -118,7 +125,10 @@ export function useEnquirySubmission() {
           found[path] ??= friendly(path, issue.code, issue.message);
         }
         setErrors(found);
-        setFormError('Please check the highlighted fields');
+        // An error with no visible field (a hidden anti-spam box filled by autofill) gets its own message.
+        const visible = Object.keys(found).some((k) => k !== 'website_url');
+        setFormError(visible ? 'Please check the highlighted fields' : 'This could not be sent. Please reload the page and try again, or message us on WhatsApp.');
+        showFirstProblem();
         return false;
       }
       setErrors({});
@@ -138,6 +148,7 @@ export function useEnquirySubmission() {
         const fields = fieldErrors(err);
         if (Object.keys(fields).length) setErrors(fields);
         setFormError(errorMessage(err));
+        showFirstProblem();
         return false;
       } finally {
         inFlight.current = false;

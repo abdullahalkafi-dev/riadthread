@@ -37,7 +37,7 @@ export function ContactForm() {
       <div role="status" className={`${card} text-center`}>
         <h2 className="font-display text-3xl">Thank you</h2>
         <p className="mt-2 text-ink-soft">
-          Reference <strong>{reference}</strong>. We&apos;ll be in touch within one working day.
+          Reference <strong>{reference}</strong>. We&apos;ll be in touch within 24 hours.
         </p>
         <button type="button" onClick={reset} className="mt-6 text-sm text-terracotta-600 underline underline-offset-4">
           Send another message
@@ -53,7 +53,7 @@ export function ContactForm() {
       </h2>
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <Field label="Your name" required autoComplete="name" value={values.name} onChange={set('name')} error={errors['contact.name']} />
-        <Field label="Shop name" required autoComplete="organization" value={values.business} onChange={set('business')} error={errors['contact.business']} />
+        <Field label="Shop or business name" required autoComplete="organization" value={values.business} onChange={set('business')} error={errors['contact.business']} />
         <Field label="Email" required type="email" autoComplete="email" value={values.email} onChange={set('email')} error={errors['contact.email']} />
         <Field label="Phone / WhatsApp" required type="tel" autoComplete="tel" value={values.phone} onChange={set('phone')} error={errors['contact.phone']} />
       </div>
@@ -71,8 +71,8 @@ export function ContactForm() {
       {/* Hidden trap for bots: people never see it or tab to it. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
-          Website
-          <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+          Leave this empty
+          <input name="rt-extra" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
         </label>
       </div>
       <button type="submit" disabled={pending} className="btn-terra mt-6 w-full rounded-full py-4 text-[15px] disabled:opacity-60">

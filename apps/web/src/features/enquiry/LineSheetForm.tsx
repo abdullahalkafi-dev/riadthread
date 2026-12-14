@@ -78,7 +78,7 @@ export function LineSheetForm() {
           className="flex-1 bg-transparent px-5 py-3 outline-none placeholder:text-sand-300"
         />
         <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-          <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+          <input aria-label="Leave this empty" name="rt-extra" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
         </div>
         <button type="submit" disabled={isLoading} className="btn-brass rounded-full px-7 py-3.5 text-[15px] font-medium disabled:opacity-60">
           {isLoading ? 'Sending…' : 'Email me the line sheet'}

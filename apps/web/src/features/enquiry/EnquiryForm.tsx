@@ -85,8 +85,8 @@ export function EnquiryForm({ entryPoint, items, productLabel, onSent, onStep }:
     // Hidden trap for bots: people never see it or tab to it.
     <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
       <label>
-        Website
-        <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+        Leave this empty
+        <input name="rt-extra" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
       </label>
     </div>
   );
@@ -193,7 +193,7 @@ function SentMessage({ variant, reference, onAnother }: { variant: 'full' | 'com
     return (
       <div role="status" className="border-t border-ink/10 bg-sand-100 p-6">
         <p className="font-display text-2xl">Sent — <span>{reference}</span></p>
-        <p className="mt-1 text-sm text-ink-soft">We&apos;ll reply within one working day.</p>
+        <p className="mt-1 text-sm text-ink-soft">We&apos;ll reply within 24 hours.</p>
       </div>
     );
   }
@@ -202,7 +202,7 @@ function SentMessage({ variant, reference, onAnother }: { variant: 'full' | 'com
       <p className="font-ruqaa text-3xl text-terracotta-500 sm:text-4xl">شكرا</p>
       <h3 className="mt-1 font-display text-3xl sm:text-4xl">Thank you</h3>
       <p className="mt-2 text-ink-soft">
-        Reference <strong>{reference}</strong>. We&apos;ll be in touch within one working day.
+        Reference <strong>{reference}</strong>. We&apos;ll be in touch within 24 hours.
       </p>
       <button type="button" onClick={onAnother} className="mt-6 text-sm text-terracotta-600 underline underline-offset-4">
         Send another enquiry
