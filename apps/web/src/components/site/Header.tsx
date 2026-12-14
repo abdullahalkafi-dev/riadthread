@@ -51,7 +51,7 @@ export function Header({ links, categories, collections, settings }: Props) {
         </button>
 
         <Link href="/" className="mr-auto flex items-center gap-3 lg:mr-0" aria-label="Riad Threads, home">
-          <Image src="/brand/wordmark.png" alt="Riad Threads" width={720} height={261} priority className="h-[54px] w-auto sm:h-[62px]" />
+          <Image src="/brand/wordmark-360.png" alt="Riad Threads" width={360} height={131} priority className="h-[54px] w-auto sm:h-[62px]" />
         </Link>
 
         <nav aria-label="Main" className="mx-auto hidden items-center gap-8 text-[14px] text-ink-soft lg:flex">
@@ -91,12 +91,13 @@ export function Header({ links, categories, collections, settings }: Props) {
           <button
             type="button"
             onClick={() => dispatch(openDrawer('enquiry'))}
+            aria-label={count > 0 ? `Enquiry list, ${count} ${count === 1 ? 'item' : 'items'}` : 'Enquiry list'}
             className="relative flex h-10 items-center gap-2 rounded-full bg-ink pl-3.5 pr-4 text-sand-50 transition hover:bg-terracotta-600"
           >
             <BagIcon />
             <span className="hidden text-[13px] sm:inline">Enquiry list</span>
             {count > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-brass-400 px-1 text-[11px] font-semibold text-night-900" aria-label={`${count} in your list`}>
+              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-brass-400 px-1 text-[11px] font-semibold text-night-900" aria-hidden="true">
                 {count}
               </span>
             )}

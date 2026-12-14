@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CategoryThumb } from '@/components/site/CategoryThumb';
+import { StaticPicture } from '@/components/ui/StaticPicture';
 import { categoryHref } from '@/components/site/nav';
 import { cn } from '@/lib/cn';
 import type { Taxonomy } from '@/types/api';
@@ -52,8 +53,7 @@ export function ShopByCategory({ categories, total, minimumKg, overlap }: Props)
           </Card>
         ))}
         <Card href="/collections" name="All styles" count={total}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- ships with the site, already sized */}
-          <img src="/home/all-styles.jpg" alt="" loading="lazy" className={cn('absolute inset-0 h-full w-full object-cover', photo)} />
+          <StaticPicture base="/home/all-styles" widths={[420, 700]} sizes={SIZES} alt="" className={cn('absolute inset-0 h-full w-full object-cover', photo)} />
         </Card>
       </div>
       <div className="mt-5 flex flex-col justify-between gap-2 text-[14.5px] text-ink-soft sm:flex-row sm:items-center">

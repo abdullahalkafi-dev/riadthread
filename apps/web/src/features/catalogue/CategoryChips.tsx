@@ -48,7 +48,7 @@ export function CategoryChips({ categories, args, onSelect }: Props) {
                 <ResponsiveImage media={c.image} alt="" sizes="104px" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element -- static brand mark
-                <img src="/brand/logo.png" alt="" width={104} height={128} className="h-full w-full object-contain p-3" />
+                <img src="/brand/logo-224.png" alt="" width={104} height={128} className="h-full w-full object-contain p-3" />
               )}
             </span>
             <span className={cn('mt-2 block text-[13px] transition', current && 'text-terracotta-500')}>{c.name}</span>

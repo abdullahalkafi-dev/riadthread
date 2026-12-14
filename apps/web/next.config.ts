@@ -22,6 +22,15 @@ const config: NextConfig = {
   // Uploads pass through the /api rewrite. Next cuts those bodies off at 10 MB unless told otherwise,
   // and the largest allowed upload is a 150 MB video.
   experimental: { proxyClientMaxBodySize: '200mb' },
+  // Files in /public carry no version in their name, so a visitor keeps them for a week and
+  // checks again after that, instead of asking the server on every visit.
+  async headers() {
+    const week = 'public, max-age=604800, stale-while-revalidate=86400';
+    return [
+      { source: '/brand/:path*', headers: [{ key: 'Cache-Control', value: week }] },
+      { source: '/home/:path*', headers: [{ key: 'Cache-Control', value: week }] },
+    ];
+  },
   async rewrites() {
     return [
       { source: '/api/:path*', destination: `${apiUrl}/api/:path*` },

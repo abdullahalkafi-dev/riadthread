@@ -127,7 +127,6 @@ export function ProductGallery({ items, index, onIndex, productId, productName, 
                 src={current.media.url ?? undefined}
                 poster={current.media.posterUrl ?? undefined}
                 controls
-                preload="metadata"
                 onPlay={() => {
                   trackEvent({ type: 'video_progress', productId, label: `${productName} video`, value: 0 });
                   journey.note('watched video');
@@ -149,7 +148,7 @@ export function ProductGallery({ items, index, onIndex, productId, productName, 
               </div>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element -- static brand mark
-              <img src="/brand/logo.png" alt="" className="absolute inset-0 m-auto h-40 w-40 opacity-60" />
+              <img src="/brand/logo-224.png" alt="" className="absolute inset-0 m-auto h-40 w-40 opacity-60" />
             )}
           </div>
 

@@ -97,7 +97,7 @@ export function EmptyList({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="py-16 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark */}
-      <img src="/brand/logo.png" alt="" width={96} height={96} className="mx-auto h-24 w-24" />
+      <img src="/brand/logo-224.png" alt="" width={96} height={96} className="mx-auto h-24 w-24" />
       <p className="mt-3 font-display text-2xl">Your list is empty</p>
       <p className="mt-1 text-sm text-ink-soft">Add styles from the collection, then send one enquiry for all of them.</p>
       <Link href="/collections" onClick={onNavigate} className="btn-line mt-6 inline-block rounded-full px-6 py-3 text-sm">

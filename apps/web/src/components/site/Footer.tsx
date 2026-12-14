@@ -28,7 +28,7 @@ export function Footer({ settings, layout, categories, collections }: Props) {
       <div className="relative mx-auto max-w-[1400px] px-4 pb-8 pt-16 sm:px-6 lg:px-10">
         <div className="grid gap-10 text-sm sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Image src="/brand/logo-light.png" alt={business.name} width={144} height={144} className="-ml-3 h-36 w-36" />
+            <Image src="/brand/logo-light-288.png" alt={business.name} width={144} height={144} className="-ml-3 h-36 w-36" />
             <p className="mt-3 max-w-xs leading-relaxed text-sand-300">{FOOTER_TEXT}</p>
             <div className="mt-6 flex gap-2">
               {links.instagram && (
@@ -59,14 +59,14 @@ export function Footer({ settings, layout, categories, collections }: Props) {
             <ul className="space-y-2.5">
               {categories.map((c) => (
                 <li key={c.slug}>
-                  <Link href={categoryHref(c.slug)} className="hover:text-sand-50">
+                  <Link prefetch={false} href={categoryHref(c.slug)} className="hover:text-sand-50">
                     {c.name}
                   </Link>
                 </li>
               ))}
               {collections.map((c) => (
                 <li key={c.slug}>
-                  <Link href={collectionHref(c.slug)} className="hover:text-sand-50">
+                  <Link prefetch={false} href={collectionHref(c.slug)} className="hover:text-sand-50">
                     {c.name}
                   </Link>
                 </li>
@@ -79,32 +79,32 @@ export function Footer({ settings, layout, categories, collections }: Props) {
             <ul className="space-y-2.5">
               {layout.includes('steps') && (
                 <li>
-                  <Link href="/#process" className="hover:text-sand-50">
+                  <Link prefetch={false} href="/#process" className="hover:text-sand-50">
                     How it works
                   </Link>
                 </li>
               )}
               {layout.includes('lineSheet') && (
                 <li>
-                  <Link href="/#linesheet" className="hover:text-sand-50">
+                  <Link prefetch={false} href="/#linesheet" className="hover:text-sand-50">
                     Line sheet
                   </Link>
                 </li>
               )}
               {layout.includes('lookbook') && (
                 <li>
-                  <Link href="/#lookbook" className="hover:text-sand-50">
+                  <Link prefetch={false} href="/#lookbook" className="hover:text-sand-50">
                     Lookbook
                   </Link>
                 </li>
               )}
               <li>
-                <Link href="/about" className="hover:text-sand-50">
+                <Link prefetch={false} href="/about" className="hover:text-sand-50">
                   Our story
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-sand-50">
+                <Link prefetch={false} href="/faq" className="hover:text-sand-50">
                   FAQ
                 </Link>
               </li>
@@ -136,7 +136,7 @@ export function Footer({ settings, layout, categories, collections }: Props) {
               {business.address && <li>{business.address}</li>}
               <li>{OPENING_HOURS}</li>
             </ul>
-            <Link href="/enquiry" className="btn-brass mt-6 inline-flex rounded-full px-6 py-3 text-[14px]">
+            <Link prefetch={false} href="/enquiry" className="btn-brass mt-6 inline-flex rounded-full px-6 py-3 text-[14px]">
               Send a trade enquiry
             </Link>
           </div>
@@ -147,16 +147,16 @@ export function Footer({ settings, layout, categories, collections }: Props) {
         </p>
         <div className="mt-6 flex flex-col justify-between gap-2 text-xs text-sand-400 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {business.name}, part of T Trades Group. Trade only.
+            © {new Date().getFullYear()} {business.name}, part of T Trades Group.
           </p>
           <p className="flex gap-4">
-            <Link href="/privacy" className="hover:text-sand-50">
+            <Link prefetch={false} href="/privacy" className="hover:text-sand-50">
               Privacy
             </Link>
-            <Link href="/cookies" className="hover:text-sand-50">
+            <Link prefetch={false} href="/cookies" className="hover:text-sand-50">
               Cookies
             </Link>
-            <Link href="/terms" className="hover:text-sand-50">
+            <Link prefetch={false} href="/terms" className="hover:text-sand-50">
               Terms
             </Link>
           </p>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { textPageMetadata } from '@/components/site/TextPage';
+import { StaticPicture } from '@/components/ui/StaticPicture';
 import { ABOUT } from '@/features/home/content';
 import { getPage, getSite } from '@/lib/site-data';
 
@@ -30,8 +31,7 @@ export default async function AboutPage() {
           </div>
         </div>
         <div className="relative h-[360px] overflow-hidden rounded bg-sand-200 sm:h-[500px] lg:h-[620px]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- ships with the site, already sized */}
-          <img src="/home/about.jpg" alt="A wooden door and tiles in Morocco" className="absolute inset-0 h-full w-full object-cover object-[50%_60%]" />
+          <StaticPicture base="/home/about" widths={[600, 1200]} sizes="(min-width:1024px) 50vw, 100vw" alt="A wooden door and tiles in Morocco" priority className="absolute inset-0 h-full w-full object-cover object-[50%_60%]" />
         </div>
       </section>
 

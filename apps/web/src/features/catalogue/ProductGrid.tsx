@@ -10,7 +10,7 @@ export function ProductGrid({ items, busy = false, onClear }: { items: ProductCa
     return (
       <div className="py-24 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark */}
-        <img src="/brand/logo.png" alt="" width={96} height={96} className="mx-auto h-24 w-24" />
+        <img src="/brand/logo-224.png" alt="" width={96} height={96} className="mx-auto h-24 w-24" />
         <p className="mt-2 font-display text-4xl">Nothing here, yet.</p>
         {onClear && (
           <button type="button" onClick={onClear} className="mt-4 text-terracotta-500 underline underline-offset-4">

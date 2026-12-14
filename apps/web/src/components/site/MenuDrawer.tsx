@@ -36,7 +36,7 @@ export function MenuDrawer({ links, categories, collections, settings }: Props) 
   return (
     <Drawer name="menu" side="left" label="Menu" className="flex w-[88%] max-w-sm flex-col overflow-y-auto bg-sand-50">
       <div className="flex h-[78px] shrink-0 items-center justify-between px-6">
-        <Image src="/brand/wordmark.png" alt="Riad Threads" width={720} height={261} className="h-[46px] w-auto" />
+        <Image src="/brand/wordmark-360.png" alt="Riad Threads" width={360} height={131} className="h-[46px] w-auto" />
         <button type="button" onClick={close} className="p-2" aria-label="Close menu">
           ✕
         </button>
@@ -48,7 +48,7 @@ export function MenuDrawer({ links, categories, collections, settings }: Props) 
           <p className="text-[11px] uppercase tracking-[.25em] text-terracotta-500">Shop by category</p>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {categories.slice(0, 6).map((c) => (
-              <Link key={c.slug} href={categoryHref(c.slug)} onClick={close} className="text-center">
+              <Link prefetch={false} key={c.slug} href={categoryHref(c.slug)} onClick={close} className="text-center">
                 <span className="relative block aspect-[3/4] overflow-hidden rounded-b-[8px] rounded-t-full bg-sand-200">
                   <CategoryThumb image={c.image} alt="" sizes="120px" />
                 </span>
@@ -61,7 +61,7 @@ export function MenuDrawer({ links, categories, collections, settings }: Props) 
 
       <nav aria-label="Menu" className={cn('flex flex-col divide-y divide-ink/10 px-6 font-display text-2xl')}>
         {items.map((l) => (
-          <Link key={`${l.href}-${l.label}`} href={l.href} onClick={close} className="py-3.5">
+          <Link prefetch={false} key={`${l.href}-${l.label}`} href={l.href} onClick={close} className="py-3.5">
             {l.label}
           </Link>
         ))}
@@ -73,7 +73,7 @@ export function MenuDrawer({ links, categories, collections, settings }: Props) 
             <WhatsAppIcon size={18} /> WhatsApp us
           </a>
         )}
-        <Image src="/brand/logo.png" alt="" width={112} height={112} className="mx-auto h-28 w-28" />
+        <Image src="/brand/logo-224.png" alt="" width={112} height={112} className="mx-auto h-28 w-28" />
       </div>
     </Drawer>
   );

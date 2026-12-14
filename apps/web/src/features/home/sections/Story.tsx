@@ -1,8 +1,9 @@
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
+import { StaticPicture } from '@/components/ui/StaticPicture';
 import type { BlockData, Media } from '@/types/api';
 
 /** Photos that ship with the website, used for any place where none is uploaded. */
-const FALLBACK = ['/home/story-1.jpg', '/home/story-2.jpg', '/home/story-3.jpg'];
+const FALLBACK = ['/home/story-1', '/home/story-2', '/home/story-3'];
 
 /** "Made in Morocco" band: a short introduction over three tall photos. */
 export function Story({ data, images }: { data: BlockData<'story'>; images: Array<Media | null> }) {
@@ -24,8 +25,7 @@ export function Story({ data, images }: { data: BlockData<'story'>; images: Arra
               {images[i] ? (
                 <ResponsiveImage media={images[i]} alt={item.title} sizes="(min-width:640px) 33vw, 100vw" fill className="object-cover" />
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- ships with the site, already sized
-                <img src={FALLBACK[i]} alt={item.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <StaticPicture base={FALLBACK[i] ?? FALLBACK[0]!} widths={[450, 900]} sizes="(min-width:640px) 33vw, 100vw" alt={item.title} className="absolute inset-0 h-full w-full object-cover" />
               )}
             </div>
             {item.title && <figcaption className="mt-2.5 text-[13.5px] text-ink-soft">{item.title}</figcaption>}

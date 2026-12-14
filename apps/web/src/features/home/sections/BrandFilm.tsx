@@ -30,7 +30,7 @@ export function BrandFilm({ data, video, poster }: Props) {
       {video?.url && (
         <div className="relative px-4 pb-14 sm:px-6 lg:px-10 lg:pb-20">
           <div className="mx-auto w-full max-w-[min(1320px,calc((100svh_-_150px)*16/9))] overflow-hidden rounded-xl ring-1 ring-brass-300/40">
-            <LoopingVideo className="block aspect-video w-full bg-night-950 object-cover" src={video.url} poster={posterUrl} preload="metadata" disablePictureInPicture aria-label="Brand film" />
+            <LoopingVideo className="block aspect-video w-full bg-night-950 object-cover" src={video.url} poster={posterUrl} disablePictureInPicture aria-label="Brand film" />
           </div>
         </div>
       )}
