@@ -32,14 +32,14 @@ export const BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
       { title: 'UK stock', text: 'Dispatched within 48 hours' },
       { title: '20 kg minimum', text: 'Mix and match any styles' },
       { title: 'Made in Morocco', text: 'Traditional cuts and trims' },
-      { title: 'Trade prices on request', text: 'Reply within one working day' },
+      { title: 'Trade prices on request', text: 'Reply within 24 hours' },
     ],
   },
   steps: {
     heading: 'How wholesale works',
     items: [
       { title: 'Browse the range', text: 'Look through our collections and choose your colours and sizes.' },
-      { title: 'Build your enquiry list', text: 'Add products with rough quantities. No payment is taken online.' },
+      { title: 'Build your enquiry list', text: 'Add products with rough quantities. You can pay online and/or with cash in hand.' },
       { title: 'We send your quote', text: 'We contact you with trade prices and delivery details.' },
       { title: 'Confirm and we ship', text: 'Agree the order with us directly and we arrange delivery.' },
     ],
@@ -48,8 +48,8 @@ export const BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
     items: [
       { q: 'What is the minimum order?', a: '20 kg. You can mix and match any styles.' },
       { q: 'How fast do you send orders?', a: 'From UK stock within 48 hours.' },
-      { q: 'Where can I see prices?', a: 'Trade prices are sent on request, within one working day.' },
-      { q: 'Do you sell to the public?', a: 'No. We supply retailers and boutiques only.' },
+      { q: 'Where can I see prices?', a: 'Trade prices are sent on request, within 24 hours.' },
+      { q: 'Who can buy from you?', a: 'Anyone buying in bulk, from shops to online sellers. The minimum order is 20 kg, and you can mix and match styles.' },
     ],
   },
   supply: {
@@ -68,7 +68,7 @@ export const BLOCK_DEFAULTS: Record<string, Record<string, unknown>> = {
   // A photo left empty shows the picture that ships with the website.
   story: {
     heading: 'Traditional cuts and trims, ready in the UK.',
-    body: 'Every piece is made in Morocco in the styles your customers know, then held in UK stock so your order leaves within 48 hours. Trade prices on request, with a reply within one working day.',
+    body: 'Every piece is made in Morocco in the styles your customers know, then held in UK stock so your order leaves within 48 hours. Trade prices on request, with a reply within 24 hours.',
     items: [
       { title: 'The striped hooded djellaba', mediaId: null },
       { title: 'A craftsman at work', mediaId: null },
@@ -82,7 +82,7 @@ export const PAGE_DEFAULTS: Record<string, { title: string; bodyHtml: string }> 
   about: {
     title: 'About Riad Threads',
     bodyHtml:
-      '<p>We are a trade supplier of traditional Moroccan menswear for retailers and boutiques across the UK.</p>' +
+      '<p>We are a bulk supplier of traditional Moroccan menswear for shops and online sellers across the UK.</p>' +
       '<p>Our djellabas, gandoras and jabadors are made in Morocco and held in UK stock, so you can restock without waiting weeks for a shipment.</p>',
   },
   contact: { title: 'Contact us', bodyHtml: '<p>We are open Monday to Friday, 9am to 6pm UK time.</p>' },

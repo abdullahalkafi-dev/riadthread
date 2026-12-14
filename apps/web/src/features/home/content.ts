@@ -66,21 +66,21 @@ export const LINE_SHEET = {
 export const ENQUIRY_INVITE = {
   arabic: 'أهلاً وسهلاً',
   heading: 'Our door is open.',
-  text: 'Tell us about your shop. A real person replies within one working day.',
+  text: 'Tell us about your shop. A real person replies within 24 hours.',
 } as const;
 
-export const FOOTER_TEXT = 'Trusted supplier of Moroccan craftsmanship for retailers and boutiques across the UK.';
+export const FOOTER_TEXT = 'Trusted supplier of Moroccan craftsmanship for shops and online sellers across the UK.';
 export const OPENING_HOURS = 'Mon–Fri, 9am–6pm UK time';
 
 export const ABOUT = {
-  heading: 'Moroccan menswear for UK shops.',
+  heading: 'Moroccan menswear for UK sellers.',
   facts: [
     { title: 'Made in Morocco', text: 'Traditional cuts and trims, in the styles your customers already know.' },
     { title: 'Held in the UK', text: 'Orders are dispatched from UK stock within 48 hours.' },
   ],
   /** The third box; the minimum order from Settings goes in front of this text. */
-  trade: { title: 'Made for trade', text: 'Trade prices on request.' },
-  closing: { title: 'See what we stock', text: 'Add the styles you like to your enquiry list and we reply with trade prices within one working day.' },
+  trade: { title: 'Made for bulk orders', text: 'Trade prices on request.' },
+  closing: { title: 'See what we stock', text: 'Add the styles you like to your enquiry list and we reply with trade prices within 24 hours.' },
 } as const;
 
 export const CONTACT = {

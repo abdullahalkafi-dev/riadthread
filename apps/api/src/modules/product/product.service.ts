@@ -502,7 +502,11 @@ export const publicDetail = (slug: string) =>
       related: relatedDocs.map((r) => toCardDto(r, media, taxFor(r))),
       seo: {
         title: p.seo.title || `${p.name} | Premium Moroccan Wholesale | ${settings.business.name}`,
-        description: p.seo.description || p.summary,
+        // Until a description is written in the dashboard, search results still get a clear sentence.
+        description:
+          p.seo.description ||
+          p.summary ||
+          `${p.name}, made in Morocco and held in UK stock. ${p.colours.length > 1 ? `Available in ${p.colours.length} colours. ` : ''}Mix and match for bulk orders, trade prices on request.`,
         canonicalPath: `/products/${p.slug}`,
         // The cover is used for link previews on WhatsApp, Instagram and Facebook.
         image: p.media.find((m) => media.get(String(m.mediaId))?.type === 'image') ? (media.get(String(p.media.find((m) => media.get(String(m.mediaId))?.type === 'image')!.mediaId))?.url ?? null) : null,

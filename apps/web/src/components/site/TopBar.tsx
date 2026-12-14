@@ -32,7 +32,7 @@ export function TopBar({ messages, settings }: { messages: TickerMessage[]; sett
       <div className="mx-auto flex h-9 max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
         <p className="hidden items-center gap-2 md:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-brass-400" />
-          Trade only · Moroccan wholesale for UK retailers
+          Bulk wholesale · Moroccan menswear for UK sellers
         </p>
 
         <div className="relative h-9 flex-1 overflow-hidden text-center md:w-[360px] md:flex-none" aria-live="off">
