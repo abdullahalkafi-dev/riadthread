@@ -117,9 +117,9 @@ export function CatalogueView({ initial, filters, categories, collections, whats
         <CategoryChips categories={categories} args={args} onSelect={(category) => change({ category })} />
       </div>
 
-      <FilterBar collections={collections} categories={categories} filters={filters} args={args} onChange={change} onClear={clear} />
+      <FilterBar collections={collections} filters={filters} args={args} total={shown.meta.total} onChange={change} onClear={clear} />
 
-      <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
+      <div id="results" className="mx-auto max-w-[1400px] scroll-mt-28 px-4 py-12 sm:scroll-mt-52 sm:px-6 lg:px-10 lg:py-16">
         {firstLoad ? <ProductGridSkeleton /> : <ProductGrid items={shown.items} busy={busy} onClear={clear} />}
         <Pagination args={args} totalPages={shown.meta.totalPages} onPage={(page) => change({ page })} />
 

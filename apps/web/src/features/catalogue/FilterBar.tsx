@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
 import type { ProductFilters, Taxonomy } from '@/types/api';
 import { familyHex } from './colours';
@@ -9,19 +10,58 @@ import { activeFilterCount, toPageHref, type ProductListArgs, type SortKey } fro
 
 interface Props {
   collections: Taxonomy[];
-  categories: Taxonomy[];
   filters: ProductFilters;
   args: ProductListArgs;
+  /** How many styles the current choice finds, shown on the sheet's button. */
+  total: number;
   onChange: (patch: Partial<ProductListArgs>, mode?: 'push' | 'replace') => void;
   onClear: () => void;
 }
 
 const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
-/** Sticky bar under the hero: collection tabs, the refine panel, search and sort. */
-export function FilterBar({ collections, categories, filters, args, onChange, onClear }: Props) {
+/** Phones get the refine panel as a sheet with its own scrolling. Wider screens keep it inside the bar. */
+const PHONE = '(max-width: 639px)';
+
+/**
+ * Bar under the hero: collection tabs, the colour and fabric panel, search and sort.
+ * It sticks to the top only from tablet size up: on a phone it would cover a third of the screen.
+ */
+export function FilterBar({ collections, filters, args, total, onChange, onClear }: Props) {
   const [refineOpen, setRefineOpen] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const active = activeFilterCount(args);
+  // The badge counts what the panel itself controls; the category pictures above show their own choice.
+  const refineCount = args.colour.length + args.fabric.length;
+
+  const openRefine = () => {
+    setSheet(window.matchMedia(PHONE).matches);
+    setRefineOpen(true);
+  };
+  const closeRefine = useCallback((showResults = false) => {
+    setRefineOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+    // Bring the visitor back to the first style, so they see what the choice found.
+    if (showResults) requestAnimationFrame(() => document.getElementById('results')?.scrollIntoView({ block: 'start' }));
+  }, []);
+
+  // While the sheet is open the page behind it stays still, and Escape closes it.
+  useEffect(() => {
+    if (!refineOpen || !sheet) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeButton.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeRefine();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [refineOpen, sheet, closeRefine]);
 
   // The box shows what is typed at once; the page updates when typing pauses.
   const [draft, setDraft] = useState(args.q);
@@ -44,8 +84,39 @@ export function FilterBar({ collections, categories, filters, args, onChange, on
 
   const tabs = [{ slug: undefined, name: 'All' }, ...collections.filter((c) => c.publishedCount > 0).map((c) => ({ slug: c.slug, name: c.name }))];
 
+  const fields = (
+    <>
+      <fieldset>
+        <legend className="mb-3 text-[11px] uppercase tracking-[.25em] text-terracotta-500">Colour</legend>
+        <div className="flex flex-wrap gap-2">
+          {filters.colours.map((c) => (
+            <Chip key={c.name} checked={args.colour.includes(c.name)} onChange={() => onChange({ colour: toggle(args.colour, c.name) })}>
+              <i className="h-3 w-3 rounded-full ring-1 ring-ink/10" style={{ background: familyHex(c.name) }} />
+              {c.name}
+            </Chip>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="mb-3 text-[11px] uppercase tracking-[.25em] text-terracotta-500">Fabric</legend>
+        <div className="flex flex-wrap gap-2">
+          {filters.fabrics.map((f) => (
+            <Chip key={f.name} checked={args.fabric.includes(f.name)} onChange={() => onChange({ fabric: toggle(args.fabric, f.name) })}>
+              {f.name}
+            </Chip>
+          ))}
+        </div>
+        {!sheet && active > 0 && (
+          <button type="button" onClick={onClear} className="mt-4 text-terracotta-500 underline underline-offset-4">
+            Clear all
+          </button>
+        )}
+      </fieldset>
+    </>
+  );
+
   return (
-    <div className="sticky top-[92px] z-30 mt-6 border-y border-ink/10 bg-sand-50/95 backdrop-blur">
+    <div className="z-30 mt-6 border-y border-ink/10 bg-sand-50/95 backdrop-blur sm:sticky sm:top-[92px]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-center gap-3 py-3">
           <nav aria-label="Collections" className="no-scrollbar flex gap-2 overflow-x-auto text-sm">
@@ -75,18 +146,19 @@ export function FilterBar({ collections, categories, filters, args, onChange, on
           </nav>
           <span className="hidden h-6 w-px bg-ink/15 lg:block" />
           <button
+            ref={trigger}
             type="button"
             aria-expanded={refineOpen}
             aria-controls="refine-panel"
-            onClick={() => setRefineOpen((v) => !v)}
+            onClick={() => (refineOpen ? closeRefine() : openRefine())}
             className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm hover:border-ink"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               <path d="M4 6h16M7 12h10M10 18h4" />
             </svg>
             Colour &amp; fabric
-            {active > 0 && (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-terracotta-500 px-1 text-[11px] text-sand-50">{active}</span>
+            {refineCount > 0 && (
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-terracotta-500 px-1 text-[11px] text-sand-50">{refineCount}</span>
             )}
           </button>
           <span className="flex-1" />
@@ -117,47 +189,46 @@ export function FilterBar({ collections, categories, filters, args, onChange, on
           </label>
         </div>
 
-        {refineOpen && (
-          <div id="refine-panel" className="grid gap-8 pb-6 pt-2 text-sm sm:grid-cols-3">
-            <fieldset>
-              <legend className="mb-3 text-[11px] uppercase tracking-[.25em] text-terracotta-500">Category</legend>
-              <div className="flex flex-wrap gap-2">
-                {categories.filter((c) => c.publishedCount > 0).map((c) => (
-                  <Chip key={c.slug} checked={args.category === c.slug} onChange={() => onChange({ category: args.category === c.slug ? undefined : c.slug })}>
-                    {c.name}
-                  </Chip>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend className="mb-3 text-[11px] uppercase tracking-[.25em] text-terracotta-500">Colour</legend>
-              <div className="flex flex-wrap gap-2">
-                {filters.colours.map((c) => (
-                  <Chip key={c.name} checked={args.colour.includes(c.name)} onChange={() => onChange({ colour: toggle(args.colour, c.name) })}>
-                    <i className="h-3 w-3 rounded-full ring-1 ring-ink/10" style={{ background: familyHex(c.name) }} />
-                    {c.name}
-                  </Chip>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend className="mb-3 text-[11px] uppercase tracking-[.25em] text-terracotta-500">Fabric</legend>
-              <div className="flex flex-wrap gap-2">
-                {filters.fabrics.map((f) => (
-                  <Chip key={f.name} checked={args.fabric.includes(f.name)} onChange={() => onChange({ fabric: toggle(args.fabric, f.name) })}>
-                    {f.name}
-                  </Chip>
-                ))}
-              </div>
-              {active > 0 && (
-                <button type="button" onClick={onClear} className="mt-4 text-terracotta-500 underline underline-offset-4">
-                  Clear all
-                </button>
-              )}
-            </fieldset>
+        {refineOpen && !sheet && (
+          <div id="refine-panel" className="grid gap-8 pb-6 pt-2 text-sm sm:grid-cols-[2fr_1fr]">
+            {fields}
           </div>
         )}
       </div>
+
+      {refineOpen &&
+        sheet &&
+        createPortal(
+          <>
+            <div className="fixed inset-0 z-[70] bg-night-950/50" onClick={() => closeRefine()} aria-hidden />
+            <div
+              id="refine-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Colour and fabric"
+              className="fixed inset-x-0 bottom-0 z-[71] flex max-h-[85dvh] flex-col rounded-t-[24px] bg-sand-50 text-sm shadow-[0_-20px_60px_-20px_rgba(43,33,25,.5)]"
+            >
+              <div className="flex shrink-0 items-center justify-between px-5 pb-2 pt-4">
+                <p className="font-display text-xl">Colour &amp; fabric</p>
+                <button ref={closeButton} type="button" onClick={() => closeRefine()} className="p-2 text-lg" aria-label="Close">
+                  ✕
+                </button>
+              </div>
+              <div className="grid gap-7 overflow-y-auto overscroll-contain px-5 pb-5 pt-2">{fields}</div>
+              <div className="flex shrink-0 items-center gap-4 border-t border-ink/10 px-5 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3">
+                {active > 0 && (
+                  <button type="button" onClick={onClear} className="shrink-0 text-terracotta-500 underline underline-offset-4">
+                    Clear all
+                  </button>
+                )}
+                <button type="button" onClick={() => closeRefine(true)} className="btn-brass flex-1 rounded-full px-5 py-3.5 text-[15px]">
+                  Show {total} {total === 1 ? 'style' : 'styles'}
+                </button>
+              </div>
+            </div>
+          </>,
+          document.body,
+        )}
     </div>
   );
 }

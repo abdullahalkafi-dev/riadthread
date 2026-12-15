@@ -3,7 +3,7 @@ import { Footer } from '@/components/site/Footer';
 import { Header } from '@/components/site/Header';
 import { LazyPanels } from '@/components/site/LazyPanels';
 import { MenuDrawer } from '@/components/site/MenuDrawer';
-import { toNavCategory, mainLinks } from '@/components/site/nav';
+import { toNavCategory, toNavCollections, mainLinks } from '@/components/site/nav';
 import { Overlay } from '@/components/site/Overlay';
 import { Toast } from '@/components/site/Toast';
 import { TopBar, type TickerMessage } from '@/components/site/TopBar';
@@ -21,8 +21,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   // A cached settings payload from before the weight minimum existed has no minimumOrder.
   const orderRules = settings.minimumOrder ?? { kg: 0, showPieceWeight: false };
 
-  const navCategories = categories.filter((c) => c.isActive).map(toNavCategory);
-  const navCollections = collections.filter((c) => c.isActive).map(({ slug, name }) => ({ slug, name }));
+  const navCategories = categories.filter((c) => c.isActive && c.publishedCount > 0).map(toNavCategory);
+  const navCollections = toNavCollections(collections);
   const links = mainLinks(layout);
 
   const announcement = blocks.announcement;

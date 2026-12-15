@@ -10,7 +10,7 @@ import type { PublicSettings, Taxonomy } from '@/types/api';
 import { CategoryThumb } from './CategoryThumb';
 import { Drawer } from './Drawer';
 import { WhatsAppIcon } from './icons';
-import { categoryHref, collectionHref, type NavCategory, type NavLink } from './nav';
+import { categoryHref, collectionHref, uniqueByLabel, type NavCategory, type NavLink } from './nav';
 
 interface Props {
   links: NavLink[];
@@ -25,13 +25,13 @@ export function MenuDrawer({ links, categories, collections, settings }: Props) 
   const close = () => dispatch(closeDrawer());
   const whatsapp = whatsappLink(settings);
 
-  const items: NavLink[] = [
+  const items: NavLink[] = uniqueByLabel([
     { label: 'Home', href: '/' },
     { label: 'All styles', href: '/collections' },
     { label: 'New arrivals', href: '/collections?sort=newest' },
     ...collections.map((c) => ({ label: c.name, href: collectionHref(c.slug) })),
     ...links.filter((l) => l.href !== '/'),
-  ];
+  ]);
 
   return (
     <Drawer name="menu" side="left" label="Menu" className="flex w-[88%] max-w-sm flex-col overflow-y-auto bg-sand-50">
