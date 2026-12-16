@@ -4,7 +4,6 @@ import { formatPieceWeight } from '@riad/shared';
 import { formatPrice } from '@/lib/price';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ImageOrigin } from '@/components/ui/ImageOrigin';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
 import { useSiteDispatch } from '@/store/site/hooks';
@@ -137,7 +136,6 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
           ))}
           <span className="ml-1 text-xs text-ink-soft">{minimumLabel}</span>
         </div>
-        {main?.isEnhanced && <ImageOrigin isEnhanced className="mt-1.5 justify-center !text-[11px]" />}
         <button
           type="button"
           onClick={add}
