@@ -9,7 +9,9 @@ import { Toast } from '@/components/site/Toast';
 import { TopBar, type TickerMessage } from '@/components/site/TopBar';
 import { minimumMessage, TOP_BAR_MESSAGES } from '@/features/home/content';
 import { ConsentBanner } from '@/features/tracking/ConsentBanner';
+import { GoogleAnalytics } from '@/features/tracking/GoogleAnalytics';
 import { Tracker } from '@/features/tracking/Tracker';
+import { serverEnv } from '@/lib/env';
 import { getCategories, getCollections, getSite } from '@/lib/site-data';
 import { SiteProviders } from '@/store/site/SiteProviders';
 import '@/styles/site.css';
@@ -52,6 +54,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <MenuDrawer links={links} categories={navCategories} collections={navCollections} settings={settings} />
       <LazyPanels suggestions={navCategories.slice(0, 4).map((c) => c.name)} />
       <ConsentBanner />
+      <GoogleAnalytics id={serverEnv.gaId} />
       <Tracker />
     </SiteProviders>
   );

@@ -37,9 +37,20 @@ export function onQueueGrow(fn: (() => void) | null) {
   listener = fn;
 }
 
+/** The same actions under the names Google Analytics reports on. Contact links are counted on click instead. */
+function reportToAnalytics({ type, label, productId }: EventInput) {
+  const gtag = window.gtag;
+  if (!gtag) return;
+  if (type === 'form_submit') gtag('event', 'generate_lead', { form: label });
+  else if (type === 'list_add') gtag('event', 'add_to_enquiry', { item_name: label });
+  else if (type === 'product_view') gtag('event', 'view_item', { items: [{ item_id: productId, item_name: label }] });
+  else if (type === 'search') gtag('event', 'search', { search_term: label });
+}
+
 export function trackEvent(input: EventInput) {
   if (!enabled || typeof window === 'undefined') return;
   const { path, ...rest } = input;
+  reportToAnalytics(input);
   queue.push({
     ...rest,
     eventId: crypto.randomUUID(),

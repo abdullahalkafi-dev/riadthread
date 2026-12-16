@@ -16,7 +16,7 @@ interface ConsentState {
   hydrated: boolean;
 }
 
-export const POLICY_VERSION = '2026-11';
+export const POLICY_VERSION = '2026-12';
 
 const initialState: ConsentState = {
   status: 'unknown',
@@ -32,12 +32,24 @@ const slice = createSlice({
   reducers: {
     hydrateConsent(state, action: PayloadAction<Partial<ConsentState>>) {
       Object.assign(state, action.payload, { hydrated: true });
+      // An "accept" given under an older policy did not cover what is recorded now: ask again.
+      if (state.status === 'accepted' && state.policyVersion !== POLICY_VERSION) {
+        state.status = 'unknown';
+        state.visitorId = null;
+        state.sessionId = null;
+        state.policyVersion = POLICY_VERSION;
+      }
     },
     accept(state, action: PayloadAction<{ visitorId: string; sessionId: string }>) {
       state.status = 'accepted';
       state.visitorId = action.payload.visitorId;
       state.sessionId = action.payload.sessionId;
       state.policyVersion = POLICY_VERSION;
+    },
+    reset(state) {
+      state.status = 'unknown';
+      state.visitorId = null;
+      state.sessionId = null;
     },
     decline(state) {
       state.status = 'declined';
@@ -47,5 +59,5 @@ const slice = createSlice({
   },
 });
 
-export const { hydrateConsent, accept, decline } = slice.actions;
+export const { hydrateConsent, accept, decline, reset } = slice.actions;
 export const consentReducer = slice.reducer;

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { FOOTER_TEXT, OPENING_HOURS } from '@/features/home/content';
+import { CookieSettingsButton } from '@/features/tracking/CookieSettingsButton';
 import { telLink, whatsappLink } from '@/lib/contact';
 import type { PublicSettings, Taxonomy } from '@/types/api';
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from './icons';
@@ -159,6 +160,7 @@ export function Footer({ settings, layout, categories, collections }: Props) {
             <Link prefetch={false} href="/terms" className="hover:text-sand-50">
               Terms
             </Link>
+            <CookieSettingsButton className="hover:text-sand-50" />
           </p>
         </div>
       </div>

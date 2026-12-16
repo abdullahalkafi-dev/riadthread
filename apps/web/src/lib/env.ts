@@ -8,5 +8,7 @@ export const serverEnv = {
   siteUrl: (process.env.SITE_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
   /** Staging addresses stay out of search results. */
   noindex: process.env.NOINDEX === 'true',
+  /** Google Analytics measurement ID. Empty switches Analytics off (local work and staging). */
+  gaId: process.env.GA_MEASUREMENT_ID ?? '',
   revalidateSecret: process.env.REVALIDATE_SECRET ?? '',
 };

@@ -52,6 +52,7 @@ services:
       SITE_URL: ${SITE_URL:?}
       NOINDEX: ${NOINDEX:-true}
       ADMIN_HOSTS: ${ADMIN_HOSTS:-}
+      GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
       INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?}
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?}
     networks: [default, edge]

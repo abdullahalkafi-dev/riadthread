@@ -25,8 +25,9 @@ export function ConsentBanner() {
     >
       <p className="font-display text-xl leading-tight">Help us improve the site?</p>
       <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-        With your permission we record which pages you look at, anonymously, so we can show our team what
-        retailers were interested in when they enquire. Your enquiry works either way. See our{' '}
+        With your permission we record which pages you look at, so we can see what retailers are interested
+        in and improve the site. This uses our own statistics and Google Analytics cookies. Your enquiry works
+        either way. See our{' '}
         <Link href="/cookies" className="underline underline-offset-2 hover:text-terracotta-600">cookies</Link> and{' '}
         <Link href="/privacy" className="underline underline-offset-2 hover:text-terracotta-600">privacy</Link> pages.
       </p>
