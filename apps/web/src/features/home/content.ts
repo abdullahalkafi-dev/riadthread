@@ -54,7 +54,7 @@ export const CRAFT_DEFAULTS = {
 export const STEPS_INTRO = 'No account and no checkout. Send one enquiry and we take it from there.';
 
 export const SUPPLY_INTRO =
-  'Whether you run a boutique, an online store or a centre shop, we help you stock authentic Moroccan wear without the risk of large orders.';
+  'You deal with one person here in the UK. No overseas apps, no import paperwork and no shipping to chase.';
 
 export const FAQ_HEADING = 'Before you order';
 

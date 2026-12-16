@@ -25,7 +25,7 @@ export function Supply({ data, media }: { data: BlockData<'supply'>; media: Reco
             key={item.title}
             data-delay={String(i % 4)}
             tabIndex={0}
-            className={cn('scard reveal group relative h-[440px] overflow-hidden rounded-[20px] text-sand-50 outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500', BACKDROPS[i % BACKDROPS.length])}
+            className={cn('scard reveal group relative h-[260px] sm:h-[440px] overflow-hidden rounded-[20px] text-sand-50 outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500', BACKDROPS[i % BACKDROPS.length])}
           >
             {item.mediaId && media[item.mediaId] ? (
               <ResponsiveImage media={media[item.mediaId]!} alt="" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" fill className="object-cover opacity-80 transition duration-[1200ms] group-hover:scale-[1.07]" />
