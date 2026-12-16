@@ -46,6 +46,7 @@ const productSchema = new Schema(
       packText: { type: String, default: '' },
       packSize: { type: Number, default: 6 },
       weightGrams: { type: Number, default: 0 },
+      price: { type: Number, default: 0 },
       priceMode: { type: String, enum: PRICE_MODES, default: 'hidden' },
       belowMoq: { type: String, enum: BELOW_MOQ, default: 'allow' },
       tiers: { type: [{ _id: false, range: String, label: String }], default: [] },
@@ -113,6 +114,7 @@ export interface ProductDoc {
     packText: string;
     packSize: number;
     weightGrams?: number;
+    price?: number;
     priceMode: 'hidden' | 'from' | 'tiers';
     belowMoq: 'allow' | 'block';
     tiers: { range: string; label: string }[];

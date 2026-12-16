@@ -351,7 +351,7 @@ export function publicList(q: PublicListQuery) {
 
     const [docs, total] = await Promise.all([
       Product.find(filter)
-        .select('name nameAr slug code badge summary wholesale.moq wholesale.packText wholesale.weightGrams newArrival featured colours media categoryId collectionId order createdAt')
+        .select('name nameAr slug code badge summary wholesale.moq wholesale.packText wholesale.weightGrams wholesale.price newArrival featured colours media categoryId collectionId order createdAt')
         .sort(q.sort === 'newest' ? { createdAt: -1 } : { order: 1, _id: 1 })
         .skip((q.page - 1) * q.limit)
         .limit(q.limit)
@@ -474,6 +474,7 @@ export const publicDetail = (slug: string) =>
         packText: p.wholesale.packText,
         packSize: p.wholesale.packSize,
         weightGrams: p.wholesale.weightGrams ?? 0,
+        price: p.wholesale.price ?? 0,
         priceMode: p.wholesale.priceMode,
         belowMoq: p.wholesale.belowMoq,
         tiers: p.wholesale.tiers,
@@ -506,7 +507,7 @@ export const publicDetail = (slug: string) =>
         description:
           p.seo.description ||
           p.summary ||
-          `${p.name}, made in Morocco and held in UK stock. ${p.colours.length > 1 ? `Available in ${p.colours.length} colours. ` : ''}Mix and match for bulk orders, trade prices on request.`,
+          `${p.name}, made in Morocco and held in UK stock. ${p.colours.length > 1 ? `Available in ${p.colours.length} colours. ` : ''}Mix and match for bulk orders, see our trade price per piece.`,
         canonicalPath: `/products/${p.slug}`,
         // The cover is used for link previews on WhatsApp, Instagram and Facebook.
         image: p.media.find((m) => media.get(String(m.mediaId))?.type === 'image') ? (media.get(String(p.media.find((m) => media.get(String(m.mediaId))?.type === 'image')!.mediaId))?.url ?? null) : null,

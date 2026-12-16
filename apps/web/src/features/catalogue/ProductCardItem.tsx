@@ -1,6 +1,7 @@
 'use client';
 
 import { formatPieceWeight } from '@riad/shared';
+import { formatPrice } from '@/lib/price';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ImageOrigin } from '@/components/ui/ImageOrigin';
@@ -114,6 +115,11 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
         {product.nameAr && (
           <p lang="ar" dir="rtl" className="mt-1 text-center font-ruqaa text-lg text-terracotta-600">
             {product.nameAr}
+          </p>
+        )}
+        {product.price > 0 && (
+          <p className="mt-1.5 text-[15px] font-medium">
+            {formatPrice(product.price)} <span className="text-xs font-normal text-ink-soft">per piece</span>
           </p>
         )}
         <div className="mt-2.5 flex items-center justify-center gap-2">

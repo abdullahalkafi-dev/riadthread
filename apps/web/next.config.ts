@@ -31,6 +31,25 @@ const config: NextConfig = {
       { source: '/home/:path*', headers: [{ key: 'Cache-Control', value: week }] },
     ];
   },
+  // Addresses of the old shop that search engines still remember.
+  async redirects() {
+    const moved = [
+      ['/about-us', '/about'],
+      ['/contact-us', '/contact'],
+      ['/faqs', '/faq'],
+      ['/privacy-policy', '/privacy'],
+      ['/refund_returns', '/faq'],
+      ['/home', '/'],
+      ['/shop', '/collections'],
+      ['/shop/:path*', '/collections'],
+      ['/product/:path*', '/collections'],
+      ['/product-category/:path*', '/collections'],
+      ['/cart', '/enquiry'],
+      ['/checkout', '/enquiry'],
+      ['/my-account', '/contact'],
+    ] as const;
+    return moved.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async rewrites() {
     return [
       { source: '/api/:path*', destination: `${apiUrl}/api/:path*` },

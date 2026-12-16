@@ -11,7 +11,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return {
     title: 'Collection',
     description:
-      'Browse the full Riad Threads wholesale range: djellabas, gandoras, jabadors and prayer essentials for UK retailers. Trade prices on request.',
+      'Browse the full Riad Threads wholesale range: djellabas, gandoras, jabadors and prayer essentials for UK retailers. Trade prices shown per piece.',
     // A category on its own is a page of its own (/category/djellabas).
     alternates: { canonical: args.category && !args.collection && activeFilterCount(args) === 1 && args.page === 1 && args.q === '' ? `/category/${args.category}` : '/collections' },
     ...(filtered ? { robots: { index: false, follow: true } } : {}),

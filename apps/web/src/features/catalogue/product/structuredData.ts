@@ -3,11 +3,7 @@ import type { ProductDetail } from '@/types/api';
 /** Absolute address for a path or already-absolute URL. */
 const absolute = (siteUrl: string, value: string) => (/^https?:/.test(value) ? value : `${siteUrl}${value}`);
 
-/**
- * schema.org Product data for search engines. There is no price on purpose:
- * this is a trade catalogue with prices on request, and a made-up price would
- * be worse than none.
- */
+/** schema.org Product data for search engines. The price is left out until one is entered. */
 export function productJsonLd(product: ProductDetail, siteUrl: string, brand: string) {
   const images = product.media.filter((m) => m.media.type === 'image' && m.media.url).map((m) => absolute(siteUrl, m.media.url!));
   return {
@@ -19,6 +15,7 @@ export function productJsonLd(product: ProductDetail, siteUrl: string, brand: st
     url: `${siteUrl}${product.seo.canonicalPath}`,
     brand: { '@type': 'Brand', name: brand },
     ...(images.length ? { image: images } : {}),
+    ...(product.wholesale.price > 0 ? { offers: { '@type': 'Offer', priceCurrency: 'GBP', price: product.wholesale.price.toFixed(2), url: `${siteUrl}${product.seo.canonicalPath}` } } : {}),
     ...(product.category ? { category: product.category.name } : {}),
     ...(product.specs.fabric ? { material: product.specs.fabric } : {}),
     ...(product.colours.length ? { color: product.colours.map((c) => c.name).join(', ') } : {}),

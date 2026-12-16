@@ -93,6 +93,7 @@ export interface ProductCard {
   packText: string;
   /** Weight of one piece in grams; 0 when not entered. */
   weightGrams: number;
+  price: number;
   newArrival: boolean;
   featured: boolean;
   category: TaxonomyRef | null;
@@ -119,6 +120,7 @@ export interface ProductDetail {
     packText: string;
     packSize: number;
     weightGrams: number;
+    price: number;
     priceMode: 'hidden' | 'from' | 'tiers';
     belowMoq: 'allow' | 'block';
     tiers: Array<{ range: string; label: string }>;
@@ -245,6 +247,7 @@ export interface EnquiryRow {
   itemCount: number;
   qtyTotal: number;
   weightGrams: number;
+  price: number;
   thumbs: string[];
   source: string | null;
   followUpAt: string | null;

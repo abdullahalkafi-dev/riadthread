@@ -79,7 +79,7 @@ export const ABOUT = {
     { title: 'Held in the UK', text: 'Orders are dispatched from UK stock within 48 hours.' },
   ],
   /** The third box; the minimum order from Settings goes in front of this text. */
-  trade: { title: 'Made for bulk orders', text: 'Trade prices on request.' },
+  trade: { title: 'Made for bulk orders', text: 'Trade price on every piece.' },
   closing: { title: 'See what we stock', text: 'Add the styles you like to your enquiry list and we reply with trade prices within 24 hours.' },
 } as const;
 

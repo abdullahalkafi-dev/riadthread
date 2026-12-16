@@ -79,6 +79,8 @@ export const productInput = z.object({
       packSize: z.number().int().min(1).max(10000).default(6),
       /** Weight of one piece in grams; 0 means not entered yet. */
       weightGrams: z.number().int().min(0).max(100000).default(0),
+      /** Trade price of one piece in pounds; 0 means not shown. */
+      price: z.number().min(0).max(100000).default(0),
       priceMode: z.enum(PRICE_MODES).default('hidden'),
       belowMoq: z.enum(BELOW_MOQ).default('allow'),
       tiers: z.array(tierSchema).max(8).default([]),
@@ -88,6 +90,7 @@ export const productInput = z.object({
       packText: '',
       packSize: 6,
       weightGrams: 0,
+      price: 0,
       priceMode: 'hidden',
       belowMoq: 'allow',
       tiers: [],

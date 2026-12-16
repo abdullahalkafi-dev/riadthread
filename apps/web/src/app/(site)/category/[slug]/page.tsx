@@ -9,7 +9,7 @@ type Params = Promise<{ slug: string }>;
 
 /** What a category page says in search results until a description is written in the dashboard. */
 export const categoryDescription = (name: string) =>
-  `Wholesale ${name.toLowerCase()} from Riad Threads: made in Morocco, held in UK stock and dispatched within 48 hours. Mix and match, trade prices on request.`;
+  `Wholesale ${name.toLowerCase()} from Riad Threads: made in Morocco, held in UK stock and dispatched within 48 hours. Mix and match, see our trade price per piece.`;
 
 async function findCategory(slug: string) {
   return (await getCategories()).find((c) => c.slug === slug && c.isActive);

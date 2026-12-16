@@ -108,7 +108,7 @@ export function CatalogueView({ initial, filters, categories, collections, whats
           </div>
           <p className="text-sand-200 lg:pb-3 lg:text-right">
             <span className="font-display text-4xl text-brass-300">{shown.meta.total}</span> {shown.meta.total === 1 ? 'style' : 'styles'} in UK stock.
-            <br className="hidden lg:block" /> Trade prices on request.
+            <br className="hidden lg:block" /> Trade price shown on every piece.
           </p>
         </div>
       </div>

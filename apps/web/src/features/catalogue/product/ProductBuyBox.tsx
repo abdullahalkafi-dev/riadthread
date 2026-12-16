@@ -5,6 +5,7 @@ import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
 import type { OrderRules } from '@/store/site/orderRules';
 import type { ProductDetail } from '@/types/api';
+import { formatPrice } from '@/lib/price';
 
 export type Quantities = Record<string, number>;
 
@@ -118,7 +119,13 @@ export function ProductBuyBox({ product, rules, minimum, colourId, onColour, qua
       <div className="mt-6 flex items-center gap-4 rounded-2xl bg-sand-100 p-4 ring-1 ring-sand-300">
         <span className="grid h-12 w-10 place-items-end justify-center rounded-b-md rounded-t-full bg-majorelle-800 pb-2 font-display text-lg text-brass-300">£</span>
         <div className="text-sm">
-          <p className="font-medium">{wholesale.priceLine || 'Trade price on request'}</p>
+          {wholesale.price > 0 ? (
+            <p className="font-display text-2xl">
+              {formatPrice(wholesale.price)} <span className="font-sans text-sm text-ink-soft">per piece, trade price</span>
+            </p>
+          ) : (
+            <p className="font-medium">{wholesale.priceLine || 'Trade price on request'}</p>
+          )}
           <p className="text-ink-soft">
             {byWeight ? `Minimum order ${rules.kg} kg in total · mix and match any styles` : `MOQ ${wholesale.moq} units${wholesale.packText ? ` · ${wholesale.packText}` : ''}`}
           </p>

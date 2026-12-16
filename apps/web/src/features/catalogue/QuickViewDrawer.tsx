@@ -1,6 +1,7 @@
 'use client';
 
 import { formatPieceWeight } from '@riad/shared';
+import { formatPrice } from '@/lib/price';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Drawer } from '@/components/site/Drawer';
@@ -135,6 +136,7 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
         )}
 
         <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-sand-300 text-sm ring-1 ring-sand-300">
+          {product.wholesale.price > 0 && <Fact term="Price" value={`${formatPrice(product.wholesale.price)} per piece`} />}
           <Fact term="Minimum" value={byWeight ? `${rules.kg} kg in total, mix styles` : `${moq} units`} />
           {byWeight ? (
             <Fact term="Weight" value={rules.showPieceWeight && perPiece ? `${formatPieceWeight(perPiece)} per piece` : '—'} />
