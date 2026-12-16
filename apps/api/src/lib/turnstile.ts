@@ -2,11 +2,12 @@ import { env } from '../config/env';
 import { logger } from '../config/logger';
 
 /**
- * Cloudflare Turnstile check for public forms. Without TURNSTILE_SECRET (local
- * development) the check is skipped; in production a missing secret is an error.
+ * Cloudflare Turnstile check for public forms. It is optional: without TURNSTILE_SECRET the
+ * site has no widget to get a token from, so the check is skipped and the hidden field and
+ * rate limit guard the forms. Set it together with NEXT_PUBLIC_TURNSTILE_SITE_KEY.
  */
 export async function verifyTurnstile(token: string | undefined, ip?: string): Promise<boolean> {
-  if (!env.TURNSTILE_SECRET) return env.NODE_ENV !== 'production';
+  if (!env.TURNSTILE_SECRET) return true;
   if (!token) return false;
   try {
     const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, ...(ip ? { remoteip: ip } : {}) });
