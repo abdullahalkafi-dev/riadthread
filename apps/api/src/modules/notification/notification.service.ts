@@ -39,6 +39,7 @@ function toMail(e: EnquiryDoc, scoreLabel?: string): EnquiryMail {
       sizes: (i.sizes ?? []).map((s) => ({ label: s.label ?? '', qty: s.qty ?? 0 })),
       qty: i.qty,
       grams: i.grams ?? 0,
+      price: i.price ?? null,
     })),
     qtyTotal: e.qtyTotal ?? 0,
     weightGrams: e.weightGrams ?? 0,

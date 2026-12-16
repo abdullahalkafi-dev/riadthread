@@ -272,6 +272,8 @@ export interface EnquiryDetail extends EnquiryRow {
     sizes: Array<{ label?: string; qty?: number }>;
     qty: number;
     grams: number;
+    /** Price per piece when the enquiry was sent; null for older enquiries and unpriced products. */
+    price?: number | null;
     thumb: string | null;
   }>;
   /** null when the visitor did not accept tracking. */

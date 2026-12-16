@@ -10,6 +10,7 @@ import { useGetTrackingSettingsQuery } from '../tracking/trackingApi';
 import { ChipGroup, Field, SegGroup } from './fields';
 import { linesToItems } from './items';
 import { useEnquiryLines } from './useEnquiryLines';
+import { CityField } from './CityField';
 import { Turnstile, turnstileEnabled } from './Turnstile';
 import { EMPTY_CONTACT, useEnquirySubmission, type ContactValues, type EnquiryItemInput } from './useEnquirySubmission';
 
@@ -112,6 +113,7 @@ export function EnquiryForm({ entryPoint, items, productLabel, onSent, onStep }:
         </div>
         <Field label="Email" showLabel={false} placeholder="Email" type="email" autoComplete="email" required value={values.email} onChange={set('email')} error={errors['contact.email']} />
         <Field label="Phone or WhatsApp" showLabel={false} placeholder="Phone / WhatsApp" type="tel" autoComplete="tel" required value={values.phone} onChange={set('phone')} error={errors['contact.phone']} />
+        <CityField showLabel={false} value={values.city} onChange={set('city')} error={errors['contact.city']} />
         {errors.message && <p role="alert" className="text-[13px] text-terracotta-600">{errors.message}</p>}
         {check}
         {alert}
@@ -131,6 +133,7 @@ export function EnquiryForm({ entryPoint, items, productLabel, onSent, onStep }:
         </div>
         <Field label="Email" showLabel={false} placeholder="Email" type="email" autoComplete="email" required value={values.email} onChange={set('email')} error={errors['contact.email']} />
         <Field label="Phone or WhatsApp" showLabel={false} placeholder="Phone / WhatsApp" type="tel" autoComplete="tel" required value={values.phone} onChange={set('phone')} error={errors['contact.phone']} />
+        <CityField showLabel={false} value={values.city} onChange={set('city')} error={errors['contact.city']} />
         <Field label="Your question" showLabel={false} rows={4} placeholder="Your question, quantities, delivery date…" value={values.message} onChange={set('message')} error={errors.message} />
         {check}
         {alert}
@@ -162,6 +165,7 @@ export function EnquiryForm({ entryPoint, items, productLabel, onSent, onStep }:
           <Field label="Business name" required placeholder="Noor Modest Wear" autoComplete="organization" value={values.business} onChange={set('business')} error={errors['contact.business']} />
           <Field label="Email" required type="email" placeholder="you@yourshop.co.uk" autoComplete="email" value={values.email} onChange={set('email')} error={errors['contact.email']} />
           <Field label="Phone / WhatsApp" required type="tel" placeholder="+44 7700 900000" autoComplete="tel" value={values.phone} onChange={set('phone')} error={errors['contact.phone']} />
+          <CityField className="sm:col-span-2" value={values.city} onChange={set('city')} error={errors['contact.city']} />
         </div>
         <div className="mt-6">
           <ChipGroup legend="Type of business" name={`biz-${entryPoint}`} options={TYPES} value={values.type as (typeof BUSINESS_TYPES)[number] | ''} onChange={set('type')} />

@@ -12,6 +12,8 @@ const itemSchema = new Schema(
     sizes: { type: [{ _id: false, label: String, qty: Number }], default: [] },
     qty: { type: Number, required: true },
     grams: { type: Number, default: 0 },
+    /** Price per piece in pounds when the enquiry was sent. */
+    price: { type: Number },
     thumb: { type: String },
   },
   { _id: false },
@@ -124,6 +126,7 @@ export interface EnquiryDoc {
     sizes: Array<{ label?: string; qty?: number }>;
     qty: number;
     grams?: number;
+    price?: number;
     thumb?: string;
   }>;
   itemCount: number;

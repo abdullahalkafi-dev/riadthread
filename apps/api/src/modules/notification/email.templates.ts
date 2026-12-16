@@ -8,6 +8,7 @@ interface Item {
   sizes: Array<{ label: string; qty: number }>;
   qty: number;
   grams?: number;
+  price?: number | null;
 }
 
 export interface EnquiryMail {
@@ -38,14 +39,30 @@ const shell = (title: string, body: string) => `<!doctype html><html><body style
 <tr><td style="padding:16px 28px;background:#ece3d4;font-size:12px;color:#6b5d4f">Riad Threads &middot; wholesale for UK retailers</td></tr>
 </table></td></tr></table></body></html>`;
 
-const itemsTable = (items: Item[]) =>
+const pounds = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+
+const priceLine = (i: Item) => (i.price ? `${pounds.format(i.price)} each${i.qty ? ` = ${pounds.format(i.price * i.qty)}` : ''}` : 'no price set');
+
+/** Sum of the priced lines, and how many lines with a quantity have no price. */
+function estimate(items: Item[]) {
+  const total = items.reduce((n, i) => n + (i.price ?? 0) * i.qty, 0);
+  return { total, unpriced: items.filter((i) => i.qty && !i.price).length };
+}
+
+function totalText(items: Item[]) {
+  const { total, unpriced } = estimate(items);
+  if (!total) return '';
+  return `Estimated total ${pounds.format(total)}, before delivery${unpriced ? ` (${unpriced} ${unpriced === 1 ? 'style has' : 'styles have'} no price set)` : ''}`;
+}
+
+const itemsTable = (items: Item[], withPrices = false) =>
   items.length
     ? `<table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:14px;margin:12px 0">${items
         .map(
           (i) =>
             `<tr style="border-bottom:1px solid #e6dccb"><td><strong>${h(i.name)}</strong><br><span style="color:#6b5d4f">${h(i.code)}${i.colour ? ` &middot; ${h(i.colour)}` : ''}${
               i.sizes.length ? ` &middot; ${i.sizes.map((s) => `${h(s.label)}&times;${s.qty}`).join(', ')}` : ''
-            }</span></td><td align="right" style="white-space:nowrap">${i.qty ? `${i.qty} units` : ''}${i.grams ? `<br><span style="color:#6b5d4f">${formatWeight(i.grams)}</span>` : ''}</td></tr>`,
+            }</span></td><td align="right" style="white-space:nowrap">${i.qty ? `${i.qty} units` : ''}${i.grams ? `<br><span style="color:#6b5d4f">${formatWeight(i.grams)}</span>` : ''}${withPrices ? `<br><strong>${priceLine(i)}</strong>` : ''}</td></tr>`,
         )
         .join('')}</table>`
     : '';
@@ -75,14 +92,15 @@ export function notificationMail(e: EnquiryMail) {
   const html = shell(
     `New enquiry ${e.ref}`,
     `<table style="font-size:14px">${row('Business', e.business)}${row('Contact', e.name)}${row('Email', e.email)}${row('Phone', e.phone)}${row('City', e.city)}${row('Type', e.type)}${row('Prefers', e.preferredContact)}${row('Deliver by', e.deliveryBy)}${row('Source', e.source)}${row('Lead score', e.score)}</table>
-     ${itemsTable(e.items)}
+     ${itemsTable(e.items, true)}
+     ${totalText(e.items) ? `<p style="margin:0 0 12px;font-size:16px"><strong>${totalText(e.items)}</strong></p>` : ''}
      ${e.qtyTotal ? `<p style="margin:0 0 12px"><strong>${e.qtyTotal} units</strong> in total${e.weightGrams ? `, about <strong>${formatWeight(e.weightGrams)}</strong>` : ''}</p>` : ''}
      ${e.message ? `<p style="line-height:1.6;background:#f5efe4;padding:12px;border-radius:8px">${h(e.message)}</p>` : ''}
      <p><a href="${h(e.dashboardUrl)}" style="display:inline-block;background:#b9603f;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">Open in the dashboard</a></p>`,
   );
   const text = `New enquiry ${e.ref} from ${e.business}\n${e.name} <${e.email}> ${e.phone ?? ''}\n\n${e.items
-    .map((i) => `- ${i.name} (${i.code})${i.qty ? ` ${i.qty} units` : ''}`)
-    .join('\n')}\n\n${e.message}\n\n${e.dashboardUrl}`;
+    .map((i) => `- ${i.name} (${i.code})${i.qty ? ` ${i.qty} units` : ''}, ${priceLine(i)}`)
+    .join('\n')}\n${totalText(e.items)}\n\n${e.message}\n\n${e.dashboardUrl}`;
   return { subject, html, text };
 }
 

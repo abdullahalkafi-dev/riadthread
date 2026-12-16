@@ -3,6 +3,7 @@
 import { formatWeight } from '@riad/shared';
 import { useState } from 'react';
 import { Badge, Button, Callout, Card, Input, Textarea, ThumbImage, type BadgeTone } from '@/components/admin';
+import { formatPrice } from '@/lib/price';
 import { followUpState, formatDate, formatDateTime, toDateInput } from '@/lib/admin-format';
 import type { EmailState, EnquiryDetail } from '@/types/api';
 
@@ -31,6 +32,7 @@ export function RequestedItems({ items, qtyTotal, weightGrams }: { items: Enquir
       </Section>
     );
   }
+  const total = items.reduce((n, i) => n + (i.price ?? 0) * i.qty, 0);
   return (
     <Section title={`Requested products · ${items.length} · ${qtyTotal} units${weightGrams > 0 ? ` · about ${formatWeight(weightGrams)}` : ''}`}>
       {items.map((item, i) => (
@@ -43,6 +45,11 @@ export function RequestedItems({ items, qtyTotal, weightGrams }: { items: Enquir
               {item.colour && ` · Colour: ${item.colour}`}
               {sizesText(item.sizes) && ` · ${sizesText(item.sizes)}`}
             </div>
+            {item.price ? (
+              <div className="mt-0.5 text-[12.5px] font-semibold">
+                {formatPrice(item.price)} each{item.qty ? ` · ${formatPrice(item.price * item.qty)}` : ''}
+              </div>
+            ) : null}
           </div>
           <div className="text-right">
             <b>{item.qty}</b>
@@ -50,6 +57,7 @@ export function RequestedItems({ items, qtyTotal, weightGrams }: { items: Enquir
           </div>
         </div>
       ))}
+      {total > 0 && <p className="mb-2 text-right font-semibold">Estimated total {formatPrice(total)}, before delivery</p>}
       <p className="text-[11.5px] text-ink-mute">Snapshot taken at submission. Later product edits never change this request.</p>
     </Section>
   );

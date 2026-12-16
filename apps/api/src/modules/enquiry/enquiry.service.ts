@@ -65,6 +65,8 @@ interface ResolvedItem {
   qty: number;
   /** Weight of the whole line; 0 when the product has no weight entered. */
   grams: number;
+  /** Price per piece; absent when the product has no price entered. */
+  price?: number;
   thumb?: string;
 }
 
@@ -106,7 +108,7 @@ async function resolveItems(items: CreateEnquiryInput['items']): Promise<Resolve
     const cover = p.media[0] ? media.get(String(p.media[0].mediaId)) : undefined;
     const thumb = cover?.variants.find((v) => v.format === 'webp' && v.width === 320)?.url ?? cover?.url ?? undefined;
     const grams = qty * (p.wholesale.weightGrams ?? 0);
-    return { productId: p._id, name: p.name, code: p.code, slug: p.slug, ...(colour ? { colour } : {}), sizes, qty, grams, ...(thumb ? { thumb } : {}) };
+    return { productId: p._id, name: p.name, code: p.code, slug: p.slug, ...(colour ? { colour } : {}), sizes, qty, grams, ...(p.wholesale.price ? { price: p.wholesale.price } : {}), ...(thumb ? { thumb } : {}) };
   });
 }
 

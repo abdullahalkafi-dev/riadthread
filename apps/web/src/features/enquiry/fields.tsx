@@ -18,6 +18,8 @@ interface FieldProps {
   /** Shows the label above the box (design: full form). Without it the label is only read by screen readers. */
   showLabel?: boolean;
   className?: string;
+  /** A short line under the box. */
+  hint?: string;
 }
 
 /** A labelled text box with its validation message, wired for screen readers. */
@@ -34,6 +36,7 @@ export function Field({
   readOnly,
   showLabel = true,
   className,
+  hint,
 }: FieldProps) {
   const id = useId();
   const common = {
@@ -44,7 +47,7 @@ export function Field({
     readOnly,
     required,
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? `${id}-error` : undefined,
+    'aria-describedby': error ? `${id}-error` : hint ? `${id}-hint` : undefined,
     className: cn('field', error && '!border-terracotta-600', readOnly && 'font-medium text-terracotta-600'),
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
   };
@@ -55,6 +58,11 @@ export function Field({
         {required && showLabel ? ' *' : ''}
       </label>
       {rows ? <textarea {...common} rows={rows} /> : <input {...common} type={type} />}
+      {hint && !error && (
+        <p id={`${id}-hint`} className="mt-1.5 text-[13px] text-ink-mute">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`${id}-error`} role="alert" className="mt-1.5 text-[13px] text-terracotta-600">
           {error}

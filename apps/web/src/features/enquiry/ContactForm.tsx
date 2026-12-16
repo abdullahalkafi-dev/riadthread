@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState, type FormEvent } from 'react';
+import { CityField } from './CityField';
 import { Field } from './fields';
 import { Turnstile, turnstileEnabled } from './Turnstile';
 import { EMPTY_CONTACT, useEnquirySubmission, type ContactValues } from './useEnquirySubmission';
@@ -56,6 +57,7 @@ export function ContactForm() {
         <Field label="Shop or business name" required autoComplete="organization" value={values.business} onChange={set('business')} error={errors['contact.business']} />
         <Field label="Email" required type="email" autoComplete="email" value={values.email} onChange={set('email')} error={errors['contact.email']} />
         <Field label="Phone / WhatsApp" required type="tel" autoComplete="tel" value={values.phone} onChange={set('phone')} error={errors['contact.phone']} />
+        <CityField className="sm:col-span-2" value={values.city} onChange={set('city')} error={errors['contact.city']} />
       </div>
       <Field className="mt-5" label="Message" required rows={4} value={values.message} onChange={set('message')} error={errors.message} />
       {turnstileEnabled && (

@@ -40,6 +40,7 @@ export function toDetailDto(e: EnquiryDoc) {
       sizes: i.sizes ?? [],
       qty: i.qty,
       grams: i.grams ?? 0,
+      price: i.price ?? null,
       thumb: i.thumb ?? null,
     })),
     // null means the visitor did not accept tracking: the dashboard shows "journey unavailable".
