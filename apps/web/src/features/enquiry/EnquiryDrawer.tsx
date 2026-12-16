@@ -67,7 +67,9 @@ export function EnquiryDrawer() {
         </ol>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6">
+      {/* On a short screen the list and the form scroll together, or the form would hide the list. */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [@media(min-height:900px)]:overflow-hidden">
+      <div className="shrink-0 grow px-6 [@media(min-height:900px)]:min-h-0 [@media(min-height:900px)]:shrink [@media(min-height:900px)]:overflow-y-auto">
         {lines.length > 0 ? (
           <>
             <OrderProgress lines={lines} className="mt-4" />
@@ -81,6 +83,7 @@ export function EnquiryDrawer() {
       {(lines.length > 0 || step === 3) && (
         <EnquiryForm key={formKey} entryPoint="enquiry_list" onStep={setStep} />
       )}
+      </div>
     </Drawer>
   );
 }
