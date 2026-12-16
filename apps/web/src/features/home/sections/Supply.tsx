@@ -25,7 +25,7 @@ export function Supply({ data, media }: { data: BlockData<'supply'>; media: Reco
             key={item.title}
             data-delay={String(i % 4)}
             tabIndex={0}
-            className={cn('scard reveal group relative h-[260px] sm:h-[440px] overflow-hidden rounded-[20px] text-sand-50 outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500', BACKDROPS[i % BACKDROPS.length])}
+            className={cn('scard reveal group relative overflow-hidden rounded-[20px] text-sand-50 outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500', BACKDROPS[i % BACKDROPS.length], item.mediaId && media[item.mediaId] ? 'h-[260px] sm:h-[440px]' : 'h-[260px]')}
           >
             {item.mediaId && media[item.mediaId] ? (
               <ResponsiveImage media={media[item.mediaId]!} alt="" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" fill className="object-cover opacity-80 transition duration-[1200ms] group-hover:scale-[1.07]" />
@@ -37,7 +37,7 @@ export function Supply({ data, media }: { data: BlockData<'supply'>; media: Reco
               <p className="text-[11px] uppercase tracking-[.22em] text-brass-300">{String(i + 1).padStart(2, '0')}</p>
               <h3 className="mt-1 font-display text-3xl">{item.title}</h3>
               {item.text && (
-                <div className="more">
+                <div className={item.mediaId && media[item.mediaId] ? 'more' : undefined}>
                   <p className="pt-2 text-sm text-sand-200">{item.text}</p>
                 </div>
               )}
