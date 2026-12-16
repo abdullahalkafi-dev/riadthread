@@ -24,6 +24,7 @@ function toCard(p: ProductDetail): ProductCard {
     moq: p.wholesale.moq,
     packText: p.wholesale.packText,
     weightGrams: p.wholesale.weightGrams,
+    price: p.wholesale.price,
     newArrival: false,
     featured: false,
     category: p.category,

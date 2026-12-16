@@ -549,7 +549,7 @@ async function main() {
         summary: p.summary,
         descriptionHtml: descriptionFor(p),
         specs: { fabric: p.fabric, fabricType: p.fabricType, origin: p.origin, care: '', fit: '' },
-        wholesale: { moq: p.moq, packText: p.pack, packSize: p.packSize, weightGrams: 0, priceMode: 'hidden', belowMoq: 'allow', tiers: TIERS.map(([range, label]) => ({ range, label })) },
+        wholesale: { moq: p.moq, packText: p.pack, packSize: p.packSize, weightGrams: 0, price: 0, priceMode: 'hidden', belowMoq: 'allow', tiers: TIERS.map(([range, label]) => ({ range, label })) },
         colours: colours as never,
         sizes: p.sizes.map((label) => ({ label, available: true })),
         sizeGuide: p.sizes.length === 1 ? [] : p.sizes.map((s) => ({ size: s, chest: '', length: '', uk: '' })),
