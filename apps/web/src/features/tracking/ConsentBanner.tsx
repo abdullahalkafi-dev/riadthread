@@ -10,7 +10,7 @@ import { useGetTrackingSettingsQuery } from './trackingApi';
  * when the owner has switched the banner on and the visitor has not chosen yet.
  * Choosing "No thanks" is as easy as accepting, and enquiries work either way.
  */
-export function ConsentBanner() {
+export function ConsentBanner({ ads = false }: { ads?: boolean }) {
   const dispatch = useSiteDispatch();
   const consent = useSiteSelector((s) => s.consent);
   const { data: settings } = useGetTrackingSettingsQuery();
@@ -26,8 +26,8 @@ export function ConsentBanner() {
       <p className="font-display text-xl leading-tight">Help us improve the site?</p>
       <p className="mt-2 text-sm leading-relaxed text-ink-soft">
         With your permission we record which pages you look at, so we can see what retailers are interested
-        in and improve the site. This uses our own statistics and Google Analytics cookies. Your enquiry works
-        either way. See our{' '}
+        in and improve the site. This uses our own statistics and Google Analytics cookies
+        {ads ? ', and Meta cookies to measure our Facebook and Instagram adverts' : ''}. Your enquiry works either way. See our{' '}
         <Link href="/cookies" className="underline underline-offset-2 hover:text-terracotta-600">cookies</Link> and{' '}
         <Link href="/privacy" className="underline underline-offset-2 hover:text-terracotta-600">privacy</Link> pages.
       </p>

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useSiteSelector } from '@/store/site/hooks';
+import { contactEvent } from './contactLinks';
 
 type Gtag = (...args: unknown[]) => void;
 
@@ -10,14 +11,6 @@ declare global {
     dataLayer?: unknown[];
     gtag?: Gtag;
   }
-}
-
-/** Which contact link was pressed, if it was one. */
-function contactEvent(href: string): string | null {
-  if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(href)) return 'whatsapp_click';
-  if (href.startsWith('tel:')) return 'phone_click';
-  if (href.startsWith('mailto:')) return 'email_click';
-  return null;
 }
 
 function load(id: string) {

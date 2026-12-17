@@ -37,6 +37,17 @@ export function onQueueGrow(fn: (() => void) | null) {
   listener = fn;
 }
 
+/** The same actions under the standard names of the Meta pixel, when one is installed. */
+function reportToMeta({ type, label, productId }: EventInput) {
+  const fbq = window.fbq;
+  if (!fbq) return;
+  const product = { content_type: 'product', content_ids: [productId], content_name: label };
+  if (type === 'form_submit') fbq('track', 'Lead', { content_name: label });
+  else if (type === 'list_add') fbq('track', 'AddToCart', product);
+  else if (type === 'product_view') fbq('track', 'ViewContent', product);
+  else if (type === 'search') fbq('track', 'Search', { search_string: label });
+}
+
 /** The same actions under the names Google Analytics reports on. Contact links are counted on click instead. */
 function reportToAnalytics({ type, label, productId }: EventInput) {
   const gtag = window.gtag;
@@ -51,6 +62,7 @@ export function trackEvent(input: EventInput) {
   if (!enabled || typeof window === 'undefined') return;
   const { path, ...rest } = input;
   reportToAnalytics(input);
+  reportToMeta(input);
   queue.push({
     ...rest,
     eventId: crypto.randomUUID(),

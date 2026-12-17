@@ -10,5 +10,7 @@ export const serverEnv = {
   noindex: process.env.NOINDEX === 'true',
   /** Google Analytics measurement ID. Empty switches Analytics off (local work and staging). */
   gaId: process.env.GA_MEASUREMENT_ID ?? '',
+  /** Meta pixel (dataset) ID. Empty switches the pixel off. */
+  metaPixelId: process.env.META_PIXEL_ID ?? '',
   revalidateSecret: process.env.REVALIDATE_SECRET ?? '',
 };
