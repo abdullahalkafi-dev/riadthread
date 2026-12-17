@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   description:
     'Moroccan wholesale for UK retailers: djellabas, gandoras, jabadors and prayer essentials, inspired by Moroccan craft and stocked in the UK.',
   icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/brand/favicon.png', type: 'image/png', sizes: '128x128' }], apple: '/brand/apple-touch-icon.png' },
+  // Proves to Bing Webmaster Tools that the site is ours; it must stay for the site to remain verified.
+  verification: { other: { 'msvalidate.01': 'B5E7452980592BC3C5C7A3F0A5923B82' } },
   openGraph: { siteName: 'Riad Threads', locale: 'en_GB', type: 'website', images: ['/brand/og-image.jpg'] },
   // Staging addresses must never appear in search results.
   ...(serverEnv.noindex ? { robots: { index: false, follow: false } } : {}),
