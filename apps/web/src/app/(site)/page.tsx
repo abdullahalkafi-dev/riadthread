@@ -21,9 +21,9 @@ import type { Media, SitePayload } from '@/types/api';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getSite();
-  const title = `${settings.business.name} | Moroccan wholesale for UK retailers`;
+  const title = `${settings.business.name} | Moroccan Clothing Wholesale UK`;
   const description =
-    'Traditional Moroccan menswear, wholesale. Djellabas, gandoras and jabadors made in Morocco for shops and online sellers in the UK: bulk orders, UK stock, 48h dispatch.';
+    'Wholesale djellabas, thobes (gandoras) and jabadors made in Morocco, for UK shops and online sellers. Bulk orders, UK stock, 48h dispatch.';
   return {
     title: { absolute: title },
     description,

@@ -89,7 +89,11 @@ export const PAGE_DEFAULTS: Record<string, { title: string; bodyHtml: string }> 
   'faq-page': { title: 'Frequently asked questions', bodyHtml: '' },
   privacy: { title: 'Privacy policy', bodyHtml: '<p>To be completed before launch.</p>' },
   cookies: { title: 'Cookie policy', bodyHtml: '<p>To be completed before launch.</p>' },
-  terms: { title: 'Terms', bodyHtml: '<p>To be completed before launch.</p>' },
+  terms: {
+    title: 'Terms',
+    bodyHtml:
+      '<p>Our written trade terms are being finalised. Before you order, please ask us about payment, delivery and returns on WhatsApp or by email, and we will confirm them in writing.</p>',
+  },
 };
 
 const SHOWN_BY_DEFAULT: ReadonlySet<string> = new Set(['hero', 'shopByCategory', 'brandFilm', 'story', 'trust', 'steps', 'enquiry']);

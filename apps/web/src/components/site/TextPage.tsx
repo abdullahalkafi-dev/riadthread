@@ -9,6 +9,9 @@ const DEFAULT_DESCRIPTION: Record<string, string> = {
   about: 'Riad Threads supplies traditional Moroccan menswear in bulk: djellabas, gandoras and jabadors made in Morocco and held in UK stock.',
   contact: 'Contact Riad Threads on WhatsApp, phone or email, or leave a message. We reply within 24 hours.',
   'faq-page': 'Answers about minimum orders, UK dispatch, prices and who can buy wholesale Moroccan menswear from Riad Threads.',
+  privacy: 'How Riad Threads collects, uses and protects the details you send with an enquiry, and your rights over them.',
+  cookies: 'Which cookies riadthreads.com uses, what they are for, and how to change your choice.',
+  terms: 'Trade terms for wholesale orders from Riad Threads: ask us about payment, delivery and returns before ordering.',
 };
 
 /** Metadata for a text page: dashboard SEO fields first, the page title otherwise. */

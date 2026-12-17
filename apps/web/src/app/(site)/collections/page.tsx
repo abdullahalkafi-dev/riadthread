@@ -9,9 +9,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   // Every filtered or paged view points back to the main page, and stays out of search results.
   const filtered = activeFilterCount(args) > 0 || args.q !== '' || args.page > 1 || args.sort !== 'order';
   return {
-    title: 'Collection',
+    title: 'Wholesale Moroccan Clothing UK',
     description:
-      'Browse the full Riad Threads wholesale range: djellabas, gandoras, jabadors and prayer essentials for UK retailers. Trade prices shown per piece.',
+      'Browse the Riad Threads wholesale range: djellabas, gandoras (thobes) and jabadors made in Morocco, for UK retailers. Trade prices shown per piece.',
     // A category on its own is a page of its own (/category/djellabas).
     alternates: { canonical: args.category && !args.collection && activeFilterCount(args) === 1 && args.page === 1 && args.q === '' ? `/category/${args.category}` : '/collections' },
     ...(filtered ? { robots: { index: false, follow: true } } : {}),
