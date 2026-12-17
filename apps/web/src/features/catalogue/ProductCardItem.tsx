@@ -13,7 +13,7 @@ import type { ProductCard } from '@/types/api';
 import { trackEvent } from '../tracking/events';
 import { useAddToList } from './useAddToList';
 
-const SIZES = '(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw';
+const SIZES = '(min-width:1280px) 25vw, (min-width:768px) 33vw, calc(50vw - 24px)';
 
 /** Where a card was shown. It becomes the label of the card_click event, so the dashboard can tell sections apart. */
 export type CardSource = 'home-showcase' | 'catalogue' | 'related' | 'recent' | 'search';
@@ -121,7 +121,7 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
             {formatPrice(product.price)} <span className="text-xs font-normal text-ink-soft">per piece</span>
           </p>
         )}
-        <div className="mt-2.5 flex items-center justify-center gap-2">
+        <div className="mt-1.5 flex flex-wrap items-center justify-center">
           {product.colours.map((c) => (
             <button
               key={c.id}
@@ -130,9 +130,11 @@ export function ProductCardItem({ product, priority = false, source = 'catalogue
               aria-label={c.name}
               aria-pressed={c.id === colourId}
               onClick={() => setColourId(c.id)}
-              style={{ background: c.hex }}
-              className="h-3.5 w-3.5 rounded-full ring-1 ring-ink/15 transition aria-pressed:shadow-[0_0_0_2px_#fbf8f2,0_0_0_3.5px_#2b2119]"
-            />
+              // The button is finger sized; the dot inside it stays small.
+              className="group/dot grid h-6 w-6 place-items-center"
+            >
+              <span style={{ background: c.hex }} className="h-3.5 w-3.5 rounded-full ring-1 ring-ink/15 transition group-aria-pressed/dot:shadow-[0_0_0_2px_#fbf8f2,0_0_0_3.5px_#2b2119]" />
+            </button>
           ))}
           <span className="ml-1 text-xs text-ink-soft">{minimumLabel}</span>
         </div>

@@ -120,6 +120,7 @@ export function CatalogueView({ initial, filters, categories, collections, whats
       <FilterBar collections={collections} filters={filters} args={args} total={shown.meta.total} onChange={change} onClear={clear} />
 
       <div id="results" className="mx-auto max-w-[1400px] scroll-mt-28 px-4 py-12 sm:scroll-mt-52 sm:px-6 lg:px-10 lg:py-16">
+        <h2 className="sr-only">{title} styles</h2>
         {firstLoad ? <ProductGridSkeleton /> : <ProductGrid items={shown.items} busy={busy} onClear={clear} />}
         <Pagination args={args} totalPages={shown.meta.totalPages} onPage={(page) => change({ page })} />
 

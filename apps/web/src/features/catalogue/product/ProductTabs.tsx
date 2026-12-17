@@ -60,7 +60,7 @@ export function ProductTabs({ product }: { product: ProductDetail }) {
               {product.descriptionHtml ? <div dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} /> : <p>{intro}</p>}
               {(specs.fabric || specs.care || specs.fit) && (
                 <>
-                  <h4>Fabric &amp; care</h4>
+                  <h3>Fabric &amp; care</h3>
                   {specs.fabric && <p>{specs.fabric}.</p>}
                   {specs.care && <p>{specs.care}</p>}
                   {specs.fit && <p>Fit: {specs.fit}</p>}
