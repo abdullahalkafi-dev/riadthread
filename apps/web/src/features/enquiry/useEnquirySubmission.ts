@@ -87,6 +87,7 @@ export function useEnquirySubmission() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
+  const [emailed, setEmailed] = useState(false);
 
   const submit = useCallback(
     async ({ entryPoint, values, items, turnstileToken, honeypot }: SubmitInput): Promise<boolean> => {
@@ -138,6 +139,7 @@ export function useEnquirySubmission() {
         const result = await submitEnquiry(parsed.data).unwrap();
         attempt.current = null;
         setReference(result.ref);
+        setEmailed(result.emailed === true);
         trackEvent({ type: 'form_submit', label: entryPoint });
         journey.note('sent an enquiry');
         return true;
@@ -164,5 +166,5 @@ export function useEnquirySubmission() {
     attempt.current = null;
   }, []);
 
-  return { submit, errors, formError, pending: isLoading, reference, reset };
+  return { submit, errors, formError, pending: isLoading, reference, emailed, reset };
 }

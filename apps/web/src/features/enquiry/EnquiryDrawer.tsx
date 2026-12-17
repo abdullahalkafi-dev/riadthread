@@ -30,6 +30,17 @@ export function EnquiryDrawer() {
     if (open) trackEvent({ type: 'form_open', label: 'enquiry list' });
   }, [open]);
 
+  // Once the visitor closes the panel after sending, the next opening is a clean list.
+  useEffect(() => {
+    if (open || step !== 3) return;
+    // After the slide-out, so the message does not change while it is still on screen.
+    const timer = setTimeout(() => {
+      setStep(1);
+      setFormKey((k) => k + 1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [open, step]);
+
   // Adding something new after sending starts a fresh enquiry.
   useEffect(() => {
     if (lines.length > 0 && step === 3) {
@@ -43,11 +54,13 @@ export function EnquiryDrawer() {
       <div className="border-b border-ink/10 px-6 pb-4 pt-5">
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-display text-2xl">Your enquiry list</p>
+            <p className="font-display text-2xl">{step === 3 ? 'All done' : 'Your enquiry list'}</p>
             <p className="text-xs text-ink-soft">
-              {lines.length
-                ? `${lines.length} product${lines.length > 1 ? 's' : ''} · ~${units} units`
-                : 'No products yet'}
+              {step === 3
+                ? 'Your enquiry has reached us'
+                : lines.length
+                  ? `${lines.length} product${lines.length > 1 ? 's' : ''} · ~${units} units`
+                  : 'No products yet'}
             </p>
           </div>
           <button type="button" onClick={close} className="p-2" aria-label="Close">
@@ -68,17 +81,19 @@ export function EnquiryDrawer() {
       </div>
 
       {/* On a short screen the list and the form scroll together, or the form would hide the list. */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [@media(min-height:900px)]:overflow-hidden">
-      <div className="shrink-0 grow px-6 [@media(min-height:900px)]:min-h-0 [@media(min-height:900px)]:shrink [@media(min-height:900px)]:overflow-y-auto">
-        {lines.length > 0 ? (
-          <>
-            <OrderProgress lines={lines} className="mt-4" />
-            <EnquiryLines lines={lines} onNavigate={close} />
-          </>
-        ) : step === 3 ? null : (
-          <EmptyList onNavigate={close} />
-        )}
-      </div>
+      <div className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', step !== 3 && '[@media(min-height:900px)]:overflow-hidden')}>
+      {step !== 3 && (
+        <div className="shrink-0 grow px-6 [@media(min-height:900px)]:min-h-0 [@media(min-height:900px)]:shrink [@media(min-height:900px)]:overflow-y-auto">
+          {lines.length > 0 ? (
+            <>
+              <OrderProgress lines={lines} className="mt-4" />
+              <EnquiryLines lines={lines} onNavigate={close} />
+            </>
+          ) : (
+            <EmptyList onNavigate={close} />
+          )}
+        </div>
+      )}
 
       {(lines.length > 0 || step === 3) && (
         <EnquiryForm key={formKey} entryPoint="enquiry_list" onStep={setStep} />

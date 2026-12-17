@@ -4,6 +4,8 @@ import type { ApiEnvelope } from '@/types/api';
 
 export interface SubmissionResult {
   ref: string;
+  /** Set for enquiries when a copy is being e-mailed to the visitor. */
+  emailed?: boolean;
 }
 
 /** Public submissions. Both are safe to retry: the API answers a repeated submission key with the same reference. */

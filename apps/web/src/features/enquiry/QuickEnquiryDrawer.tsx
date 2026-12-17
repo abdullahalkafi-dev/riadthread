@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Drawer } from '@/components/site/Drawer';
 import { useSiteDispatch, useSiteSelector } from '@/store/site/hooks';
 import { closeDrawer } from '@/store/site/ui.slice';
@@ -13,6 +13,18 @@ export function QuickEnquiryDrawer() {
   const dispatch = useSiteDispatch();
   const open = useSiteSelector((s) => s.ui.drawer === 'quickEnquiry');
   const product = useSiteSelector((s) => s.ui.quickEnquiryProduct);
+
+  // A sent question is cleared once the panel closes, so asking again starts afresh.
+  const sent = useRef(false);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    if (open || !sent.current) return;
+    const timer = setTimeout(() => {
+      sent.current = false;
+      setRound((r) => r + 1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [open]);
 
   const items = useMemo<EnquiryItemInput[]>(
     () => (product ? [{ productId: product.id, ...(product.colour ? { colour: product.colour } : {}), sizes: [] }] : []),
@@ -33,7 +45,8 @@ export function QuickEnquiryDrawer() {
       </div>
       {product && (
         <EnquiryForm
-          key={product.id}
+          key={`${product.id}:${round}`}
+          onSent={() => { sent.current = true; }}
           entryPoint="quick_enquiry"
           items={items}
           productLabel={product.colour ? `${product.name} · ${product.colour}` : product.name}

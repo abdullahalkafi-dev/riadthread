@@ -116,6 +116,8 @@ export interface SubmitResult {
   ref: string;
   /** True when this was a retry of an enquiry that had already been accepted. */
   duplicate: boolean;
+  /** True when the visitor is also being e-mailed a copy. */
+  emailed?: boolean;
 }
 
 function replay(existing: { ref: string; payloadHash: string }, hash: string): SubmitResult {
@@ -146,7 +148,7 @@ async function persist(doc: Record<string, unknown>, outboxTypes: OutboxType[], 
     // Queueing is best-effort here: the sweeper re-queues anything still pending.
     await Promise.allSettled(result.outboxIds.map((id) => enqueueOutbox(id)));
     await invalidate(CACHE_TAGS.overview);
-    return { ref: result.ref, duplicate: false };
+    return { ref: result.ref, duplicate: false, emailed: outboxTypes.includes('enquiry.confirmation') };
   } catch (err) {
     if ((err as { code?: number }).code === 11000) {
       // Two identical requests raced: the loser returns the winner's reference.

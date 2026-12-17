@@ -29,7 +29,7 @@ const submitLimit = limiters.enquiry();
 publicEnquiryRouter.post('/enquiries', submitLimit, validateRequest({ body: createEnquirySchema }), async (req: Request, res: Response) => {
   const result = await service.submitEnquiry(req.validated.body as CreateEnquiryInput, { ip: req.ip });
   // A retry of an accepted enquiry answers 200 with the same reference; a new one answers 201.
-  sendResponse(res, { ref: result.ref }, { status: result.duplicate ? 200 : 201, message: 'We have received your enquiry' });
+  sendResponse(res, { ref: result.ref, emailed: result.emailed ?? false }, { status: result.duplicate ? 200 : 201, message: 'We have received your enquiry' });
 });
 
 publicEnquiryRouter.post('/line-sheet', submitLimit, validateRequest({ body: lineSheetRequestSchema }), async (req: Request, res: Response) => {

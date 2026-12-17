@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useState, type FormEvent } from 'react';
 import { BUSINESS_TYPES, type EntryPoint } from '@riad/shared';
 import { whatsappLink } from '@/lib/contact';
-import { clearList } from '@/store/site/enquiry.slice';
+import { clearList, lineQty } from '@/store/site/enquiry.slice';
 import { useSiteDispatch } from '@/store/site/hooks';
 import { useGetTrackingSettingsQuery } from '../tracking/trackingApi';
 import { ChipGroup, Field, SegGroup } from './fields';
@@ -12,6 +12,7 @@ import { linesToItems } from './items';
 import { useEnquiryLines } from './useEnquiryLines';
 import { CityField } from './CityField';
 import { Turnstile, useTurnstileEnabled } from './Turnstile';
+import { SentPanel, type SentDetails } from './SentPanel';
 import { EMPTY_CONTACT, useEnquirySubmission, type ContactValues, type EnquiryItemInput } from './useEnquirySubmission';
 
 interface Props {
@@ -43,7 +44,8 @@ export function EnquiryForm({ entryPoint, items, productLabel, onSent, onStep }:
   const dispatch = useSiteDispatch();
   const { lines } = useEnquiryLines();
   const { data: settings } = useGetTrackingSettingsQuery();
-  const { submit, errors, formError, pending, reference, reset } = useEnquirySubmission();
+  const { submit, errors, formError, pending, reference, emailed, reset } = useEnquirySubmission();
+  const [sent, setSent] = useState<SentDetails | null>(null);
 
   const variant = entryPoint === 'quick_enquiry' ? 'quick' : entryPoint === 'enquiry_list' ? 'compact' : 'full';
   const [values, setValues] = useState<ContactValues>({
@@ -64,6 +66,16 @@ export function EnquiryForm({ entryPoint, items, productLabel, onSent, onStep }:
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const payloadItems = items ?? linesToItems(lines);
+    // Kept before sending: the list is emptied once it has gone.
+    setSent({
+      name: values.name,
+      email: values.email,
+      phone: values.phone,
+      preferredContact: values.preferredContact,
+      styles: items
+        ? productLabel ? [{ label: productLabel, qty: 0 }] : []
+        : lines.map((l) => ({ label: l.colour ? `${l.name} · ${l.colour}` : l.name, qty: lineQty(l) })),
+    });
     const ok = await submit({ entryPoint, values, items: payloadItems, turnstileToken: token, honeypot });
     if (ok) {
       // The list was sent, so it starts empty again. A single-product question leaves it alone.
@@ -80,7 +92,15 @@ export function EnquiryForm({ entryPoint, items, productLabel, onSent, onStep }:
   const whatsapp = settings ? whatsappLink(settings) : null;
 
   if (reference) {
-    return <SentMessage variant={variant} reference={reference} onAnother={() => { reset(); onStep?.(1); }} />;
+    return (
+      <SentPanel
+        reference={reference}
+        details={sent}
+        emailed={emailed}
+        look={variant === 'full' ? 'card' : 'panel'}
+        {...(variant === 'full' ? { onAnother: () => { reset(); onStep?.(1); } } : {})}
+      />
+    );
   }
 
   const trap = (
@@ -190,28 +210,5 @@ export function EnquiryForm({ entryPoint, items, productLabel, onSent, onStep }:
         )}
       </div>
     </form>
-  );
-}
-
-function SentMessage({ variant, reference, onAnother }: { variant: 'full' | 'compact' | 'quick'; reference: string; onAnother: () => void }) {
-  if (variant === 'compact') {
-    return (
-      <div role="status" className="border-t border-ink/10 bg-sand-100 p-6">
-        <p className="font-display text-2xl">Sent — <span>{reference}</span></p>
-        <p className="mt-1 text-sm text-ink-soft">We&apos;ll reply within 24 hours.</p>
-      </div>
-    );
-  }
-  return (
-    <div role="status" className={variant === 'full' ? 'rounded-[24px] bg-sand-50 p-6 text-center shadow-[0_40px_80px_-40px_rgba(117,56,35,.5)] sm:p-10' : 'p-6'}>
-      <p className="font-ruqaa text-3xl text-terracotta-500 sm:text-4xl">شكرا</p>
-      <h3 className="mt-1 font-display text-3xl sm:text-4xl">Thank you</h3>
-      <p className="mt-2 text-ink-soft">
-        Reference <strong>{reference}</strong>. We&apos;ll be in touch within 24 hours.
-      </p>
-      <button type="button" onClick={onAnother} className="mt-6 text-sm text-terracotta-600 underline underline-offset-4">
-        Send another enquiry
-      </button>
-    </div>
   );
 }

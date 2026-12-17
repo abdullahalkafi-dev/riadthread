@@ -3,6 +3,7 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { CityField } from './CityField';
 import { Field } from './fields';
+import { SentPanel, type SentDetails } from './SentPanel';
 import { Turnstile, useTurnstileEnabled } from './Turnstile';
 import { EMPTY_CONTACT, useEnquirySubmission, type ContactValues } from './useEnquirySubmission';
 
@@ -11,7 +12,8 @@ import { EMPTY_CONTACT, useEnquirySubmission, type ContactValues } from './useEn
  * system as the rest of the site, without attaching the visitor's list.
  */
 export function ContactForm() {
-  const { submit, errors, formError, pending, reference, reset } = useEnquirySubmission();
+  const { submit, errors, formError, pending, reference, emailed, reset } = useEnquirySubmission();
+  const [sent, setSent] = useState<SentDetails | null>(null);
   const [values, setValues] = useState<ContactValues>(EMPTY_CONTACT);
   const [honeypot, setHoneypot] = useState('');
   const [token, setToken] = useState('');
@@ -23,6 +25,7 @@ export function ContactForm() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    setSent({ name: values.name, email: values.email, phone: values.phone, styles: [] });
     const ok = await submit({ entryPoint: 'contact_page', values, items: [], turnstileToken: token, honeypot });
     if (ok) setValues(EMPTY_CONTACT);
     else if (turnstileEnabled) {
@@ -35,17 +38,7 @@ export function ContactForm() {
   const card = 'rounded-lg border border-sand-300 bg-white p-6 sm:p-9';
 
   if (reference) {
-    return (
-      <div role="status" className={`${card} text-center`}>
-        <h2 className="font-display text-3xl">Thank you</h2>
-        <p className="mt-2 text-ink-soft">
-          Reference <strong>{reference}</strong>. We&apos;ll be in touch within 24 hours.
-        </p>
-        <button type="button" onClick={reset} className="mt-6 text-sm text-terracotta-600 underline underline-offset-4">
-          Send another message
-        </button>
-      </div>
-    );
+    return <SentPanel reference={reference} details={sent} emailed={emailed} look="card" onAnother={reset} />;
   }
 
   return (
