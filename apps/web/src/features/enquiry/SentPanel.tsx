@@ -38,7 +38,7 @@ export function SentPanel({ reference, details, emailed, look, onAnother }: Prop
   // The form was taller than this message, so bring it into view and tell screen readers.
   useEffect(() => {
     root.current?.focus({ preventScroll: true });
-    if (look === 'card') root.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    root.current?.scrollIntoView({ block: 'start', behavior: look === 'card' ? 'smooth' : 'auto' });
   }, [look]);
 
   const chat = settings ? whatsappLink(settings) : null;
@@ -52,8 +52,8 @@ export function SentPanel({ reference, details, emailed, look, onAnother }: Prop
       tabIndex={-1}
       role="status"
       className={cn(
-        'scroll-mt-28 text-center outline-none',
-        look === 'panel' ? 'shrink-0 grow px-6 py-8' : 'rounded-[24px] bg-sand-50 p-6 shadow-[0_40px_80px_-40px_rgba(117,56,35,.5)] sm:p-10',
+        'text-center outline-none',
+        look === 'panel' ? 'shrink-0 grow px-6 py-8' : 'scroll-mt-28 rounded-[24px] bg-sand-50 p-6 shadow-[0_40px_80px_-40px_rgba(117,56,35,.5)] sm:p-10',
       )}
     >
       <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#0f6b3a] text-white ring-8 ring-[#0f6b3a]/15">
