@@ -85,7 +85,11 @@ export function SentPanel({ reference, details, emailed, look, onAnother }: Prop
         )}
         {details && (
           <Row term="Your details">
-            <span className="block break-all">{details.email}</span>
+            {/* A long address may wrap, preferably just after the @. */}
+            <span className="block break-words">
+              {details.email.split('@')[0]}@<wbr />
+              {details.email.split('@')[1]}
+            </span>
             <span className="block">{details.phone}</span>
           </Row>
         )}
@@ -118,7 +122,7 @@ export function SentPanel({ reference, details, emailed, look, onAnother }: Prop
 
 function Row({ term, children }: { term: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-3">
+    <div className="grid grid-cols-[5.75rem_minmax(0,1fr)] gap-3 py-3">
       <dt className="text-ink-soft">{term}</dt>
       <dd>{children}</dd>
     </div>
