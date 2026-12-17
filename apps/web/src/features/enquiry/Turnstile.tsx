@@ -3,7 +3,10 @@
 import { createContext, useContext, useEffect, useRef } from 'react';
 
 interface TurnstileApi {
-  render: (el: HTMLElement, options: { sitekey: string; callback: (token: string) => void; 'expired-callback': () => void }) => string;
+  render: (
+    el: HTMLElement,
+    options: { sitekey: string; theme: 'light'; size: 'flexible' | 'compact'; callback: (token: string) => void; 'expired-callback': () => void },
+  ) => string;
   remove: (id: string) => void;
 }
 declare global {
@@ -50,21 +53,37 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
   const siteKey = useContext(SiteKey);
 
   useEffect(() => {
-    if (!siteKey || !host.current) return;
+    const el = host.current;
+    if (!siteKey || !el) return;
     let widget: string | undefined;
     let cancelled = false;
-    loadScript()
-      .then(() => {
-        if (cancelled || !window.turnstile || !host.current) return;
-        widget = window.turnstile.render(host.current, {
-          sitekey: siteKey,
-          callback: onToken,
-          'expired-callback': () => onToken(''),
-        });
-      })
-      .catch(() => onToken(''));
+    const render = () =>
+      loadScript()
+        .then(() => {
+          if (cancelled || !window.turnstile) return;
+          widget = window.turnstile.render(el, {
+            sitekey: siteKey,
+            theme: 'light',
+            // The normal widget is at least 300px wide, wider than a form on a small phone.
+            size: el.clientWidth < 300 ? 'compact' : 'flexible',
+            callback: onToken,
+            'expired-callback': () => onToken(''),
+          });
+        })
+        .catch(() => onToken(''));
+    // Cloudflare's script is only fetched once a form comes near the screen.
+    const seen = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        void render();
+      },
+      { rootMargin: '300px' },
+    );
+    seen.observe(el);
     return () => {
       cancelled = true;
+      seen.disconnect();
       if (widget) window.turnstile?.remove(widget);
     };
   }, [onToken, siteKey]);
