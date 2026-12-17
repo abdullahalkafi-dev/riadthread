@@ -12,5 +12,7 @@ export const serverEnv = {
   gaId: process.env.GA_MEASUREMENT_ID ?? '',
   /** Meta pixel (dataset) ID. Empty switches the pixel off. */
   metaPixelId: process.env.META_PIXEL_ID ?? '',
+  /** Cloudflare Turnstile site key. Empty hides the spam check; set it together with TURNSTILE_SECRET. */
+  turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '',
   revalidateSecret: process.env.REVALIDATE_SECRET ?? '',
 };

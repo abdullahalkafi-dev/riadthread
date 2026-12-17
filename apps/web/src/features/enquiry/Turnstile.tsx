@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useRef } from 'react';
 
 interface TurnstileApi {
   render: (el: HTMLElement, options: { sitekey: string; callback: (token: string) => void; 'expired-callback': () => void }) => string;
@@ -12,11 +12,19 @@ declare global {
   }
 }
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
+const SiteKey = createContext('');
+
+/** Hands the server's site key to the forms, so it can be set without rebuilding. */
+export function TurnstileProvider({ siteKey, children }: { siteKey: string; children: React.ReactNode }) {
+  return <SiteKey.Provider value={siteKey}>{children}</SiteKey.Provider>;
+}
+
 /** True when a Cloudflare Turnstile site key is configured. Without one, no widget is shown. */
-export const turnstileEnabled = Boolean(SITE_KEY);
+export function useTurnstileEnabled(): boolean {
+  return useContext(SiteKey) !== '';
+}
 
 function loadScript(): Promise<void> {
   if (window.turnstile) return Promise.resolve();
@@ -39,16 +47,17 @@ function loadScript(): Promise<void> {
  */
 export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
   const host = useRef<HTMLDivElement>(null);
+  const siteKey = useContext(SiteKey);
 
   useEffect(() => {
-    if (!SITE_KEY || !host.current) return;
+    if (!siteKey || !host.current) return;
     let widget: string | undefined;
     let cancelled = false;
     loadScript()
       .then(() => {
         if (cancelled || !window.turnstile || !host.current) return;
         widget = window.turnstile.render(host.current, {
-          sitekey: SITE_KEY,
+          sitekey: siteKey,
           callback: onToken,
           'expired-callback': () => onToken(''),
         });
@@ -58,8 +67,8 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
       cancelled = true;
       if (widget) window.turnstile?.remove(widget);
     };
-  }, [onToken]);
+  }, [onToken, siteKey]);
 
-  if (!SITE_KEY) return null;
+  if (!siteKey) return null;
   return <div ref={host} className="min-h-[65px]" />;
 }

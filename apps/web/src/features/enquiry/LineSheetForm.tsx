@@ -8,7 +8,7 @@ import { trackEvent } from '../tracking/events';
 import { buildTrackingContext } from '../tracking/trackingContext';
 import { useGetTrackingSettingsQuery } from '../tracking/trackingApi';
 import { useRequestLineSheetMutation } from './enquiryApi';
-import { Turnstile, turnstileEnabled } from './Turnstile';
+import { Turnstile, useTurnstileEnabled } from './Turnstile';
 
 /**
  * "Email me the line sheet": one field, one button. The request becomes a lead
@@ -16,6 +16,7 @@ import { Turnstile, turnstileEnabled } from './Turnstile';
  */
 export function LineSheetForm() {
   const store = useSiteStore();
+  const turnstileEnabled = useTurnstileEnabled();
   const { data: settings } = useGetTrackingSettingsQuery();
   const [request, { isLoading }] = useRequestLineSheetMutation();
   const key = useRef<{ email: string; value: string } | null>(null);

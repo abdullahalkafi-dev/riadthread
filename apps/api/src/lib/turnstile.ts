@@ -4,7 +4,7 @@ import { logger } from '../config/logger';
 /**
  * Cloudflare Turnstile check for public forms. It is optional: without TURNSTILE_SECRET the
  * site has no widget to get a token from, so the check is skipped and the hidden field and
- * rate limit guard the forms. Set it together with NEXT_PUBLIC_TURNSTILE_SITE_KEY.
+ * rate limit guard the forms. Set it together with TURNSTILE_SITE_KEY.
  */
 export async function verifyTurnstile(token: string | undefined, ip?: string): Promise<boolean> {
   if (!env.TURNSTILE_SECRET) return true;

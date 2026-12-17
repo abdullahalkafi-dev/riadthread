@@ -26,6 +26,16 @@ esac
 ENV_FILE="$ROOT/env/$envname.env"
 STATE_DIR="$ROOT/state/$envname"
 
+# With only one of the two keys every enquiry is refused, or the spam box checks nothing.
+check_turnstile() {
+  local site secret
+  site=$(sed -n 's/^TURNSTILE_SITE_KEY=//p' "$ENV_FILE")
+  secret=$(sed -n 's/^TURNSTILE_SECRET=//p' "$ENV_FILE")
+  if { [ -n "$site" ] && [ -z "$secret" ]; } || { [ -z "$site" ] && [ -n "$secret" ]; }; then
+    echo "Set both TURNSTILE_SITE_KEY and TURNSTILE_SECRET in $ENV_FILE, or neither."; exit 1
+  fi
+}
+
 compose() {
   STACK="$STACK" STATE_DIR="$STATE_DIR" TAG="$(git -C "$REPO" rev-parse --short HEAD)" \
     docker compose --env-file "$ENV_FILE" -p "$STACK" -f "$REPO/deploy/compose.yml" "$@"
@@ -61,6 +71,7 @@ case "$cmd" in
   up)
     ref="${3:-}"
     [ -n "$ref" ] && git -C "$REPO" checkout --quiet "$ref"
+    check_turnstile
     render_s3_config
     compose up -d --build --remove-orphans
     compose ps

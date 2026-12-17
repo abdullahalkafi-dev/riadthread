@@ -11,7 +11,7 @@ import { ChipGroup, Field, SegGroup } from './fields';
 import { linesToItems } from './items';
 import { useEnquiryLines } from './useEnquiryLines';
 import { CityField } from './CityField';
-import { Turnstile, turnstileEnabled } from './Turnstile';
+import { Turnstile, useTurnstileEnabled } from './Turnstile';
 import { EMPTY_CONTACT, useEnquirySubmission, type ContactValues, type EnquiryItemInput } from './useEnquirySubmission';
 
 interface Props {
@@ -53,6 +53,7 @@ export function EnquiryForm({ entryPoint, items, productLabel, onSent, onStep }:
   const [honeypot, setHoneypot] = useState('');
   const [token, setToken] = useState('');
   const [widgetKey, setWidgetKey] = useState(0);
+  const turnstileEnabled = useTurnstileEnabled();
 
   const set = <K extends keyof ContactValues>(key: K) => (value: ContactValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));

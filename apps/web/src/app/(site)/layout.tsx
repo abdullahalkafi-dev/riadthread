@@ -7,6 +7,7 @@ import { toNavCategory, toNavCollections, mainLinks } from '@/components/site/na
 import { Overlay } from '@/components/site/Overlay';
 import { Toast } from '@/components/site/Toast';
 import { TopBar, type TickerMessage } from '@/components/site/TopBar';
+import { TurnstileProvider } from '@/features/enquiry/Turnstile';
 import { minimumMessage, TOP_BAR_MESSAGES } from '@/features/home/content';
 import { ConsentBanner } from '@/features/tracking/ConsentBanner';
 import { GoogleAnalytics } from '@/features/tracking/GoogleAnalytics';
@@ -37,6 +38,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <SiteProviders orderRules={orderRules}>
+    <TurnstileProvider siteKey={serverEnv.turnstileSiteKey}>
       <a
         href="#main"
         className="sr-only z-[110] rounded-full bg-ink px-4 py-2 text-sand-50 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -58,6 +60,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <GoogleAnalytics id={serverEnv.gaId} />
       <MetaPixel id={serverEnv.metaPixelId} />
       <Tracker />
+    </TurnstileProvider>
     </SiteProviders>
   );
 }

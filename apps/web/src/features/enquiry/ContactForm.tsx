@@ -3,7 +3,7 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { CityField } from './CityField';
 import { Field } from './fields';
-import { Turnstile, turnstileEnabled } from './Turnstile';
+import { Turnstile, useTurnstileEnabled } from './Turnstile';
 import { EMPTY_CONTACT, useEnquirySubmission, type ContactValues } from './useEnquirySubmission';
 
 /**
@@ -16,6 +16,7 @@ export function ContactForm() {
   const [honeypot, setHoneypot] = useState('');
   const [token, setToken] = useState('');
   const [widgetKey, setWidgetKey] = useState(0);
+  const turnstileEnabled = useTurnstileEnabled();
 
   const set = (key: keyof ContactValues) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
   const onToken = useCallback((t: string) => setToken(t), []);
