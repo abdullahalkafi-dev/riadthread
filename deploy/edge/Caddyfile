@@ -12,12 +12,26 @@
 	}
 }
 
-# ---- Riad Threads: production (the client's testing site until launch)
+# The live Riad Threads site: browsers remember to use HTTPS for a year. Kept apart from (common)
+# so other projects and staging keep the short value.
+(riad_live) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# Nobody else may show these pages, or the dashboard login, inside a frame.
+		X-Frame-Options SAMEORIGIN
+		-Server
+	}
+}
+
+# ---- Riad Threads: production
 www.riadthreads.com {
 	redir https://riadthreads.com{uri} permanent
 }
 riadthreads.com, admin.riadthreads.com {
-	import common
+	import riad_live
 	reverse_proxy riad-prod-web:3000
 }
 
