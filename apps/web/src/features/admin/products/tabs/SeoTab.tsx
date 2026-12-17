@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { LIMITS } from '@riad/shared';
+import { LIMITS, productSeoTitle } from '@riad/shared';
 import { Callout, Card, CardBody, CardHeader, Chip, Field, Input, Textarea } from '@/components/admin';
 import { useListProductsQuery } from '@/store/admin/productsApi';
+import { useListTaxonomyQuery } from '@/store/admin/taxonomyApi';
 import type { TabProps } from './types';
 
 interface SeoTabProps extends TabProps {
@@ -16,8 +17,10 @@ export function SeoTab({ draft, update, errors, productId }: SeoTabProps) {
   useEffect(() => setHost(window.location.host), []);
   const { data } = useListProductsQuery({ page: 1, limit: 100 });
   const candidates = (data?.items ?? []).filter((p) => p.id !== productId);
+  const { data: categories } = useListTaxonomyQuery('categories');
+  const categoryName = categories?.find((c) => c.id === draft.categoryId)?.name;
 
-  const title = draft.seo.title || `${draft.name || 'Product name'} | Premium Moroccan Wholesale | Riad Threads`;
+  const title = draft.seo.title || productSeoTitle(draft.name || 'Product name', categoryName, 'Riad Threads');
   const description = draft.seo.description || draft.summary;
   const full = draft.relatedIds.length >= LIMITS.relatedProducts;
 
@@ -29,7 +32,7 @@ export function SeoTab({ draft, update, errors, productId }: SeoTabProps) {
       <Card>
         <CardHeader title="Search & sharing" />
         <CardBody className="space-y-3.5">
-          <Field label="Meta title" htmlFor="seo-title" hint="Empty uses “Name | Premium Moroccan Wholesale | Riad Threads”." error={errors['seo.title']}>
+          <Field label="Meta title" htmlFor="seo-title" hint="Empty uses “Name | Wholesale (category) UK | Riad Threads”." error={errors['seo.title']}>
             <Input id="seo-title" value={draft.seo.title} maxLength={120} onChange={(e) => update({ seo: { ...draft.seo, title: e.target.value } })} />
           </Field>
           <Field label="Meta description" htmlFor="seo-desc" hint={`Empty uses the short summary. ${draft.seo.description.length}/300`} error={errors['seo.description']}>

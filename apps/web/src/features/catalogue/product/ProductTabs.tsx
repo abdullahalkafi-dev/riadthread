@@ -1,7 +1,9 @@
 'use client';
 
+import { productIntro } from '@riad/shared';
 import { useId, useState } from 'react';
 import { cn } from '@/lib/cn';
+import { useOrderRules } from '@/store/site/orderRules';
 import type { ProductDetail } from '@/types/api';
 
 type TabKey = 'desc' | 'tiers' | 'sizes' | 'ship';
@@ -17,6 +19,16 @@ export function ProductTabs({ product }: { product: ProductDetail }) {
   ];
   const [active, setActive] = useState<TabKey>('desc');
   const { specs, wholesale } = product;
+  const rules = useOrderRules();
+  const intro =
+    product.summary ||
+    productIntro({
+      name: product.name,
+      categoryName: product.category?.name,
+      price: wholesale.price,
+      colours: product.colours.map((c) => c.name),
+      minimumKg: rules.kg,
+    });
 
   return (
     <div className="mt-16 max-w-4xl lg:mt-24">
@@ -45,7 +57,7 @@ export function ProductTabs({ product }: { product: ProductDetail }) {
           {t.key === 'desc' && (
             <div className="prose-rt text-[16px] leading-relaxed text-ink-soft">
               {/* Saved through the API's HTML sanitiser, so it only contains allowed tags. */}
-              {product.descriptionHtml ? <div dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} /> : <p>{product.summary}</p>}
+              {product.descriptionHtml ? <div dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} /> : <p>{intro}</p>}
               {(specs.fabric || specs.care || specs.fit) && (
                 <>
                   <h4>Fabric &amp; care</h4>
