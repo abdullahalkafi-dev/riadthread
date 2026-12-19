@@ -176,7 +176,6 @@ export function MediaLibrary() {
     { value: 'unused', label: 'Not used yet', count: counts.unused },
     { value: 'used', label: 'Used', count: counts.used },
     { value: 'all', label: 'All photos', count: counts.all },
-    { value: 'lowRes', label: 'Low resolution', count: counts.lowRes },
   ];
   const productsInCategory = products.filter((p) => !categoryId || p.categoryId === categoryId);
   const selecting = selected.size > 0;
@@ -184,7 +183,7 @@ export function MediaLibrary() {
   return (
     <>
       <PageHeader
-        title="Media library"
+        title="Photo library"
         description="Drop all your photos in at once, then connect them to products. Anything not used yet waits in “Not used yet” until you place it."
         actions={
           <Button variant="primary" onClick={() => void startQuickAssign()} disabled={startingQuick || counts.unused === 0}>

@@ -8,7 +8,7 @@ import { useGetProductQuery } from '@/store/admin/productsApi';
 import { errorMessage } from '@/store/baseApi';
 import { AssignFields } from './AssignFields';
 import { colourParam, EMPTY_ASSIGN, guessColourId, isComplete, type AssignValue } from './assignHelpers';
-import { isLowRes, NO_COLOUR, type MediaWithUsage } from './libraryTypes';
+import { NO_COLOUR, type MediaWithUsage } from './libraryTypes';
 
 interface HistoryEntry {
   mediaId: string;
@@ -135,7 +135,6 @@ export function QuickAssign({ queue, onClose }: QuickAssignProps) {
             <ResponsiveImage media={current} alt={current.originalName ?? 'Photo to place'} sizes="70vw" priority className="max-h-[38vh] w-auto rounded-xl object-contain shadow-[0_30px_80px_-30px_#000] lg:max-h-[84vh]" />
             <p className="absolute bottom-3 left-4 right-4 truncate text-[13px] text-[#bfae95] lg:left-7">
               {current.originalName}
-              {isLowRes(current) && ` · low resolution (${current.width}×${current.height})`}
             </p>
           </>
         ) : (

@@ -3,7 +3,7 @@
 import { Icon } from '@/components/admin';
 import { MediaThumb } from '@/components/admin/media/MediaThumb';
 import { cn } from '@/lib/cn';
-import { isLowRes, type MediaWithUsage } from './libraryTypes';
+import { type MediaWithUsage } from './libraryTypes';
 
 const chip = 'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold leading-tight';
 
@@ -19,7 +19,6 @@ interface PhotoCardProps {
 /** One file in the library grid: preview, name, where it is used, and a tick box for bulk actions. */
 export function PhotoCard({ media, selected, selecting, onOpen, onToggle }: PhotoCardProps) {
   const uses = media.usage.products.length + media.usage.otherCount;
-  const lowRes = isLowRes(media);
   const where = media.usage.products.map((p) => p.productName).join(', ');
 
   return (
@@ -48,11 +47,6 @@ export function PhotoCard({ media, selected, selecting, onOpen, onToggle }: Phot
             ) : (
               <span className={cn(chip, 'bg-[#dcf1e4] text-admin-ok')} title={where || undefined}>
                 Used ×{uses}
-              </span>
-            )}
-            {lowRes && (
-              <span className={cn(chip, 'bg-[#fbe3dc] text-admin-danger')}>
-                Low resolution · {media.width}×{media.height}
               </span>
             )}
           </div>

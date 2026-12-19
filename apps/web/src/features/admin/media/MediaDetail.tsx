@@ -12,7 +12,7 @@ import type { Media } from '@/types/api';
 import { formatBytes, formatDateTime } from '../shared/format';
 import { AssignFields } from './AssignFields';
 import { colourParam, EMPTY_ASSIGN, isComplete, type AssignValue } from './assignHelpers';
-import { isLowRes, type MediaUsageDetail, type MediaWithUsage } from './libraryTypes';
+import { type MediaUsageDetail, type MediaWithUsage } from './libraryTypes';
 import type { Notify } from './notify';
 import { ReplaceFileButton } from './ReplaceFileButton';
 import { UsageRow } from './UsageRow';
@@ -138,7 +138,6 @@ export function MediaDetail({ media, onClose, notify }: MediaDetailProps) {
   }
 
   const products = usage.data?.products ?? media?.usage.products ?? [];
-  const lowRes = media ? isLowRes(media) : false;
 
   return (
     <>
@@ -151,11 +150,6 @@ export function MediaDetail({ media, onClose, notify }: MediaDetailProps) {
                 <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
                   {mediaKindLabel(media.type)}
                   <Badge tone={media.status}>{media.status[0]!.toUpperCase() + media.status.slice(1)}</Badge>
-                  {lowRes && (
-                    <span className="rounded-full bg-[#fbe3dc] px-2 py-0.5 text-[11px] font-semibold text-admin-danger">
-                      Low resolution · {media.width}×{media.height}
-                    </span>
-                  )}
                 </div>
               </div>
               <IconButton aria-label="Close" onClick={onClose}>

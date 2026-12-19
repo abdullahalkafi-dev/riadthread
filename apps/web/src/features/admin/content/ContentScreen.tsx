@@ -13,7 +13,7 @@ import { PagesEditor } from './PagesEditor';
 function HomepageBlocks() {
   const { data, isLoading, isError, error, refetch } = useListBlocksQuery();
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]">
+    <div className="space-y-5">
       <div className="space-y-3.5">
         {isError ? (
           <Card>
@@ -28,7 +28,12 @@ function HomepageBlocks() {
           })
         )}
       </div>
-      <HomeSections />
+      <details className="rounded-card border border-admin-line bg-white px-4 py-3">
+        <summary className="cursor-pointer text-[14px] font-semibold">Advanced: show, hide or reorder homepage sections</summary>
+        <div className="mt-4">
+          <HomeSections />
+        </div>
+      </details>
     </div>
   );
 }
@@ -39,8 +44,8 @@ export function ContentScreen() {
   return (
     <>
       <PageHeader
-        title="Website content"
-        description="Edit the words and images the website shows. Each save goes live within about a minute."
+        title="Website pages"
+        description="Change the words and pictures on the website. Each save goes live within about a minute."
         actions={
           <Segmented
             label="What to edit"
