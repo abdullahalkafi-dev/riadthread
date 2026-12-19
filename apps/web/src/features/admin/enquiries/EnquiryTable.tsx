@@ -1,5 +1,5 @@
 import { formatWeight } from '@riad/shared';
-import { EmptyState, ScoreBadge, StatusPill, Table, TBody, Td, Th, THead, Thumbs, Tr } from '@/components/admin';
+import { EmptyState, StatusPill, Table, TBody, Td, Th, THead, Thumbs, Tr } from '@/components/admin';
 import { cn } from '@/lib/cn';
 import { timeAgo } from '@/lib/admin-format';
 import type { EnquiryRow } from '@/types/api';
@@ -22,8 +22,6 @@ export function EnquiryTable({ rows, onOpen }: EnquiryTableProps) {
           <Th>Retailer</Th>
           <Th>Products</Th>
           <Th className="max-[900px]:hidden">Qty</Th>
-          <Th className="max-[900px]:hidden">Source</Th>
-          <Th>Score</Th>
           <Th>Status</Th>
           <Th className="max-[640px]:hidden">Received</Th>
         </tr>
@@ -49,10 +47,6 @@ export function EnquiryTable({ rows, onOpen }: EnquiryTableProps) {
             <Td className="max-[900px]:hidden">
               <b>{e.qtyTotal}</b> <span className="text-[12.5px] text-ink-mute">units</span>
               {e.weightGrams > 0 && <span className="block text-[12.5px] text-ink-mute">{formatWeight(e.weightGrams)}</span>}
-            </Td>
-            <Td className="text-[12.5px] max-[900px]:hidden">{e.source ?? '—'}</Td>
-            <Td>
-              <ScoreBadge level={e.score.level} />
             </Td>
             <Td>
               <StatusPill status={e.status} />

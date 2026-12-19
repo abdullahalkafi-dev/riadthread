@@ -12,7 +12,6 @@ import {
   Icon,
   IconButton,
   QueryError,
-  ScoreBadge,
   Select,
   useToast,
 } from '@/components/admin';
@@ -29,6 +28,7 @@ import { errorMessage } from '@/store/baseApi';
 import type { EnquiryDetail } from '@/types/api';
 import { telLink, whatsappLink } from '../contactLinks';
 import { statusLabel } from '../statusMeta';
+import { confirmationText, mailTo, quotationText, whatsappTo } from './messages';
 import { Activity, ContactDetails, EmailStatus, FollowUp, Journey, Notes, RequestedItems, ScoreReasons, Section } from './DetailSections';
 
 interface EnquiryPanelProps {
@@ -53,6 +53,34 @@ function PanelSkeleton() {
 function summary(e: EnquiryDetail): string {
   const lines = e.items.map((i) => `- ${i.name}${i.colour ? ` (${i.colour})` : ''} x${i.qty}`);
   return [`${e.ref} · ${e.contact.business || e.contact.name}`, `${e.contact.name} · ${e.contact.phone} · ${e.contact.email}`, ...lines, e.message].filter(Boolean).join('\n');
+}
+
+const replyBtn = 'inline-flex items-center gap-2 rounded-[9px] border border-admin-line bg-white px-3 py-2 text-[13px] font-semibold hover:border-sand-400';
+
+/** Ready-written quotation and order confirmation. They open WhatsApp or e-mail so the owner reads and sends them himself. */
+function ReplyBox({ enquiry, onQuoteSent }: { enquiry: EnquiryDetail; onQuoteSent: () => void }) {
+  if (enquiry.items.length === 0) return null;
+  const confirmed = enquiry.status === 'confirmed';
+  const text = confirmed ? confirmationText(enquiry) : quotationText(enquiry);
+  const subject = `${confirmed ? 'Your order' : 'Your quotation'} · ${enquiry.ref}`;
+  const after = confirmed ? undefined : onQuoteSent;
+  return (
+    <Section title={confirmed ? 'Send the order confirmation' : 'Send a quotation'}>
+      <p className="mb-2 text-[12.5px] text-ink-soft">
+        {confirmed ? 'The message is written for you from this order. You can change it before sending.' : 'The message lists the products, prices and total. You can change it before sending. Sending it marks this as “Quote sent”.'}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <a className={replyBtn + ' text-[#128c4a]'} href={whatsappTo(enquiry.contact.phone, text)} target="_blank" rel="noopener noreferrer" onClick={after}>
+          <Icon name="msg" />
+          By WhatsApp
+        </a>
+        <a className={replyBtn} href={mailTo(enquiry.contact.email, subject, text)} onClick={after}>
+          <Icon name="mail" />
+          By e-mail
+        </a>
+      </div>
+    </Section>
+  );
 }
 
 function PanelContent({ enquiry, onClose }: { enquiry: EnquiryDetail; onClose: () => void }) {
@@ -136,7 +164,6 @@ function PanelContent({ enquiry, onClose }: { enquiry: EnquiryDetail; onClose: (
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <ScoreBadge level={enquiry.score.level} />
             <Select
               aria-label="Status"
               value={enquiry.status}
@@ -184,36 +211,33 @@ function PanelContent({ enquiry, onClose }: { enquiry: EnquiryDetail; onClose: (
             <div className="whitespace-pre-wrap rounded-card border border-admin-line bg-white px-3.5 py-3 shadow-card">{enquiry.message}</div>
           </Section>
         )}
+        <ReplyBox enquiry={enquiry} onQuoteSent={() => ['new', 'contacted', 'discussion'].includes(enquiry.status) && changeStatus('quote')} />
         <ContactDetails enquiry={enquiry} />
-        <FollowUp key={enquiry.followUpAt ?? 'none'} value={enquiry.followUpAt} saving={followUp.isLoading} onSave={saveFollowUp} />
-        <Journey enquiry={enquiry} />
-        <ScoreReasons level={enquiry.score.level} factors={enquiry.score.factors} />
         <Notes notes={enquiry.notes} saving={note.isLoading} onAdd={saveNote} />
-        <EmailStatus state={enquiry.emailState} retrying={retry.isLoading} onRetry={retryFailed} />
-        <Activity activity={enquiry.activity} />
+        <FollowUp key={enquiry.followUpAt ?? 'none'} value={enquiry.followUpAt} saving={followUp.isLoading} onSave={saveFollowUp} />
+        <details className="mb-5 rounded-card border border-admin-line bg-white px-3.5 py-2.5">
+          <summary className="cursor-pointer text-[13px] font-semibold text-ink-soft">More details: how they found the site, e-mails, history</summary>
+          <div className="mt-4">
+            <Journey enquiry={enquiry} />
+            <ScoreReasons level={enquiry.score.level} factors={enquiry.score.factors} />
+            <EmailStatus state={enquiry.emailState} retrying={retry.isLoading} onRetry={retryFailed} />
+            <Activity activity={enquiry.activity} />
+          </div>
+        </details>
       </DrawerBody>
 
       <DrawerFooter>
         {enquiry.status === 'confirmed' ? (
           <Badge tone="confirmed" className="!px-3.5 !py-2 !text-[13px]">
-            Confirmed order
+            Order confirmed
           </Badge>
         ) : (
           <Button variant="ok" disabled={status.isLoading} onClick={() => changeStatus('confirmed')}>
             <Icon name="check" />
-            Mark as Confirmed
+            Confirm order
           </Button>
         )}
-        {enquiry.status !== 'lost' && (
-          <Button variant="danger" disabled={status.isLoading} onClick={() => changeStatus('lost')}>
-            Mark as Lost
-          </Button>
-        )}
-        {enquiry.status !== 'spam' && (
-          <Button variant="ghost" disabled={status.isLoading} onClick={() => changeStatus('spam')}>
-            Spam
-          </Button>
-        )}
+        <span className="text-[12.5px] text-ink-mute">Lost or spam? Use the status box at the top.</span>
       </DrawerFooter>
     </>
   );

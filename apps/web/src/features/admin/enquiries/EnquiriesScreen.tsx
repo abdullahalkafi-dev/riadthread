@@ -1,23 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { EnquiryStatus } from '@riad/shared';
-import { Button, Card, Icon, Input, PageHeader, Pagination, QueryError, Segmented, Select, useToast } from '@/components/admin';
+import { Button, Card, Icon, Input, PageHeader, Pagination, QueryError, Select, useToast } from '@/components/admin';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { useListEnquiriesQuery, useUpdateStatusMutation } from '@/store/admin/enquiriesApi';
-import { errorMessage } from '@/store/baseApi';
-import type { EnquiryRow } from '@/types/api';
+import { useListEnquiriesQuery } from '@/store/admin/enquiriesApi';
 import { EnquiryPanel } from './detail/EnquiryPanel';
-import { EnquiryBoard } from './EnquiryBoard';
 import { EnquiryTable } from './EnquiryTable';
 import { downloadEnquiriesCsv } from './exportCsv';
 import { StatusChips } from './StatusChips';
-import { statusLabel } from './statusMeta';
 import { useEnquiryFilters } from './useEnquiryFilters';
 
 const PAGE_SIZE = 20;
-/** The board shows every stage at once, so it loads one large page instead of paging. */
-const BOARD_LIMIT = 100;
 
 function TableSkeleton() {
   return (
@@ -65,33 +58,18 @@ export function EnquiriesScreen() {
   const { filters, update } = useEnquiryFilters();
   const toast = useToast();
   const [exporting, setExporting] = useState(false);
-  const [updateStatus] = useUpdateStatusMutation();
 
-  const board = filters.view === 'board';
-  const { data, error, isLoading, isFetching, refetch } = useListEnquiriesQuery(
-    board
-      ? { q: filters.q, score: filters.score, sort: filters.sort, page: 1, limit: BOARD_LIMIT }
-      : { status: filters.status, q: filters.q, score: filters.score, sort: filters.sort, page: filters.page, limit: PAGE_SIZE },
-  );
+  const { data, error, isLoading, isFetching, refetch } = useListEnquiriesQuery({ status: filters.status, q: filters.q, sort: filters.sort, page: filters.page, limit: PAGE_SIZE });
 
   async function exportCsv() {
     setExporting(true);
     try {
-      await downloadEnquiriesCsv({ status: filters.status, score: filters.score, q: filters.q, sort: filters.sort });
+      await downloadEnquiriesCsv({ status: filters.status, q: filters.q, sort: filters.sort });
       toast('CSV downloaded');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'The export could not be created', 'error');
     } finally {
       setExporting(false);
-    }
-  }
-
-  async function move(row: EnquiryRow, status: EnquiryStatus) {
-    try {
-      await updateStatus({ id: row.id, status }).unwrap();
-      toast(status === 'confirmed' ? `${row.contact.business || row.contact.name} confirmed` : `${row.ref} moved to ${statusLabel(status)}`);
-    } catch (e) {
-      toast(errorMessage(e, 'The status could not be changed'), 'error');
     }
   }
 
@@ -101,36 +79,21 @@ export function EnquiriesScreen() {
     <div>
       <PageHeader
         title="Enquiries"
-        description="Retailers who asked about your products. Click a row for the full picture."
+        description="Shops that asked about your products. Click one to see it and reply."
         actions={
           <>
             <Button size="sm" onClick={exportCsv} disabled={exporting}>
               <Icon name="down" />
               {exporting ? 'Preparing…' : 'Export CSV'}
             </Button>
-            <Segmented
-              label="View"
-              value={filters.view}
-              onChange={(view) => update({ view })}
-              options={[
-                { value: 'table', label: 'Table', icon: 'list' },
-                { value: 'board', label: 'Board', icon: 'kanban' },
-              ]}
-            />
           </>
         }
       />
 
-      <StatusChips active={board ? undefined : filters.status} counts={data?.statusCounts ?? {}} onChange={(status) => update({ status, view: 'table' })} />
+      <StatusChips active={filters.status} counts={data?.statusCounts ?? {}} onChange={(status) => update({ status })} />
 
       <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
         <SearchBox value={filters.q} onCommit={(q) => update({ q })} />
-        <Select aria-label="Lead score" value={filters.score ?? ''} onChange={(e) => update({ score: e.target.value || undefined })} className="!w-auto">
-          <option value="">Any score</option>
-          <option value="hot">Hot</option>
-          <option value="warm">Warm</option>
-          <option value="cold">Cold</option>
-        </Select>
         <Select aria-label="Sort" value={filters.sort} onChange={(e) => update({ sort: e.target.value })} className="!w-auto">
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
@@ -142,8 +105,6 @@ export function EnquiriesScreen() {
         <Card>
           <QueryError error={error} onRetry={refetch} />
         </Card>
-      ) : board ? (
-        isLoading || !data ? <TableSkeleton /> : <EnquiryBoard rows={data.items} onOpen={open} onMove={move} />
       ) : (
         <Card className="overflow-hidden">
           {isLoading || !data ? (
