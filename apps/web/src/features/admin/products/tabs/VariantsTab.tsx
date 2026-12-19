@@ -7,6 +7,7 @@ import { MediaPicker } from '@/components/admin/media/MediaPicker';
 import { MediaThumb } from '@/components/admin/media/MediaThumb';
 import { cn } from '@/lib/cn';
 import type { Media } from '@/types/api';
+import { guessFamily } from '../colourFamily';
 import { GUIDE_DEFAULTS, guideRows, newObjectId, type ColourDraft } from '../formModel';
 import type { TabProps } from './types';
 
@@ -62,7 +63,7 @@ function ColoursCard({ draft, update, errors, goTo }: TabProps) {
         title={
           <>
             Colour variants
-            <span className="mt-0.5 block font-sans text-[13px] text-ink-soft">Each colour has a swatch and its own photos. On the site, picking a colour switches the gallery.</span>
+            <span className="mt-0.5 block font-sans text-[13px] text-ink-soft">Add every colour this style comes in. Each one has a small colour photo and its own photos; picking a colour on the site switches the gallery.</span>
           </>
         }
         action={
@@ -86,17 +87,14 @@ function ColoursCard({ draft, update, errors, goTo }: TabProps) {
                 className="h-[42px] w-[42px] flex-none cursor-pointer rounded-full border border-admin-line bg-white p-0.5"
               />
               <Field label="Colour name" htmlFor={`c-name-${c.id}`} error={errors[`colours.${i}.name`]} className="min-w-[150px] flex-[1.2]">
-                <Input id={`c-name-${c.id}`} value={c.name} onChange={(e) => change(c.id, { name: e.target.value })} invalid={!!errors[`colours.${i}.name`]} />
+                <Input id={`c-name-${c.id}`} value={c.name} onChange={(e) => change(c.id, { name: e.target.value, ...(guessFamily(e.target.value) ? { family: guessFamily(e.target.value)! } : {}) })} placeholder="e.g. Navy and gold" invalid={!!errors[`colours.${i}.name`]} />
               </Field>
-              <Field label="Colour family (filter)" htmlFor={`c-fam-${c.id}`} className="min-w-[120px] flex-1">
+              <Field label="Filter group" htmlFor={`c-fam-${c.id}`} className="min-w-[110px] flex-1">
                 <Select id={`c-fam-${c.id}`} value={c.family} onChange={(e) => change(c.id, { family: e.target.value })}>
                   {COLOUR_FAMILIES.map((f) => (
                     <option key={f}>{f}</option>
                   ))}
                 </Select>
-              </Field>
-              <Field label="SKU" htmlFor={`c-sku-${c.id}`} className="min-w-[110px] flex-1">
-                <Input id={`c-sku-${c.id}`} value={c.sku} onChange={(e) => change(c.id, { sku: e.target.value })} />
               </Field>
               <Field label="Stock" htmlFor={`c-stock-${c.id}`} className="min-w-[120px] flex-1">
                 <Select id={`c-stock-${c.id}`} value={c.stock} onChange={(e) => change(c.id, { stock: e.target.value })}>
@@ -106,7 +104,7 @@ function ColoursCard({ draft, update, errors, goTo }: TabProps) {
                 </Select>
               </Field>
               <div className="text-center">
-                <span className="mb-[5px] block text-[12.5px] font-semibold text-ink-soft">Swatch photo</span>
+                <span className="mb-[5px] block text-[12.5px] font-semibold text-ink-soft">Small photo</span>
                 <button
                   type="button"
                   onClick={() => setPickFor(c.id)}
