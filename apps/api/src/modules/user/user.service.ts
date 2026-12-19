@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import argon2 from 'argon2';
 import { env } from '../../config/env';
 import { logger } from '../../config/logger';
@@ -47,5 +48,32 @@ export async function changePassword(userId: string, currentPassword: string, ne
   user.passwordHash = await hashPassword(newPassword);
   await user.save();
   // A new password signs out every other device.
+  await RefreshToken.updateMany({ userId: user._id, revokedAt: null }, { revokedAt: new Date() });
+}
+
+export async function listTeam() {
+  const users = await User.find({ isActive: true }).sort({ createdAt: 1 }).lean();
+  return users.map((u) => toPublicUser(u as never));
+}
+
+/** Creates a dashboard login with a random password, shown once so the owner can pass it on. */
+export async function addTeamMember(input: { name: string; email: string }) {
+  if (await User.exists({ email: input.email })) {
+    throw AppError.conflict('Someone already has a login with that e-mail address');
+  }
+  // 12 letters and digits, without look-alike characters.
+  const alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = randomBytes(12);
+  const password = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+  const user = await User.create({ name: input.name, email: input.email, passwordHash: await hashPassword(password), role: 'admin' });
+  return { user: toPublicUser(user), password };
+}
+
+export async function removeTeamMember(actorId: string, id: string) {
+  if (actorId === id) throw AppError.badRequest('You cannot remove your own login');
+  const user = await User.findById(id);
+  if (!user || !user.isActive) throw AppError.notFound('Login not found');
+  user.isActive = false;
+  await user.save();
   await RefreshToken.updateMany({ userId: user._id, revokedAt: null }, { revokedAt: new Date() });
 }

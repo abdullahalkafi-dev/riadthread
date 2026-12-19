@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { changePasswordSchema, loginSchema, updateAccountSchema } from '@riad/shared';
-import { requireAuth } from '../../middlewares/auth';
+import { addTeamMemberSchema, changePasswordSchema, loginSchema, updateAccountSchema } from '@riad/shared';
+import { requireAuth, requireRole } from '../../middlewares/auth';
 import { csrfGuard } from '../../middlewares/csrf';
 import { limiters } from '../../middlewares/rateLimit';
 import { validateRequest } from '../../middlewares/validateRequest';
@@ -30,4 +30,18 @@ accountRouter.post('/password', validateRequest({ body: changePasswordSchema }),
   const { currentPassword, newPassword } = req.validated.body as { currentPassword: string; newPassword: string };
   await userService.changePassword(req.auth!.userId, currentPassword, newPassword);
   sendResponse(res, null, { message: 'Password changed. Other devices have been signed out' });
+});
+
+/** Who can sign in to the dashboard. Admins only. */
+accountRouter.get('/team', requireRole('admin'), async (_req: Request, res: Response) => {
+  sendResponse(res, await userService.listTeam());
+});
+
+accountRouter.post('/team', requireRole('admin'), validateRequest({ body: addTeamMemberSchema }), async (req: Request, res: Response) => {
+  sendResponse(res, await userService.addTeamMember(req.validated.body as { name: string; email: string }), { status: 201, message: 'Login created' });
+});
+
+accountRouter.delete('/team/:id', requireRole('admin'), async (req: Request, res: Response) => {
+  await userService.removeTeamMember(req.auth!.userId, String(req.params.id));
+  sendResponse(res, null, { message: 'Login removed' });
 });

@@ -20,4 +20,9 @@ export const updateAccountSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(200).optional(),
 });
 
+export const addTeamMemberSchema = z.object({
+  name: z.string().trim().min(1, 'Enter a name').max(80),
+  email: z.string().trim().toLowerCase().email('Enter a valid e-mail address').max(200),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;

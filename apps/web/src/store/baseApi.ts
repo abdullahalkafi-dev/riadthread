@@ -46,7 +46,7 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
   return result;
 };
 
-export const TAGS = ['Me', 'Product', 'Enquiry', 'Overview', 'Media', 'Category', 'Collection', 'Content', 'Settings', 'Site'] as const;
+export const TAGS = ['Me', 'Product', 'Enquiry', 'Overview', 'Media', 'Category', 'Collection', 'Content', 'Settings', 'Site', 'Team'] as const;
 
 export const baseApi = createApi({
   reducerPath: 'api',
