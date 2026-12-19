@@ -75,15 +75,14 @@ export function ContactDetails({ enquiry }: { enquiry: EnquiryDetail }) {
     ['Prefers', enquiry.preferredContact ? enquiry.preferredContact[0]!.toUpperCase() + enquiry.preferredContact.slice(1) : null],
     ['Deliver by', enquiry.deliveryBy],
     ['Estimated units', enquiry.estimatedQty ? String(enquiry.estimatedQty) : null],
-    ['Sent from', enquiry.pageUrl],
   ];
   return (
     <Section title="Contact & business">
       <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-[7px] text-[13.5px] sm:grid-cols-[120px_1fr]">
-        {rows.map(([label, value]) => (
+        {rows.filter(([, value]) => !!value).map(([label, value]) => (
           <div key={label} className="contents">
             <dt className="text-ink-mute">{label}</dt>
-            <dd className="m-0 break-words font-medium">{value || '—'}</dd>
+            <dd className="m-0 break-words font-medium">{value}</dd>
           </div>
         ))}
       </dl>

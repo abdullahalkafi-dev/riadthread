@@ -85,7 +85,7 @@ function SettingsForm({ initial }: FormProps) {
     <>
       <PageHeader
         title="Settings"
-        description="Business details, notifications and the defaults every product page uses."
+        description="Your business details, who gets the enquiry e-mails, and the minimum order."
         actions={
           <>
             {dirty && <span className="text-[13px] text-ink-mute">Unsaved changes</span>}
@@ -118,6 +118,12 @@ function SettingsForm({ initial }: FormProps) {
                   <Input id="b-phone" value={draft.business.phone} onChange={(e) => business({ phone: e.target.value })} />
                 </Field>
               </div>
+              <ToggleRow
+                checked={draft.business.showPhone}
+                onChange={(showPhone) => business({ showPhone })}
+                label="Show the phone number on the website"
+                hint="Switch off to stop unwanted calls. Shops can still reach you on WhatsApp, by e-mail and through the enquiry form."
+              />
               <Field label="Address" htmlFor="b-address" error={errors['business.address']}>
                 <Input id="b-address" value={draft.business.address} onChange={(e) => business({ address: e.target.value })} />
               </Field>
@@ -144,6 +150,33 @@ function SettingsForm({ initial }: FormProps) {
                   <Input id="s-fb" value={draft.social.facebook} onChange={(e) => social({ facebook: e.target.value })} placeholder="https://facebook.com/…" />
                 </Field>
               </div>
+            </CardBody>
+          </Card>
+        </div>
+        <div className="space-y-4">
+          <Card>
+            <CardHeader
+              title={
+                <>
+                  Minimum order
+                  <span className="mt-0.5 block font-sans text-[13px] text-ink-soft">For the whole enquiry. Buyers can mix any styles, colours and sizes.</span>
+                </>
+              }
+            />
+            <CardBody className="space-y-3.5">
+              <Field
+                label="Minimum order weight (kg)"
+                htmlFor="m-kg"
+                hint="The enquiry list shows a bar towards this weight. Enquiries below it can still be sent. 0 turns it off and each product's own unit minimum is used instead."
+                error={errors['minimumOrder.kg']}
+              >
+                <NumberInput id="m-kg" min={0} max={100000} value={draft.minimumOrder.kg} onChange={(kg) => minimum({ kg })} />
+              </Field>
+              <ToggleRow
+                checked={draft.minimumOrder.showPieceWeight}
+                onChange={(showPieceWeight) => minimum({ showPieceWeight })}
+                label="Show the weight of one piece on product pages and cards"
+              />
             </CardBody>
           </Card>
 
@@ -173,44 +206,13 @@ function SettingsForm({ initial }: FormProps) {
               />
             </CardBody>
           </Card>
-
-          <Card>
-            <CardHeader title="Privacy and tracking" />
-            <CardBody className="space-y-3.5">
-              <ToggleRow checked={draft.tracking.banner} onChange={(banner) => tracking({ banner })} label="Show the cookie banner" />
-              <ToggleRow checked={draft.tracking.journey} onChange={(journey) => tracking({ journey })} label="Record the browsing journey (only when the visitor accepts)" />
-              <Callout>Enquiries always work, even if a visitor declines tracking. Their journey then shows as “unavailable”.</Callout>
-            </CardBody>
-          </Card>
         </div>
+      </div>
 
-        <div className="space-y-4">
-          <Card>
-            <CardHeader
-              title={
-                <>
-                  Minimum order
-                  <span className="mt-0.5 block font-sans text-[13px] text-ink-soft">For the whole enquiry. Buyers can mix any styles, colours and sizes.</span>
-                </>
-              }
-            />
-            <CardBody className="space-y-3.5">
-              <Field
-                label="Minimum order weight (kg)"
-                htmlFor="m-kg"
-                hint="The enquiry list shows a bar towards this weight. Enquiries below it can still be sent. 0 turns it off and each product's own unit minimum is used instead."
-                error={errors['minimumOrder.kg']}
-              >
-                <NumberInput id="m-kg" min={0} max={100000} value={draft.minimumOrder.kg} onChange={(kg) => minimum({ kg })} />
-              </Field>
-              <ToggleRow
-                checked={draft.minimumOrder.showPieceWeight}
-                onChange={(showPieceWeight) => minimum({ showPieceWeight })}
-                label="Show the weight of one piece on product pages and cards"
-              />
-            </CardBody>
-          </Card>
-
+      <details className="mt-6 rounded-card border border-admin-line bg-white px-4 py-3">
+        <summary className="cursor-pointer text-[14px] font-semibold">Advanced settings (you rarely need these)</summary>
+        <div className="mt-4 grid items-start gap-5 lg:grid-cols-2">
+          <div className="space-y-4">
           <Card>
             <CardHeader
               title={
@@ -241,7 +243,8 @@ function SettingsForm({ initial }: FormProps) {
               <Callout tone="warn">Please confirm these claims with the client (dispatch time, samples, delivery) before launch.</Callout>
             </CardBody>
           </Card>
-
+          </div>
+          <div className="space-y-4">
           <Card>
             <CardHeader title="Trade line sheet" />
             <CardBody className="space-y-3.5">
@@ -263,8 +266,18 @@ function SettingsForm({ initial }: FormProps) {
               />
             </CardBody>
           </Card>
+
+          <Card>
+            <CardHeader title="Privacy and tracking" />
+            <CardBody className="space-y-3.5">
+              <ToggleRow checked={draft.tracking.banner} onChange={(banner) => tracking({ banner })} label="Show the cookie banner" />
+              <ToggleRow checked={draft.tracking.journey} onChange={(journey) => tracking({ journey })} label="Record the browsing journey (only when the visitor accepts)" />
+              <Callout>Enquiries always work, even if a visitor declines tracking. Their journey then shows as “unavailable”.</Callout>
+            </CardBody>
+          </Card>
+          </div>
         </div>
-      </div>
+      </details>
     </>
   );
 }

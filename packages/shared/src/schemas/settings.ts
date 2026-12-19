@@ -8,6 +8,8 @@ export const settingsInput = z.object({
     email: z.string().trim().toLowerCase().email().max(200),
     phone: z.string().trim().max(40),
     address: z.string().trim().max(300).default(''),
+    /** Off keeps the phone number off the public website; WhatsApp and the enquiry form stay. */
+    showPhone: z.boolean().default(true),
   }),
   whatsapp: z.object({
     number: z.string().trim().max(30),

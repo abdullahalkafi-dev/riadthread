@@ -37,7 +37,8 @@ export async function updateSettings(input: SettingsInput) {
 /** The subset that is safe to expose to every visitor. */
 export function toPublicSettings(s: Plain) {
   return {
-    business: s.business,
+    // A hidden phone number is never sent to the browser at all.
+    business: { ...s.business, phone: s.business.showPhone === false ? '' : s.business.phone },
     whatsapp: s.whatsapp,
     social: s.social,
     tracking: s.tracking,

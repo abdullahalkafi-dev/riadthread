@@ -122,7 +122,7 @@ export function Footer({ settings, layout, categories, collections }: Props) {
                   </a>
                 </li>
               )}
-              {business.phone && (
+              {business.phone ? (
                 <li>
                   {tel ? (
                     <a href={tel} className="hover:text-sand-50">
@@ -133,6 +133,14 @@ export function Footer({ settings, layout, categories, collections }: Props) {
                   )}
                   {whatsapp && ' · WhatsApp'}
                 </li>
+              ) : (
+                whatsapp && (
+                  <li>
+                    <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-sand-50">
+                      Message us on WhatsApp
+                    </a>
+                  </li>
+                )
               )}
               {business.address && <li>{business.address}</li>}
               <li>{OPENING_HOURS}</li>
