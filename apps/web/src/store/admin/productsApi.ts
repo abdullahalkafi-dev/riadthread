@@ -59,6 +59,12 @@ export const productsApi = baseApi.injectEndpoints({
       invalidatesTags: (_r, _e, { id }) => [{ type: 'Product', id }, { type: 'Product', id: 'LIST' }, 'Category', 'Collection'],
     }),
 
+    updatePrices: build.mutation<{ updated: number }, Array<{ id: string; price: number; weightGrams: number }>>({
+      query: (items) => ({ url: '/admin/products/prices', method: 'PATCH', body: { items } }),
+      transformResponse: unwrap<{ updated: number }>,
+      invalidatesTags: [{ type: 'Product', id: 'LIST' }],
+    }),
+
     duplicateProduct: build.mutation<AdminProduct, string>({
       query: (id) => ({ url: `/admin/products/${id}/duplicate`, method: 'POST' }),
       transformResponse: unwrap<AdminProduct>,
@@ -77,6 +83,7 @@ export const {
   useListProductsQuery,
   useGetProductQuery,
   useCreateProductMutation,
+  useUpdatePricesMutation,
   useUpdateProductMutation,
   useSetProductStatusMutation,
   useDuplicateProductMutation,

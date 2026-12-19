@@ -4,6 +4,7 @@ import {
   adminProductQuery,
   mediaOrderInput,
   objectId,
+  pricesInput,
   productInput,
   productUpdate,
   publicProductQuery,
@@ -58,6 +59,11 @@ adminProductRouter.get('/', validateRequest({ query: adminProductQuery }), async
 
 adminProductRouter.post('/', validateRequest({ body: productInput }), async (req: Request, res: Response) => {
   sendResponse(res, await service.create(req.validated.body as never, req.auth!.userId), { status: 201, message: 'Product created' });
+});
+
+adminProductRouter.patch('/prices', validateRequest({ body: pricesInput }), async (req: Request, res: Response) => {
+  const { items } = req.validated.body as { items: Array<{ id: string; price: number; weightGrams: number }> };
+  sendResponse(res, await service.updatePrices(items), { message: 'Prices saved' });
 });
 
 adminProductRouter.get('/:id', validateRequest({ params: idParams }), async (req: Request, res: Response) => {

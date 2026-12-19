@@ -20,29 +20,21 @@ export interface NavGroup {
 export const NAV: NavGroup[] = [
   {
     items: [
-      { href: '/admin', label: 'Overview', icon: 'home', exact: true },
       { href: '/admin/enquiries', label: 'Enquiries', icon: 'inbox', showNewCount: true },
+      { href: '/admin/products', label: 'Products', icon: 'shirt' },
+      { href: '/admin/content', label: 'Website pages', icon: 'file' },
+      { href: '/admin/settings', label: 'Settings', icon: 'sliders' },
+      { href: '/admin/account', label: 'My account', icon: 'users' },
     ],
   },
   {
-    heading: 'Catalogue',
+    heading: 'More tools',
     items: [
-      { href: '/admin/products', label: 'Products', icon: 'shirt' },
-      { href: '/admin/media', label: 'Media library', icon: 'img', showUnusedMediaCount: true },
+      { href: '/admin/media', label: 'Photo library', icon: 'img', showUnusedMediaCount: true },
       { href: '/admin/categories', label: 'Categories', icon: 'layers' },
       { href: '/admin/collections', label: 'Collections', icon: 'box' },
+      { href: '/admin/overview', label: 'Visitor summary', icon: 'home', exact: true },
     ],
-  },
-  {
-    heading: 'Website',
-    items: [
-      { href: '/admin/content', label: 'Website content', icon: 'file' },
-      { href: '/admin/settings', label: 'Settings', icon: 'sliders' },
-    ],
-  },
-  {
-    heading: 'You',
-    items: [{ href: '/admin/account', label: 'Account', icon: 'users' }],
   },
 ];
 

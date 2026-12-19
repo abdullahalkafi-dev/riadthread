@@ -161,8 +161,8 @@ export async function adminList(q: {
     order: p.order,
     category: catName.get(String(p.categoryId)) ?? null,
     collection: colName.get(String(p.collectionId)) ?? null,
-    moq: p.wholesale.moq,
-    packText: p.wholesale.packText,
+    price: p.wholesale.price ?? 0,
+    weightGrams: p.wholesale.weightGrams ?? 0,
     colours: p.colours.map((c) => ({ name: c.name, hex: c.hex })),
     sizeCount: p.sizes.length,
     cover: p.media[0] ? (media.get(String(p.media[0].mediaId)) ?? null) : null,
@@ -170,6 +170,20 @@ export async function adminList(q: {
     updatedAt: p.updatedAt,
   }));
   return { items, total };
+}
+
+export async function updatePrices(items: Array<{ id: string; price: number; weightGrams: number }>) {
+  const res = await Product.bulkWrite(
+    items.map((i) => ({
+      updateOne: {
+        filter: { _id: i.id },
+        update: { $set: { 'wholesale.price': i.price, 'wholesale.weightGrams': i.weightGrams } },
+      },
+    })),
+  );
+  await invalidate(CACHE_TAGS.catalog, CACHE_TAGS.overview);
+  void revalidateWeb(['catalog']);
+  return { updated: res.modifiedCount };
 }
 
 export async function adminGet(id: string) {

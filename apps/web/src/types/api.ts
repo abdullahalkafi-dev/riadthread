@@ -155,8 +155,8 @@ export interface AdminProductRow {
   order: number;
   category: string | null;
   collection: string | null;
-  moq: number;
-  packText: string;
+  price: number;
+  weightGrams: number;
   colours: Array<{ name: string; hex: string }>;
   sizeCount: number;
   cover: Media | null;

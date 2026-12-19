@@ -117,6 +117,20 @@ export const productInput = z.object({
 export const productUpdate = partialWithoutDefaults(productInput);
 export type ProductInput = z.infer<typeof productInput>;
 
+/** The Prices screen: price and weight of one piece, for several products at once. */
+export const pricesInput = z.object({
+  items: z
+    .array(
+      z.object({
+        id: objectId,
+        price: z.number().min(0).max(100000),
+        weightGrams: z.number().int().min(0).max(100000),
+      }),
+    )
+    .min(1)
+    .max(200),
+});
+
 export const mediaOrderInput = z.object({
   /** Full list of media references in the desired order. */
   media: z.array(mediaRefSchema).max(40),

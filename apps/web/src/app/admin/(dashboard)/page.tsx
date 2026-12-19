@@ -1,8 +1,6 @@
-import type { Metadata } from 'next';
-import { OverviewScreen } from '@/features/admin/overview/OverviewScreen';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Overview' };
-
-export default function OverviewPage() {
-  return <OverviewScreen />;
+/** Enquiries are what the owner opens the dashboard for, so that is the first page. */
+export default function AdminHome() {
+  redirect('/admin/enquiries');
 }
