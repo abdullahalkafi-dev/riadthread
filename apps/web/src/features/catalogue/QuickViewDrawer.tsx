@@ -139,7 +139,7 @@ function QuickViewBody({ product }: { product: ProductDetail }) {
           {product.wholesale.price > 0 && <Fact term="Price" value={`${formatPrice(product.wholesale.price)} per piece`} />}
           <Fact term="Minimum" value={byWeight ? `${rules.kg} kg in total, mix styles` : `${moq} units`} />
           {byWeight ? (
-            <Fact term="Weight" value={rules.showPieceWeight && perPiece ? `${formatPieceWeight(perPiece)} per piece` : '—'} />
+            <Fact term="Weight" value={rules.showPieceWeight && perPiece ? `about ${formatPieceWeight(perPiece)} per piece` : '—'} />
           ) : (
             <Fact term="Packing" value={product.wholesale.packText || '—'} />
           )}

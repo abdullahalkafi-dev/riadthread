@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { formatPieceWeight, formatWeight, piecesFor } from '@riad/shared';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { cn } from '@/lib/cn';
@@ -44,13 +45,13 @@ export function minimumState(input: { total: number; wholesale: ProductDetail['w
       grams === 0
         ? `Minimum order ${rules.kg} kg in total. Mix any styles, colours and sizes.`
         : left > 0
-          ? `${formatWeight(left)} to go for the ${rules.kg} kg minimum${perPiece ? `, about ${piecesFor(left, perPiece)} more of this style` : ''}.${already} You can still enquire for less.`
+          ? `about ${formatWeight(left)} to go for the ${rules.kg} kg minimum${perPiece ? `, about ${piecesFor(left, perPiece)} more of this style` : ''}.${already} You can still enquire for less.`
           : `${rules.kg} kg minimum reached — add to your enquiry list.`;
     return {
       text,
       ok: grams > 0 && left === 0,
       progress: Math.min(1, grams / min),
-      have: formatWeight(grams),
+      have: `about ${formatWeight(grams)}`,
       target: `${rules.kg} kg`,
       blocked: false,
       fillUnits: piecesFor(Math.max(0, min - listGrams), perPiece),
@@ -131,7 +132,7 @@ export function ProductBuyBox({ product, rules, minimum, colourId, onColour, qua
           </p>
           {byWeight && rules.showPieceWeight && wholesale.weightGrams > 0 && (
             <p className="text-ink-soft">
-              <strong className="font-medium text-ink">{formatPieceWeight(wholesale.weightGrams)}</strong> per piece · {piecesFor(rules.kg * 1000, wholesale.weightGrams)} pieces make {rules.kg} kg
+              <strong className="font-medium text-ink">about {formatPieceWeight(wholesale.weightGrams)}</strong> per piece · {piecesFor(rules.kg * 1000, wholesale.weightGrams)} pieces make {rules.kg} kg
             </p>
           )}
         </div>
@@ -232,6 +233,7 @@ export function ProductBuyBox({ product, rules, minimum, colourId, onColour, qua
         <p aria-live="polite" className={cn('mt-2 text-[13px]', hint.ok ? 'text-zellige-500' : 'text-terracotta-600')}>
           {hint.text}
         </p>
+        <p className="mt-1 text-xs text-ink-mute">Weights are approximate. See <Link href="/terms" className="underline">Terms</Link>.</p>
       </div>
 
       <div className="mt-7 grid gap-3 sm:grid-cols-2">

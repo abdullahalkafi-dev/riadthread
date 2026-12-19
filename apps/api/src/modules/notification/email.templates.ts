@@ -62,7 +62,7 @@ const itemsTable = (items: Item[], withPrices = false) =>
           (i) =>
             `<tr style="border-bottom:1px solid #e6dccb"><td><strong>${h(i.name)}</strong><br><span style="color:#6b5d4f">${h(i.code)}${i.colour ? ` &middot; ${h(i.colour)}` : ''}${
               i.sizes.length ? ` &middot; ${i.sizes.map((s) => `${h(s.label)}&times;${s.qty}`).join(', ')}` : ''
-            }</span></td><td align="right" style="white-space:nowrap">${i.qty ? `${i.qty} units` : ''}${i.grams ? `<br><span style="color:#6b5d4f">${formatWeight(i.grams)}</span>` : ''}${withPrices ? `<br><strong>${priceLine(i)}</strong>` : ''}</td></tr>`,
+            }</span></td><td align="right" style="white-space:nowrap">${i.qty ? `${i.qty} units` : ''}${i.grams ? `<br><span style="color:#6b5d4f">about ${formatWeight(i.grams)}</span>` : ''}${withPrices ? `<br><strong>${priceLine(i)}</strong>` : ''}</td></tr>`,
         )
         .join('')}</table>`
     : '';

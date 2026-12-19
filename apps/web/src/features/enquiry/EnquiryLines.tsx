@@ -44,7 +44,7 @@ export function EnquiryLines({ lines, mode = 'units', onNavigate }: Props) {
               {mode === 'units' ? (
                 <>
                   <p className="mt-2 inline-block rounded-full bg-sand-200 px-3 py-1 text-xs">
-                    ~{units} units{grams > 0 ? ` · ${formatWeight(grams)}` : ''}
+                    ~{units} units{grams > 0 ? ` · about ${formatWeight(grams)}` : ''}
                   </p>
                   {line.sizes.length > 0 && (
                     <p className="mt-1.5 text-xs text-ink-mute">{line.sizes.map((s) => `${s.label} ×${s.qty}`).join(' · ')}</p>
@@ -67,7 +67,7 @@ export function EnquiryLines({ lines, mode = 'units', onNavigate }: Props) {
               {mode === 'sizes' &&
                 (kg > 0 ? (
                   <p className="mt-2 text-xs text-ink-soft">
-                    {units} units{grams > 0 ? ` · ${formatWeight(grams)}` : ''}
+                    {units} units{grams > 0 ? ` · about ${formatWeight(grams)}` : ''}
                   </p>
                 ) : (
                   <p className={cn('mt-2 text-xs', units >= line.moq ? 'text-zellige-500' : 'text-terracotta-600')}>
