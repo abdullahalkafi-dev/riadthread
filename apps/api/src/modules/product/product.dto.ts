@@ -18,7 +18,7 @@ export function toAdminProductDto(p: ProductDoc, media: Map<string, MediaDto>) {
       colours: p.colours.map((c) => ({ swatchMediaId: id(c.swatchMediaId) })),
       sizes: p.sizes,
       media: p.media.map((m) => ({ mediaId: String(m.mediaId), alt: m.alt ?? '' })),
-      wholesale: { moq: p.wholesale.moq, packText: p.wholesale.packText },
+      wholesale: { price: p.wholesale.price ?? 0, weightGrams: p.wholesale.weightGrams ?? 0 },
     },
     mediaType,
   );

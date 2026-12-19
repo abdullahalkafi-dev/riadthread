@@ -153,56 +153,47 @@ export interface PublishCheckInput {
   colours: { swatchMediaId: string | null }[];
   sizes: unknown[];
   media: { mediaId: string; alt: string }[];
-  wholesale: { moq: number; packText: string };
+  wholesale: { price: number; weightGrams: number };
 }
 
 export interface PublishCheck {
   key: string;
   label: string;
   ok: boolean;
-  tab: 'basics' | 'variants' | 'media' | 'wholesale';
+  tab: 'details' | 'variants' | 'media';
 }
 
 export function publishChecks(
   p: PublishCheckInput,
   mediaTypeOf: (mediaId: string) => string | undefined,
 ): PublishCheck[] {
-  const missingAlt = p.media.filter((m) => !m.alt.trim()).length;
   const first = p.media[0];
   return [
     {
       key: 'basics',
-      label: 'Name, code and category',
+      label: 'Name and category',
       ok: !!(p.name.trim() && p.code.trim() && p.categoryId),
-      tab: 'basics',
+      tab: 'details',
     },
     {
       key: 'cover',
-      label: 'Cover image first in the media order',
+      label: 'The first photo is a picture, not a video',
       ok: !!first && mediaTypeOf(first.mediaId) === 'image',
       tab: 'media',
     },
-    {
-      key: 'alt',
-      label: missingAlt
-        ? `${missingAlt} media item${missingAlt > 1 ? 's' : ''} missing alt text`
-        : 'Alt text on every media item',
-      ok: missingAlt === 0,
-      tab: 'media',
-    },
-    { key: 'colour', label: 'At least one colour variant', ok: p.colours.length > 0, tab: 'variants' },
+    { key: 'colour', label: 'At least one colour', ok: p.colours.length > 0, tab: 'variants' },
     {
       key: 'swatch',
-      label: 'Every colour has a swatch image',
+      label: 'Every colour has its small colour photo',
       ok: p.colours.length > 0 && p.colours.every((c) => !!c.swatchMediaId),
       tab: 'variants',
     },
     { key: 'size', label: 'At least one size', ok: p.sizes.length > 0, tab: 'variants' },
     {
-      key: 'moq',
-      label: 'MOQ and pack info set',
-      ok: p.wholesale.moq > 0 && !!p.wholesale.packText.trim(),
-      tab: 'wholesale',
+      key: 'price',
+      label: 'Price and weight of one piece',
+      ok: p.wholesale.price > 0 && p.wholesale.weightGrams > 0,
+      tab: 'details',
     },
   ];
 }

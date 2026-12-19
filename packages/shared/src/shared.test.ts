@@ -57,7 +57,7 @@ describe('publishChecks', () => {
     colours: [{ swatchMediaId: id }],
     sizes: [{ label: 'M' }],
     media: [{ mediaId: id, alt: 'Front view' }],
-    wholesale: { moq: 12, packText: 'Pack of 6' },
+    wholesale: { price: 37.75, weightGrams: 815 },
   };
 
   it('passes for a complete product', () => {
@@ -65,10 +65,15 @@ describe('publishChecks', () => {
     expect(checks.every((c) => c.ok)).toBe(true);
   });
 
-  it('flags missing alt text and a non-image cover', () => {
+  it('flags a non-image cover, but not a photo without a description', () => {
     const checks = publishChecks({ ...ready, media: [{ mediaId: id, alt: '' }] }, () => 'video');
-    expect(checks.find((c) => c.key === 'alt')?.ok).toBe(false);
     expect(checks.find((c) => c.key === 'cover')?.ok).toBe(false);
+    expect(publishChecks({ ...ready, media: [{ mediaId: id, alt: '' }] }, () => 'image').every((c) => c.ok)).toBe(true);
+  });
+
+  it('needs a price and a weight for one piece', () => {
+    expect(publishChecks({ ...ready, wholesale: { price: 0, weightGrams: 815 } }, () => 'image').find((c) => c.key === 'price')?.ok).toBe(false);
+    expect(publishChecks({ ...ready, wholesale: { price: 37.75, weightGrams: 0 } }, () => 'image').find((c) => c.key === 'price')?.ok).toBe(false);
   });
 });
 

@@ -33,13 +33,11 @@ import {
   type ProductDraft,
   type ProductTab,
 } from './formModel';
-import { BasicsTab } from './tabs/BasicsTab';
-import { DescriptionTab } from './tabs/DescriptionTab';
+import { AdvancedTab } from './tabs/AdvancedTab';
+import { DetailsTab } from './tabs/DetailsTab';
 import { ALL_COLOURS, MediaTab } from './tabs/MediaTab';
-import { SeoTab } from './tabs/SeoTab';
 import type { TabProps } from './tabs/types';
 import { VariantsTab } from './tabs/VariantsTab';
-import { WholesaleTab } from './tabs/WholesaleTab';
 
 type Confirm = 'delete' | 'archive' | null;
 
@@ -82,7 +80,7 @@ export function ProductEditor({ productId }: ProductEditorProps) {
   const [saved, setSaved] = useState<ProductDraft | null>(null);
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [tab, setTab] = useState<ProductTab>('basics');
+  const [tab, setTab] = useState<ProductTab>('details');
   const [colourFilter, setColourFilter] = useState(ALL_COLOURS);
   const [confirm, setConfirm] = useState<Confirm>(null);
 
@@ -156,7 +154,14 @@ export function ProductEditor({ productId }: ProductEditorProps) {
   /** Saves the draft. Returns the saved product, or null when it could not be saved. */
   async function save(): Promise<AdminProduct | null> {
     if (!draft || !saved) return null;
-    const problems = validateDraft(draft);
+    let toSave = draft;
+    // The product code is the owner's own reference, so it never blocks saving: make one when empty.
+    if (!draft.code.trim()) {
+      const code = `RT-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+      update({ code });
+      toSave = { ...draft, code };
+    }
+    const problems = validateDraft(toSave);
     if (Object.keys(problems).length > 0) {
       setErrors(problems);
       setTab(tabOfField(Object.keys(problems)[0]!));
@@ -165,16 +170,16 @@ export function ProductEditor({ productId }: ProductEditorProps) {
     }
     try {
       if (isNew) {
-        const created = await createProduct(createBody(draft)).unwrap();
-        adopt(created, draft);
+        const created = await createProduct(createBody(toSave)).unwrap();
+        adopt(created, toSave);
         toast('Product created as a draft');
         router.replace(`/admin/products/${created.id}`);
         return created;
       }
-      const patch = patchBody(saved, draft);
+      const patch = patchBody(saved, toSave);
       if (Object.keys(patch).length === 0) return product ?? null;
       const updated = await updateProduct({ id: productId!, body: patch }).unwrap();
-      adopt(updated, draft);
+      adopt(updated, toSave);
       toast('Saved');
       return updated;
     } catch (err) {
@@ -240,7 +245,6 @@ export function ProductEditor({ productId }: ProductEditorProps) {
   if (!draft || !saved) return <EditorSkeleton />;
 
   const status = product?.status ?? 'draft';
-  const collectionName = collections.data?.find((c) => c.id === draft.collectionId)?.name ?? '';
   const tabProps: TabProps = { draft, update, errors, goTo };
 
   return (
@@ -302,20 +306,16 @@ export function ProductEditor({ productId }: ProductEditorProps) {
               ),
             }))}
           />
-          {tab === 'basics' && <BasicsTab {...tabProps} saved={!isNew} />}
-          {tab === 'description' && <DescriptionTab {...tabProps} />}
+          {tab === 'details' && <DetailsTab {...tabProps} />}
           {tab === 'variants' && <VariantsTab {...tabProps} />}
           {tab === 'media' && <MediaTab {...tabProps} colourFilter={colourFilter} onColourFilter={setColourFilter} />}
-          {tab === 'wholesale' && <WholesaleTab {...tabProps} />}
-          {tab === 'seo' && <SeoTab {...tabProps} productId={productId} />}
+          {tab === 'advanced' && <AdvancedTab {...tabProps} saved={!isNew} productId={productId} />}
         </div>
 
         <EditorSidebar
           draft={draft}
-          collectionName={collectionName}
           checks={checks}
           onGoto={goTo}
-          {...(productId ? { productId } : {})}
           {...(isNew
             ? {}
             : {

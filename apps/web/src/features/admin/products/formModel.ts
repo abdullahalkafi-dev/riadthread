@@ -75,14 +75,15 @@ export function blankDraft(defaults: { categoryId: string; collectionId: string;
     descriptionHtml: '',
     specs: { fabric: '', fabricType: '', origin: 'Morocco', care: '', fit: '' },
     wholesale: {
-      moq: 12,
-      packText: 'Pack of 6',
-      packSize: 6,
+      // Sold by weight: the owner only fills in the price and weight of one piece.
+      moq: 1,
+      packText: 'Mix and match',
+      packSize: 1,
       weightGrams: 0,
       price: 0,
       priceMode: 'hidden',
       belowMoq: 'allow',
-      tiers: [{ range: '12 – 47 units', label: 'Trade price' }],
+      tiers: [],
       tiersFootnote: '',
       priceLine: '',
     },
@@ -208,7 +209,7 @@ export function draftChecks(d: ProductDraft): PublishCheck[] {
       colours: d.colours.map((c) => ({ swatchMediaId: c.swatchMediaId })),
       sizes: d.sizes,
       media: d.media.map((m) => ({ mediaId: m.mediaId, alt: m.alt })),
-      wholesale: { moq: d.wholesale.moq, packText: d.wholesale.packText },
+      wholesale: { price: d.wholesale.price, weightGrams: d.wholesale.weightGrams },
     },
     (id) => d.media.find((m) => m.mediaId === id)?.media?.type,
   );
@@ -236,21 +237,19 @@ export function validateDraft(d: ProductDraft): FieldErrors {
 /** Which editor tab a field belongs to, so errors can point at the right place. */
 export function tabOfField(path: string): ProductTab {
   const head = path.split('.')[0] ?? '';
-  if (['summary', 'descriptionHtml', 'specs', 'overrides'].includes(head)) return 'description';
   if (['colours', 'sizes', 'sizeGuide'].includes(head)) return 'variants';
   if (head === 'media') return 'media';
-  if (head === 'wholesale') return 'wholesale';
-  if (['seo', 'relatedIds'].includes(head)) return 'seo';
-  return 'basics';
+  if (['name', 'categoryId', 'summary', 'descriptionHtml'].includes(head)) return 'details';
+  if (head === 'specs') return path.includes('fabricType') || path.includes('origin') || path.includes('fit') ? 'advanced' : 'details';
+  if (head === 'wholesale') return path.includes('price') || path.includes('weightGrams') ? 'details' : 'advanced';
+  return 'advanced';
 }
 
 export const PRODUCT_TABS = [
-  { key: 'basics', label: 'Basics' },
-  { key: 'description', label: 'Description & specs' },
+  { key: 'details', label: 'Details' },
   { key: 'variants', label: 'Colours & sizes' },
-  { key: 'media', label: 'Media' },
-  { key: 'wholesale', label: 'Wholesale' },
-  { key: 'seo', label: 'SEO & related' },
+  { key: 'media', label: 'Photos' },
+  { key: 'advanced', label: 'Advanced' },
 ] as const;
 export type ProductTab = (typeof PRODUCT_TABS)[number]['key'];
 

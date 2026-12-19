@@ -5,15 +5,13 @@ import { Badge, Button, Card, CardBody, CardHeader, Icon } from '@/components/ad
 import { MediaThumb } from '@/components/admin/media/MediaThumb';
 import { cn } from '@/lib/cn';
 import type { ProductDraft, ProductTab } from './formModel';
-import { PerformanceCard } from './PerformanceCard';
 
 interface CardPreviewProps {
   draft: ProductDraft;
-  collectionName: string;
 }
 
 /** The product card as a visitor will see it, updated while the owner types. */
-function CardPreview({ draft, collectionName }: CardPreviewProps) {
+function CardPreview({ draft }: CardPreviewProps) {
   const cover = draft.media.find((m) => m.media?.type === 'image')?.media ?? draft.colours[0]?.swatch ?? null;
   return (
     <Card>
@@ -32,7 +30,7 @@ function CardPreview({ draft, collectionName }: CardPreviewProps) {
         </div>
         <p className="mt-2 text-center font-display text-xl leading-[1.15]">{draft.name || 'Product name'}</p>
         <p className="mt-0.5 text-center text-xs text-ink-soft">
-          {[collectionName, `MOQ ${draft.wholesale.moq || '—'}`, draft.wholesale.packText].filter(Boolean).join(' · ')}
+          {[draft.wholesale.price > 0 ? `£${draft.wholesale.price.toFixed(2)} per piece` : 'No price yet', draft.wholesale.weightGrams > 0 ? `${draft.wholesale.weightGrams} g each` : ''].filter(Boolean).join(' · ')}
         </p>
       </CardBody>
     </Card>
@@ -71,11 +69,8 @@ function Checklist({ checks, onGoto }: ChecklistProps) {
 
 interface EditorSidebarProps {
   draft: ProductDraft;
-  collectionName: string;
   checks: PublishCheck[];
   onGoto: (tab: ProductTab) => void;
-  /** Present once the product is saved; it unlocks the performance figures. */
-  productId?: string;
   /** Present once the product exists; the extra actions need a saved product. */
   actions?: {
     status: 'draft' | 'published' | 'archived';
@@ -87,12 +82,11 @@ interface EditorSidebarProps {
   };
 }
 
-export function EditorSidebar({ draft, collectionName, checks, onGoto, productId, actions }: EditorSidebarProps) {
+export function EditorSidebar({ draft, checks, onGoto, actions }: EditorSidebarProps) {
   return (
     <aside className="flex flex-col gap-4 lg:sticky lg:top-[84px]">
-      <CardPreview draft={draft} collectionName={collectionName} />
+      <CardPreview draft={draft} />
       <Checklist checks={checks} onGoto={onGoto} />
-      {productId && <PerformanceCard productId={productId} />}
       {actions && (
         <Card>
           <CardHeader title="More actions" />

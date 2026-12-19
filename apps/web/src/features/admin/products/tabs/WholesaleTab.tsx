@@ -4,6 +4,7 @@ import { Button, Card, CardBody, CardHeader, Field, Icon, Input, Select } from '
 import { NumberInput } from '@/components/admin/forms/NumberInput';
 import type { TabProps } from './types';
 
+/** Older selling rules. With a minimum order weight set in Settings, only the price display matters. */
 export function WholesaleTab({ draft, update, errors }: TabProps) {
   const w = draft.wholesale;
   const set = (patch: Partial<typeof w>) => update({ wholesale: { ...w, ...patch } });
@@ -24,15 +25,9 @@ export function WholesaleTab({ draft, update, errors }: TabProps) {
               <NumberInput id="w-size" min={1} max={10000} value={w.packSize} onChange={(packSize) => set({ packSize })} />
             </Field>
           </div>
-          <Field label="Price of one piece (£)" htmlFor="w-price" hint="Shown on the website. Leave 0 to show 'price on request'." error={errors['wholesale.price']}>
-            <Input id="w-price" type="number" min={0} step="0.01" value={w.price} onChange={(e) => set({ price: Number(e.target.value) || 0 })} />
-          </Field>
-          <Field label="Weight of one piece (grams)" htmlFor="w-weight" hint="Counts towards the minimum order weight in Settings. Leave 0 if unknown." error={errors['wholesale.weightGrams']}>
-            <NumberInput id="w-weight" min={0} max={100000} value={w.weightGrams} onChange={(weightGrams) => set({ weightGrams })} />
-          </Field>
           <div className="grid gap-3.5 md:grid-cols-2">
-            <Field label="Price display" htmlFor="w-price" hint="Launch default is hidden. Switching later needs no re-entry.">
-              <Select id="w-price" value={w.priceMode} onChange={(e) => set({ priceMode: e.target.value as typeof w.priceMode })}>
+            <Field label="Price display" htmlFor="w-price-mode" hint="Kept for later. The website currently shows the price whenever one is entered.">
+              <Select id="w-price-mode" value={w.priceMode} onChange={(e) => set({ priceMode: e.target.value as typeof w.priceMode })}>
                 <option value="hidden">Hidden: “Trade price on request”</option>
                 <option value="from">“From £x”</option>
                 <option value="tiers">Tier table with prices</option>
